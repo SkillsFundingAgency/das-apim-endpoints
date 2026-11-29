@@ -39,6 +39,8 @@ public class UpdateLearnerCommandHandler(
 
         await learnerDataCacheService.StoreLearner(command.UpdateLearnerRequest, command.Ukprn, cancellationToken);
 
+        UpdateLearnerApiPutResponse? learningResult = null;
+
         logger.LogInformation("Feature toggle ApprenticeshipUpdateLearner is {ApprenticeshipUpdateLearner}", featureFlags.ApprenticeshipUpdateLearner);
         if (featureFlags.ApprenticeshipUpdateLearner)
         {
@@ -54,6 +56,7 @@ public class UpdateLearnerCommandHandler(
             }
 
             var learningApiPutResponse = learningResponse.Body;
+            learningResult = learningApiPutResponse;
 
             logger.LogInformation("Learner with key {LearnerKey} updated successfully. Changes: {@Changes}",
                 command.LearnerKey, string.Join(", ", learningApiPutResponse));
@@ -116,7 +119,7 @@ public class UpdateLearnerCommandHandler(
             }
         }
 
-        await PublishLearnerDataEventsForUnapprovedApprenticeships(command);
+        await PublishLearnerDataEventsForUnapprovedApprenticeships(command, learningResult);
     }
 
     private async Task ReleaseEarnings(UpdateLearnerCommand command, Guid learningKey, ReleaseType releaseType, List<Guid> englishAndMathsCourseKeys)
@@ -135,17 +138,28 @@ public class UpdateLearnerCommandHandler(
             learningKey, releaseType, englishAndMathsCourseKeys.Count);
     }
 
-    private async Task PublishLearnerDataEventsForUnapprovedApprenticeships(UpdateLearnerCommand command)
+    private async Task PublishLearnerDataEventsForUnapprovedApprenticeships(UpdateLearnerCommand command, UpdateLearnerApiPutResponse? learningResult)
     {
         // Group because a return from a Break in Learning (identified by sharing the same course and agreement id
         // as an earlier OnProgramme item) is not a new apprenticeship, so we don't publish a LearnerDataEvent for it.
         var groups = command.UpdateLearnerRequest.Delivery.OnProgramme
             .GroupBy(x => (x.StandardCode, x.AgreementId));
 
+        // The Learning PUT is only made for the first apprenticeship, so that's the only one we know the learning of.
+        // Any other apprenticeship isn't the learner's first, so it isn't paid through our calc either.
+        var firstApprenticeship = command.UpdateLearnerRequest.Delivery.OnProgramme.GetFirstApprenticeshipOnProgrammes().FirstOrDefault();
+
         foreach (var group in groups)
         {
             var (standardCode, agreementId) = group.Key;
-            var earliestOnProgramme = group.OrderBy(x => x.StartDate).First();
+            var orderedOnProgrammes = group.OrderBy(x => x.StartDate).ToList();
+            var earliestOnProgramme = orderedOnProgrammes.First();
+            var latestOnProgramme = orderedOnProgrammes.Last();
+
+            var isFirstApprenticeship = firstApprenticeship != null
+                && firstApprenticeship.StandardCode == standardCode
+                && firstApprenticeship.AgreementId == agreementId;
+            var learningForGroup = isFirstApprenticeship ? learningResult : null;
 
             var alreadyApproved = await approvedApprenticeshipExistsChecker.Exists(
                 command.Ukprn,
@@ -167,10 +181,13 @@ public class UpdateLearnerCommandHandler(
                 command.Ukprn,
                 command.UpdateLearnerRequest.Learner,
                 earliestOnProgramme,
+                latestOnProgramme,
                 learningType,
                 command.CorrelationId,
                 command.ReceivedOn,
-                command.UpdateLearnerRequest.ConsumerReference);
+                command.UpdateLearnerRequest.ConsumerReference,
+                learningForGroup?.LearningKey,
+                learningForGroup?.IsPaidByDas ?? false);
             await messageSession.Publish(evt);
         }
     }
