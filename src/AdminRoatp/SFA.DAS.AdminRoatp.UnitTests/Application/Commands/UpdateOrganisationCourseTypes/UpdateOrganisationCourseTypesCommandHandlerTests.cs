@@ -151,7 +151,7 @@ public class UpdateOrganisationCourseTypesCommandHandlerTests
         {
             roatpCMApiClient.Verify(s => s.PostWithResponseCode<NullResponse>(It.Is<AddCourseTypesRequest>(r =>
                 r.Ukprn == command.Ukprn &&
-                MatchesCourseTypes((AddCourseTypesModel)r.Data, command))), Times.Once);
+                MatchesCourseTypes(r.Data, command))), Times.Once);
             roatpCMApiClient.Verify(s => s.PutWithResponseCode<NullResponse>(It.IsAny<PutCourseTypesRequest>()), Times.Never);
         }
     }
@@ -166,7 +166,7 @@ public class UpdateOrganisationCourseTypesCommandHandlerTests
     {
         SetupSuccessfulV1Update(roatpV1ApiClient, command, nullResponse, ProviderType.Employer);
         roatpCMApiClient.Setup(s => s.GetWithResponseCode<List<ProviderCourseTypeModel>>(It.Is<GetProviderCourseTypesRequest>(r => r.Ukprn == command.Ukprn)))
-            .ReturnsAsync(new ApiResponse<List<ProviderCourseTypeModel>>(null, HttpStatusCode.OK, ""));
+            .ReturnsAsync(new ApiResponse<List<ProviderCourseTypeModel>>(null!, HttpStatusCode.OK, ""));
         roatpCMApiClient.Setup(s => s.PostWithResponseCode<NullResponse>(It.IsAny<AddCourseTypesRequest>()))
             .ReturnsAsync(new ApiResponse<NullResponse>(nullResponse, HttpStatusCode.OK, ""));
 
@@ -176,7 +176,7 @@ public class UpdateOrganisationCourseTypesCommandHandlerTests
         {
             roatpCMApiClient.Verify(s => s.PostWithResponseCode<NullResponse>(It.Is<AddCourseTypesRequest>(r =>
                 r.PostUrl == $"/providers/{command.Ukprn}/course-types" &&
-                MatchesCourseTypes((AddCourseTypesModel)r.Data, command))), Times.Once);
+                MatchesCourseTypes(r.Data, command))), Times.Once);
             roatpCMApiClient.Verify(s => s.PutWithResponseCode<NullResponse>(It.IsAny<PutCourseTypesRequest>()), Times.Never);
         }
     }
@@ -203,7 +203,7 @@ public class UpdateOrganisationCourseTypesCommandHandlerTests
             roatpCMApiClient.Verify(s => s.PutWithResponseCode<NullResponse>(It.Is<PutCourseTypesRequest>(r =>
                 r.Ukprn == command.Ukprn &&
                 r.PutUrl == $"/providers/{command.Ukprn}/course-types" &&
-                MatchesCourseTypes((AddCourseTypesModel)r.Data, command))), Times.Once);
+                MatchesCourseTypes(r.Data, command))), Times.Once);
             roatpCMApiClient.Verify(s => s.PostWithResponseCode<NullResponse>(It.IsAny<AddCourseTypesRequest>()), Times.Never);
         }
     }
@@ -218,7 +218,7 @@ public class UpdateOrganisationCourseTypesCommandHandlerTests
     {
         SetupSuccessfulV1Update(roatpV1ApiClient, command, nullResponse, ProviderType.Main);
         roatpCMApiClient.Setup(s => s.GetWithResponseCode<List<ProviderCourseTypeModel>>(It.IsAny<GetProviderCourseTypesRequest>()))
-            .ReturnsAsync(new ApiResponse<List<ProviderCourseTypeModel>>(null, HttpStatusCode.InternalServerError, ""));
+            .ReturnsAsync(new ApiResponse<List<ProviderCourseTypeModel>>(null!, HttpStatusCode.InternalServerError, ""));
 
         Func<Task> result = () => sut.Handle(command, CancellationToken.None);
 
@@ -268,9 +268,11 @@ public class UpdateOrganisationCourseTypesCommandHandlerTests
             .ReturnsAsync(new ApiResponse<OrganisationResponse>(new OrganisationResponse { ProviderType = providerType }, HttpStatusCode.OK, ""));
     }
 
-    private static bool MatchesCourseTypes(AddCourseTypesModel model, UpdateOrganisationCourseTypesCommand command)
+    private static bool MatchesCourseTypes(object? data, UpdateOrganisationCourseTypesCommand command)
     {
-        return model.UserId == command.UserId
+        var model = data as AddCourseTypesModel;
+        return model != null
+            && model.UserId == command.UserId
             && model.UserDisplayName == command.UserDisplayName
             && model.CourseTypes.SequenceEqual(command.CourseTypeIds.Select(id => (CourseType)id));
     }
