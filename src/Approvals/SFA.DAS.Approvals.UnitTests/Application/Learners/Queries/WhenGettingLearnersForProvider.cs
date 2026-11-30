@@ -520,4 +520,94 @@ public class WhenGettingLearnersForProvider
         var request = captured.Data as GetLearnersForProviderRequest;
         request.AgreementId.Should().Be(agreementId);
     }
+
+    [Test, MoqAutoData]
+    public async Task Then_For_NonLevyEmp_With_IsFundsTransfer_The_Available_Dates_Are_Not_Requested_And_MaxStartDate_Is_Not_Set(
+        GetLearnersForProviderQuery query,
+        GetLearnersForProviderResponse learnersResponse,
+        GetAccountLegalEntityResponse aleResponse,
+        GetAllStandardsResponse coursesResponse,
+        [Frozen] Mock<IInternalApiClient<LearnerDataInnerApiConfiguration>> learnerDataClient,
+        [Frozen] Mock<ICommitmentsV2ApiClient<CommitmentsV2ApiConfiguration>> commitmentsClient,
+        [Frozen] Mock<IReservationApiClient<ReservationApiConfiguration>> reservationsClient,
+        [Greedy] GetLearnersForProviderQueryHandler handler
+    )
+    {
+        query.CohortId = null;
+        query.MaxStartDate = null;
+        query.IsFundsTransfer = true;
+        aleResponse.LevyStatus = ApprenticeshipEmployerType.NonLevy;
+        IPostApiRequest captured = null;
+
+        learnerDataClient.Setup(x =>
+                x.PostWithResponseCode<GetLearnersForProviderResponse>(It.IsAny<PostGetLearnersForProviderRequest>(), It.IsAny<bool>()))
+            .Callback<IPostApiRequest, bool>((r, _) => captured = r)
+            .ReturnsAsync(new ApiResponse<GetLearnersForProviderResponse>(learnersResponse, HttpStatusCode.OK, null));
+
+        commitmentsClient.Setup(x =>
+                x.GetWithResponseCode<GetAccountLegalEntityResponse>(It.IsAny<GetAccountLegalEntityRequest>()))
+            .ReturnsAsync(new ApiResponse<GetAccountLegalEntityResponse>(aleResponse, HttpStatusCode.OK, null));
+
+        commitmentsClient.Setup(x => x.GetWithResponseCode<GetAllStandardsResponse>(It.IsAny<GetAllStandardsRequest>()))
+            .ReturnsAsync(new ApiResponse<GetAllStandardsResponse>(coursesResponse, HttpStatusCode.OK, null));
+
+        var actual = await handler.Handle(query, CancellationToken.None);
+
+        reservationsClient.Verify(x => x.Get<GetAvailableDatesResponse>(It.IsAny<GetAvailableDatesRequest>()), Times.Never);
+        actual.FutureMonths.Should().Be(0);
+        query.MaxStartDate.Should().BeNull();
+        captured.Should().NotBeNull();
+        (captured.Data as GetLearnersForProviderRequest).MaxStartDate.Should().BeNull();
+    }
+
+    [Test, MoqAutoData]
+    public async Task Then_For_NonLevyEmp_Without_IsFundsTransfer_The_Available_Dates_Are_Requested_And_MaxStartDate_Is_Set(
+        GetLearnersForProviderQuery query,
+        GetLearnersForProviderResponse learnersResponse,
+        GetAccountLegalEntityResponse aleResponse,
+        GetAllStandardsResponse coursesResponse,
+        [Frozen] Mock<IInternalApiClient<LearnerDataInnerApiConfiguration>> learnerDataClient,
+        [Frozen] Mock<ICommitmentsV2ApiClient<CommitmentsV2ApiConfiguration>> commitmentsClient,
+        [Frozen] Mock<IReservationApiClient<ReservationApiConfiguration>> reservationsClient,
+        [Greedy] GetLearnersForProviderQueryHandler handler
+    )
+    {
+        query.CohortId = null;
+        query.MaxStartDate = null;
+        query.IsFundsTransfer = false;
+        aleResponse.LevyStatus = ApprenticeshipEmployerType.NonLevy;
+        var lastAvailableDate = DateTime.Now.AddMonths(3);
+        var availableDatesResponse = new GetAvailableDatesResponse
+        {
+            AvailableDates =
+            [
+                new AvailableDateStartWindow { StartDate = DateTime.Now.AddMonths(1) },
+                new AvailableDateStartWindow { StartDate = DateTime.Now.AddMonths(2) },
+                new AvailableDateStartWindow { StartDate = lastAvailableDate }
+            ]
+        };
+        IPostApiRequest captured = null;
+
+        learnerDataClient.Setup(x =>
+                x.PostWithResponseCode<GetLearnersForProviderResponse>(It.IsAny<PostGetLearnersForProviderRequest>(), It.IsAny<bool>()))
+            .Callback<IPostApiRequest, bool>((r, _) => captured = r)
+            .ReturnsAsync(new ApiResponse<GetLearnersForProviderResponse>(learnersResponse, HttpStatusCode.OK, null));
+
+        commitmentsClient.Setup(x =>
+                x.GetWithResponseCode<GetAccountLegalEntityResponse>(It.IsAny<GetAccountLegalEntityRequest>()))
+            .ReturnsAsync(new ApiResponse<GetAccountLegalEntityResponse>(aleResponse, HttpStatusCode.OK, null));
+
+        commitmentsClient.Setup(x => x.GetWithResponseCode<GetAllStandardsResponse>(It.IsAny<GetAllStandardsRequest>()))
+            .ReturnsAsync(new ApiResponse<GetAllStandardsResponse>(coursesResponse, HttpStatusCode.OK, null));
+
+        reservationsClient.Setup(x => x.Get<GetAvailableDatesResponse>(It.IsAny<GetAvailableDatesRequest>()))
+            .ReturnsAsync(availableDatesResponse);
+
+        var actual = await handler.Handle(query, CancellationToken.None);
+
+        reservationsClient.Verify(x => x.Get<GetAvailableDatesResponse>(It.IsAny<GetAvailableDatesRequest>()), Times.Once);
+        actual.FutureMonths.Should().Be(4);
+        captured.Should().NotBeNull();
+        (captured.Data as GetLearnersForProviderRequest).MaxStartDate.Should().Be(lastAvailableDate.AddMonths(1));
+    }
 }
