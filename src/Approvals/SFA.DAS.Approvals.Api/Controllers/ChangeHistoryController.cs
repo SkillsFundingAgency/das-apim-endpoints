@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using SFA.DAS.Approvals.Application.ChangeHistory.Queries;
 using SFA.DAS.Approvals.Application.ChangeHistory.Queries.GetAll;
+using SFA.DAS.Approvals.Application.ChangeHistory.Queries.GetAllChangeHistoryEmployer;
 
 namespace SFA.DAS.Approvals.Api.Controllers;
 
@@ -62,11 +63,21 @@ public class ChangeHistoryController(IMediator mediator, ILogger<ChangeHistoryCo
 
     [HttpGet]    
     [Route("/employer/{accountId:long}/apprentices/change-history")]
-    public async Task<IActionResult> GetChangeHistoryForEmployer(long accountId)
+    public async Task<IActionResult> GetChangeHistoryForEmployer(long accountId, [FromQuery] InnerApi.Requests.GetAllChangeHistoryForEmployerRequest request)
     {
         try
         {
-            var queryResult = await mediator.Send(new GetAllChangeHistoryForEmployerQuery(accountId));
+            var queryResult = await mediator.Send(new GetAllChangeHistoryForEmployerQuery
+            {
+                AccountId = accountId,
+                PageNumber = request.PageNumber,
+                PageItemCount = request.PageItemCount,
+                SortField = request.SortField,
+                ReverseSort = request.ReverseSort,
+                SearchTerm = request.SearchTerm,
+                SelectedProvider = request.SelectedProvider,
+                SelectedDecision = request.SelectedDecision
+            });
             var model = queryResult;
             return Ok(model);
         }

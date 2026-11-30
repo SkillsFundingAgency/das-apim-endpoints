@@ -1,9 +1,15 @@
-﻿using SFA.DAS.Apim.Shared.Interfaces;
+﻿using SFA.DAS.Approvals.Enums;
 
 namespace SFA.DAS.Approvals.InnerApi.Requests;
 
-public class GetAllChangeHistoryForEmployerRequest(long accountId) : IGetApiRequest
+public class GetAllChangeHistoryForEmployerRequest
 {
-    public long AccountId { get; } = accountId;
-    public string GetUrl => $"api/change-history/employer/{AccountId}/change-history";
+    public long AccountId { get; set; }
+    public int PageNumber { get; set; }
+    public int PageItemCount { get; set; }
+    public string SortField { get; set; }
+    public bool ReverseSort { get; set; }
+    public string SearchTerm { get; set; }
+    public string SelectedProvider { get; set; }
+    public LearningChangeType? SelectedDecision { get; set; }
 }
