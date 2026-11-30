@@ -4,10 +4,6 @@
     <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\..\Shared\SFA.DAS.SharedOuterApi.Types\SFA.DAS.SharedOuterApi.Types.csproj" />
-  </ItemGroup>
-
   <!--These packages are required to override transient package vulnerabilities-->
   <ItemGroup>
     <PackageReference Include="SFA.DAS.Assessor.Contracts" Version="1.0.0-local.3" />
