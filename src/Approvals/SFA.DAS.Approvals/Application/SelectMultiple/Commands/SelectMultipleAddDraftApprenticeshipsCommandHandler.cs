@@ -36,21 +36,28 @@ public class SelectMultipleAddDraftApprenticeshipsCommandHandler(
             throw new ArgumentException("LearnerIds must not be empty", nameof(command.LearnerIds));
         }
 
+        var hasCohortId = command.CohortId.HasValue;
+        var hasCohortReference = !string.IsNullOrWhiteSpace(command.CohortReference);
+        if (hasCohortId != hasCohortReference)
+        {
+            throw new ArgumentException("CohortId and CohortReference must be supplied together");
+        }
+
         await Validate(command, cancellationToken);
         var learnerDetails = await GetLearnerDetails(command, learnerIds);
         ApiResponse<BulkCreateReservationsWithNonLevyResult> reservationResult = await GetReservations(command, learnerDetails);
 
         List<BulkUploadAddDraftApprenticeshipRequest> bulkUploadAddDraftApprenticeships;
-        if (command.CohortId.HasValue && !string.IsNullOrEmpty(command.CohortReference))
+        if (hasCohortId)
         {
             cohortReference = command.CohortReference;
-            bulkUploadAddDraftApprenticeships = FormatDataToBulkUpload(command, learnerDetails, command.CohortId.Value, command.CohortReference);
+            bulkUploadAddDraftApprenticeships = FormatDataToBulkUpload(command, learnerDetails, command.CohortId.Value, cohortReference);
         }
         else
         {
             var cohort = await CreateCohort(command);
             cohortReference = cohort.CohortReference;
-            bulkUploadAddDraftApprenticeships = FormatDataToBulkUpload(command, learnerDetails, cohort.CohortId, cohort.CohortReference);
+            bulkUploadAddDraftApprenticeships = FormatDataToBulkUpload(command, learnerDetails, cohort.CohortId, cohortReference);
         }
 
         MergeReservationWithDraftApprenticeships(bulkUploadAddDraftApprenticeships, reservationResult);

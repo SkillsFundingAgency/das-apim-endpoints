@@ -121,6 +121,8 @@ public class SelectMultipleAddDraftApprenticeshipsCommandHandlerTests
     {
         var learner = Learner(1);
         command.LearnerIds = [learner.Id, learner.Id]; // Handler should deduplicate IDs.
+        command.CohortId = null;
+        command.CohortReference = null;
         SetupValidationSuccess(mediator);
 
         learnerDataClient
@@ -228,6 +230,8 @@ public class SelectMultipleAddDraftApprenticeshipsCommandHandlerTests
         var learner = Learner(1);
         learner.IsFlexiJob = true;
         command.LearnerIds = [learner.Id];
+        command.CohortId = null;
+        command.CohortReference = null;
         SetupValidationSuccess(mediator);
 
         learnerDataClient
@@ -286,6 +290,282 @@ public class SelectMultipleAddDraftApprenticeshipsCommandHandlerTests
             x => x.MapAndAddCourseTypeData(It.Is<List<BulkUploadAddDraftApprenticeshipRequest>>(
                 records => records.Single().DeliveryModel == DeliveryModel.FlexiJobAgency)),
             Times.Once);
+    }
+
+    [Test, MoqAutoData]
+    public async Task Then_Throws_When_CohortId_Is_Supplied_Without_CohortReference(
+        SelectMultipleAddDraftApprenticeshipsCommand command,
+        [Frozen] Mock<IMediator> mediator,
+        [Frozen] Mock<IReservationApiClient<ReservationApiConfiguration>> reservationApiClient,
+        [Frozen] Mock<ICommitmentsV2ApiClient<CommitmentsV2ApiConfiguration>> apiClient,
+        SelectMultipleAddDraftApprenticeshipsCommandHandler handler)
+    {
+        command.LearnerIds = [1];
+        command.CohortId = 123;
+        command.CohortReference = null;
+
+        var act = () => handler.Handle(command, CancellationToken.None);
+
+        await act.Should().ThrowAsync<ArgumentException>()
+            .WithMessage("CohortId and CohortReference must be supplied together*");
+
+        VerifyNoSideEffects(mediator, reservationApiClient, apiClient);
+    }
+
+    [Test, MoqAutoData]
+    public async Task Then_Throws_When_CohortReference_Is_Supplied_Without_CohortId(
+        SelectMultipleAddDraftApprenticeshipsCommand command,
+        [Frozen] Mock<IMediator> mediator,
+        [Frozen] Mock<IReservationApiClient<ReservationApiConfiguration>> reservationApiClient,
+        [Frozen] Mock<ICommitmentsV2ApiClient<CommitmentsV2ApiConfiguration>> apiClient,
+        SelectMultipleAddDraftApprenticeshipsCommandHandler handler)
+    {
+        command.LearnerIds = [1];
+        command.CohortId = null;
+        command.CohortReference = "COHORT-123";
+
+        var act = () => handler.Handle(command, CancellationToken.None);
+
+        await act.Should().ThrowAsync<ArgumentException>()
+            .WithMessage("CohortId and CohortReference must be supplied together*");
+
+        VerifyNoSideEffects(mediator, reservationApiClient, apiClient);
+    }
+
+    [Test, MoqAutoData]
+    public async Task Then_Throws_When_CohortId_Is_Supplied_With_Whitespace_CohortReference(
+        SelectMultipleAddDraftApprenticeshipsCommand command,
+        [Frozen] Mock<IMediator> mediator,
+        [Frozen] Mock<IReservationApiClient<ReservationApiConfiguration>> reservationApiClient,
+        [Frozen] Mock<ICommitmentsV2ApiClient<CommitmentsV2ApiConfiguration>> apiClient,
+        SelectMultipleAddDraftApprenticeshipsCommandHandler handler)
+    {
+        command.LearnerIds = [1];
+        command.CohortId = 123;
+        command.CohortReference = "   ";
+
+        var act = () => handler.Handle(command, CancellationToken.None);
+
+        await act.Should().ThrowAsync<ArgumentException>()
+            .WithMessage("CohortId and CohortReference must be supplied together*");
+
+        VerifyNoSideEffects(mediator, reservationApiClient, apiClient);
+    }
+
+    [Test, MoqAutoData]
+    public async Task Then_Uses_Existing_Cohort_And_Does_Not_Create_One_When_CohortId_And_CohortReference_Are_Supplied(
+        SelectMultipleAddDraftApprenticeshipsCommand command,
+        [Frozen] Mock<IMediator> mediator,
+        [Frozen] Mock<IInternalApiClient<LearnerDataInnerApiConfiguration>> learnerDataClient,
+        [Frozen] Mock<IReservationApiClient<ReservationApiConfiguration>> reservationApiClient,
+        [Frozen] Mock<ICommitmentsV2ApiClient<CommitmentsV2ApiConfiguration>> apiClient,
+        [Frozen] Mock<IAddCourseTypeFromRulesService> courseTypeService,
+        Guid reservationId,
+        SelectMultipleAddDraftApprenticeshipsCommandHandler handler)
+    {
+        var learner = Learner(1);
+        command.LearnerIds = [learner.Id];
+        command.CohortId = 456;
+        command.CohortReference = "EXISTING-456";
+        SetupSuccessfulCalls(mediator, learnerDataClient, reservationApiClient, apiClient, courseTypeService, learner, reservationId);
+
+        var result = await handler.Handle(command, CancellationToken.None);
+
+        result.CohortReference.Should().Be("EXISTING-456");
+
+        apiClient.Verify(
+            x => x.PostWithResponseCode<CreateCohortResponse>(It.IsAny<IPostApiRequest>(), true),
+            Times.Never);
+
+        apiClient.Verify(
+            x => x.PostWithResponseCode<GetBulkUploadAddDraftApprenticeshipsResponse>(
+                It.IsAny<IPostApiRequest>(), true),
+            Times.Once);
+
+        courseTypeService.Verify(
+            x => x.MapAndAddCourseTypeData(It.Is<List<BulkUploadAddDraftApprenticeshipRequest>>(
+                records =>
+                    records.Count == 1 &&
+                    records[0].CohortId == 456 &&
+                    records[0].CohortRef == "EXISTING-456")),
+            Times.Once);
+    }
+
+    [Test, MoqAutoData]
+    public async Task Then_Passes_Existing_Cohort_Details_To_Validation(
+        SelectMultipleAddDraftApprenticeshipsCommand command,
+        [Frozen] Mock<IMediator> mediator,
+        [Frozen] Mock<IInternalApiClient<LearnerDataInnerApiConfiguration>> learnerDataClient,
+        [Frozen] Mock<IReservationApiClient<ReservationApiConfiguration>> reservationApiClient,
+        [Frozen] Mock<ICommitmentsV2ApiClient<CommitmentsV2ApiConfiguration>> apiClient,
+        [Frozen] Mock<IAddCourseTypeFromRulesService> courseTypeService,
+        Guid reservationId,
+        SelectMultipleAddDraftApprenticeshipsCommandHandler handler)
+    {
+        var learner = Learner(1);
+        command.LearnerIds = [learner.Id];
+        command.CohortId = 456;
+        command.CohortReference = "EXISTING-456";
+        SetupSuccessfulCalls(mediator, learnerDataClient, reservationApiClient, apiClient, courseTypeService, learner, reservationId);
+
+        await handler.Handle(command, CancellationToken.None);
+
+        mediator.Verify(
+            x => x.Send(
+                It.Is<ValidateSelectMultipleLearnerRecordsQuery>(q =>
+                    q.CohortId == 456 &&
+                    q.CohortReference == "EXISTING-456" &&
+                    q.TransferSenderAccountId == command.TransferSenderAccountId &&
+                    q.EncodedPledgeApplicationId == command.EncodedPledgeApplicationId),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Test, MoqAutoData]
+    public async Task Then_Creates_Cohort_When_No_Existing_Cohort_Details_Are_Supplied(
+        SelectMultipleAddDraftApprenticeshipsCommand command,
+        [Frozen] Mock<IMediator> mediator,
+        [Frozen] Mock<IInternalApiClient<LearnerDataInnerApiConfiguration>> learnerDataClient,
+        [Frozen] Mock<IReservationApiClient<ReservationApiConfiguration>> reservationApiClient,
+        [Frozen] Mock<ICommitmentsV2ApiClient<CommitmentsV2ApiConfiguration>> apiClient,
+        [Frozen] Mock<IAddCourseTypeFromRulesService> courseTypeService,
+        Guid reservationId,
+        SelectMultipleAddDraftApprenticeshipsCommandHandler handler)
+    {
+        var learner = Learner(1);
+        command.LearnerIds = [learner.Id];
+        command.CohortId = null;
+        command.CohortReference = null;
+        SetupSuccessfulCalls(mediator, learnerDataClient, reservationApiClient, apiClient, courseTypeService, learner, reservationId);
+
+        var result = await handler.Handle(command, CancellationToken.None);
+
+        result.CohortReference.Should().Be("COHORT-123");
+
+        apiClient.Verify(
+            x => x.PostWithResponseCode<CreateCohortResponse>(It.IsAny<IPostApiRequest>(), true),
+            Times.Once);
+
+        courseTypeService.Verify(
+            x => x.MapAndAddCourseTypeData(It.Is<List<BulkUploadAddDraftApprenticeshipRequest>>(
+                records =>
+                    records.Count == 1 &&
+                    records[0].CohortId == 123 &&
+                    records[0].CohortRef == "COHORT-123")),
+            Times.Once);
+    }
+
+    [Test, MoqAutoData]
+    public async Task Then_Maps_TransferSenderAccountId_To_Reservation_And_Draft_Apprenticeship_Requests(
+        SelectMultipleAddDraftApprenticeshipsCommand command,
+        [Frozen] Mock<IMediator> mediator,
+        [Frozen] Mock<IInternalApiClient<LearnerDataInnerApiConfiguration>> learnerDataClient,
+        [Frozen] Mock<IReservationApiClient<ReservationApiConfiguration>> reservationApiClient,
+        [Frozen] Mock<ICommitmentsV2ApiClient<CommitmentsV2ApiConfiguration>> apiClient,
+        [Frozen] Mock<IAddCourseTypeFromRulesService> courseTypeService,
+        Guid reservationId,
+        SelectMultipleAddDraftApprenticeshipsCommandHandler handler)
+    {
+        var learner = Learner(1);
+        command.LearnerIds = [learner.Id];
+        command.CohortId = 456;
+        command.CohortReference = "EXISTING-456";
+        command.TransferSenderAccountId = 789;
+        SetupSuccessfulCalls(mediator, learnerDataClient, reservationApiClient, apiClient, courseTypeService, learner, reservationId);
+
+        await handler.Handle(command, CancellationToken.None);
+
+        reservationApiClient.Verify(
+            x => x.PostWithResponseCode<BulkCreateReservationsWithNonLevyResult>(
+                It.Is<PostBulkCreateReservationRequest>(r =>
+                    ((BulkCreateReservationsRequest)r.Data).Reservations.Count == 1 &&
+                    ((BulkCreateReservationsRequest)r.Data).Reservations[0].TransferSenderAccountId == 789),
+                true),
+            Times.Once);
+
+        courseTypeService.Verify(
+            x => x.MapAndAddCourseTypeData(It.Is<List<BulkUploadAddDraftApprenticeshipRequest>>(
+                records => records.Count == 1 && records[0].TransferSenderId == 789)),
+            Times.Once);
+    }
+
+    private static void VerifyNoSideEffects(
+        Mock<IMediator> mediator,
+        Mock<IReservationApiClient<ReservationApiConfiguration>> reservationApiClient,
+        Mock<ICommitmentsV2ApiClient<CommitmentsV2ApiConfiguration>> apiClient)
+    {
+        mediator.Verify(
+            x => x.Send(It.IsAny<ValidateSelectMultipleLearnerRecordsQuery>(), It.IsAny<CancellationToken>()),
+            Times.Never);
+
+        reservationApiClient.Verify(
+            x => x.PostWithResponseCode<BulkCreateReservationsWithNonLevyResult>(It.IsAny<IPostApiRequest>(), true),
+            Times.Never);
+
+        apiClient.Verify(
+            x => x.PostWithResponseCode<CreateCohortResponse>(It.IsAny<IPostApiRequest>(), true),
+            Times.Never);
+    }
+
+    private static void SetupSuccessfulCalls(
+        Mock<IMediator> mediator,
+        Mock<IInternalApiClient<LearnerDataInnerApiConfiguration>> learnerDataClient,
+        Mock<IReservationApiClient<ReservationApiConfiguration>> reservationApiClient,
+        Mock<ICommitmentsV2ApiClient<CommitmentsV2ApiConfiguration>> apiClient,
+        Mock<IAddCourseTypeFromRulesService> courseTypeService,
+        LearnerDataRecord learner,
+        Guid reservationId)
+    {
+        SetupValidationSuccess(mediator);
+
+        learnerDataClient
+            .Setup(x => x.PostWithResponseCode<List<LearnerDataRecord>>(
+                It.IsAny<IPostApiRequest>(), true))
+            .ReturnsAsync(new ApiResponse<List<LearnerDataRecord>>(
+                [learner], HttpStatusCode.OK, string.Empty));
+
+        reservationApiClient
+            .Setup(x => x.PostWithResponseCode<BulkCreateReservationsWithNonLevyResult>(
+                It.IsAny<IPostApiRequest>(), true))
+            .ReturnsAsync(new ApiResponse<BulkCreateReservationsWithNonLevyResult>(
+                new BulkCreateReservationsWithNonLevyResult
+                {
+                    BulkCreateResults =
+                    [
+                        new()
+                        {
+                            ULN = learner.Uln.ToString(),
+                            ReservationId = reservationId
+                        }
+                    ]
+                },
+                HttpStatusCode.OK,
+                string.Empty));
+
+        apiClient
+            .Setup(x => x.PostWithResponseCode<CreateCohortResponse>(
+                It.IsAny<IPostApiRequest>(), true))
+            .ReturnsAsync(new ApiResponse<CreateCohortResponse>(
+                new CreateCohortResponse { CohortId = 123, CohortReference = "COHORT-123" },
+                HttpStatusCode.OK,
+                string.Empty));
+
+        apiClient
+            .Setup(x => x.PostWithResponseCode<GetBulkUploadAddDraftApprenticeshipsResponse>(
+                It.IsAny<IPostApiRequest>(), true))
+            .ReturnsAsync(new ApiResponse<GetBulkUploadAddDraftApprenticeshipsResponse>(
+                new GetBulkUploadAddDraftApprenticeshipsResponse(),
+                HttpStatusCode.OK,
+                string.Empty));
+
+        courseTypeService
+            .Setup(x => x.MapAndAddCourseTypeData(
+                It.IsAny<List<BulkUploadAddDraftApprenticeshipRequest>>()))
+            .ReturnsAsync((List<BulkUploadAddDraftApprenticeshipRequest> records) =>
+                records.Select(x => new BulkUploadAddDraftApprenticeshipExtendedRequest
+                {
+                    Uln = x.Uln
+                }).ToList());
     }
 
     private static void SetupValidationSuccess(Mock<IMediator> mediator)
