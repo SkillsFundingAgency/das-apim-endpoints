@@ -32,11 +32,10 @@ namespace SFA.DAS.Assessor.Api.UnitTests.Controllers.Users
                 Mock.Of<ILogger<UsersController>>());
         }
 
-        [TestCase("07123456789", true)]
-        [TestCase(null, false)]
+        [TestCase("07123456789")]
+        [TestCase(null)]
         public async Task Then_The_Query_Is_Sent_And_All_User_Fields_Are_Returned(
-            string phoneNumber,
-            bool isLocked)
+            string phoneNumber)
         {
             using var cancellation = new CancellationTokenSource();
 
@@ -49,8 +48,7 @@ namespace SFA.DAS.Assessor.Api.UnitTests.Controllers.Users
                 LastLoginAt = phoneNumber == null
                     ? (DateTime?)null
                     : DateTime.UtcNow,
-                CreatedAt = DateTime.UtcNow.AddDays(-1),
-                IsLocked = isLocked
+                CreatedAt = DateTime.UtcNow.AddDays(-1)
             };
 
             _mediator

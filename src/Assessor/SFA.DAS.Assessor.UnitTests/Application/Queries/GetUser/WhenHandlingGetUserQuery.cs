@@ -36,11 +36,10 @@ namespace SFA.DAS.Assessor.UnitTests.Application.Queries.GetUser
             };
         }
 
-        [TestCase("07123456789", true)]
-        [TestCase(null, false)]
+        [TestCase("07123456789")]
+        [TestCase(null)]
         public async Task Then_The_Request_And_All_User_Fields_Are_Mapped(
-            string phoneNumber,
-            bool isLocked)
+            string phoneNumber)
         {
             var user = new GetUserResponse
             {
@@ -51,8 +50,7 @@ namespace SFA.DAS.Assessor.UnitTests.Application.Queries.GetUser
                 LastLoginAt = phoneNumber == null
                     ? (DateTime?)null
                     : DateTime.UtcNow,
-                CreatedAt = DateTime.UtcNow.AddDays(-1),
-                IsLocked = isLocked
+                CreatedAt = DateTime.UtcNow.AddDays(-1)
             };
 
             IGetApiRequest capturedRequest = null;
