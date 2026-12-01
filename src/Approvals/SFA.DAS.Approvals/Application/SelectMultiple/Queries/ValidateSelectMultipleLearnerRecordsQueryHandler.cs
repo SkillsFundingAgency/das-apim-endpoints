@@ -32,6 +32,13 @@ public class ValidateSelectMultipleLearnerRecordsQueryHandler(
             throw new ArgumentException("LearnerIds must not be empty", nameof(command.LearnerIds));
         }
 
+        var hasCohortId = command.CohortId.HasValue;
+        var hasCohortReference = !string.IsNullOrWhiteSpace(command.CohortReference);
+        if (hasCohortId != hasCohortReference)
+        {
+            throw new ArgumentException("CohortId and CohortReference must be supplied together");
+        }
+
         var learnerDataResponse = await learnerDataClient.PostWithResponseCode<List<LearnerDataRecord>>(
            new PostGetLearnersForProviderByIdsRequest(
                command.ProviderId, new GetLearnersForProviderByIdsRequest

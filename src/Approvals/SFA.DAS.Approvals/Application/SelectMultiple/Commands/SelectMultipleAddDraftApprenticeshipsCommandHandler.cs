@@ -163,8 +163,7 @@ public class SelectMultipleAddDraftApprenticeshipsCommandHandler(
             UserInfo = command.UserInfo,
             TransferSenderAccountId = command.TransferSenderAccountId,
             CohortId = command.CohortId,
-            CohortReference = command.CohortReference,
-            EncodedPledgeApplicationId = command.EncodedPledgeApplicationId
+            CohortReference = command.CohortReference
         };
 
         var result = await mediator.Send(validateQuery, cancellationToken);

@@ -415,8 +415,7 @@ public class SelectMultipleAddDraftApprenticeshipsCommandHandlerTests
                 It.Is<ValidateSelectMultipleLearnerRecordsQuery>(q =>
                     q.CohortId == 456 &&
                     q.CohortReference == "EXISTING-456" &&
-                    q.TransferSenderAccountId == command.TransferSenderAccountId &&
-                    q.EncodedPledgeApplicationId == command.EncodedPledgeApplicationId),
+                    q.TransferSenderAccountId == command.TransferSenderAccountId),
                 It.IsAny<CancellationToken>()),
             Times.Once);
     }
