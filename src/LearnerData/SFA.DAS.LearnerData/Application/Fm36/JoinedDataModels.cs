@@ -43,15 +43,19 @@ public class JoinedLearnerData
     /// <summary> Derived from SLD cache, learner.LearnerRef </summary>
     public string LearnerRef { get; set; }
 
-    internal JoinedLearnerData(Learning learning, EarningsApprenticeship earningsApprenticeship, UpdateLearnerRequest sldLearnerData, short academicYear)
+    internal JoinedLearnerData(Learning learning, EarningsApprenticeship earningsApprenticeship, UpdateLearnerRequest sldLearnerData)
     {
         Key = learning.Key;
         Uln = learning.Uln;
         LearnerRef = sldLearnerData.Learner.LearnerRef;
         StartDate = learning.StartDate;
         PlannedEndDate = learning.PlannedEndDate;
-        Episodes = JoinEpisodes(learning, earningsApprenticeship, academicYear);
-        LearningDeliveries = JoinLearningDeliveries(sldLearnerData, Episodes, earningsApprenticeship);
+
+        // The SLD cache holds every on programme aim, but only those for the first apprenticeship are sent to Learning (and so earned on), the rest are ignored
+        var firstApprenticeshipOnProgrammes = sldLearnerData.Delivery.OnProgramme.GetFirstApprenticeshipOnProgrammes();
+
+        Episodes = JoinEpisodes(learning, earningsApprenticeship, firstApprenticeshipOnProgrammes);
+        LearningDeliveries = JoinLearningDeliveries(sldLearnerData, firstApprenticeshipOnProgrammes, Episodes, earningsApprenticeship);
         AgeAtStartOfApprenticeship = learning.AgeAtStartOfApprenticeship;
         WithdrawnDate = learning.WithdrawnDate;
         FundingLineType = earningsApprenticeship.FundingLineType;
@@ -61,7 +65,7 @@ public class JoinedLearnerData
             .ToDictionary(g => g.Key, g => g.ToList()); 
     }
 
-    private static List<JoinedPriceEpisode> JoinEpisodes(Learning learning, EarningsApprenticeship earningsApprenticeship, short academicYear)
+    private static List<JoinedPriceEpisode> JoinEpisodes(Learning learning, EarningsApprenticeship earningsApprenticeship, List<OnProgrammeRequestDetails> firstApprenticeshipOnProgrammes)
     {
         var joinedEpisodes = new List<JoinedPriceEpisode>();
 
@@ -71,7 +75,9 @@ public class JoinedLearnerData
             {
                 var earningEpisode = earningsApprenticeship.Episodes.SingleOrDefault(x => x.Instalments.Any(y => y.EpisodePriceKey == apprenticeshipEpisodePrice.Key));
 
-                var joinedEpisode = new JoinedPriceEpisode(apprenticeshipEpisode, apprenticeshipEpisodePrice, earningEpisode);
+                var aimSequenceNumber = GetPriceEpisodeAimSequenceNumber(apprenticeshipEpisode, apprenticeshipEpisodePrice, firstApprenticeshipOnProgrammes);
+
+                var joinedEpisode = new JoinedPriceEpisode(apprenticeshipEpisode, apprenticeshipEpisodePrice, earningEpisode, aimSequenceNumber);
 
                 joinedEpisodes.Add(joinedEpisode);
             }
@@ -81,7 +87,28 @@ public class JoinedLearnerData
         return joinedEpisodes.OrderBy(x => x.StartDate).ToList();
     }
 
-    private static List<JoinedLearningDelivery> JoinLearningDeliveries(UpdateLearnerRequest sldLearnerData, List<JoinedPriceEpisode> joinedPriceEpisodes, EarningsApprenticeship earningsApprenticeship)
+    /// <summary>
+    /// A price episode belongs to the latest starting on programme delivery for the same standard that started on or before the price start date.
+    /// If no such delivery exists (e.g. the price starts before the delivery) the earliest delivery for the standard is used.
+    /// </summary>
+    private static int GetPriceEpisodeAimSequenceNumber(Episode apprenticeshipEpisode, EpisodePrice apprenticeshipEpisodePrice, List<OnProgrammeRequestDetails> allOnProgrammes)
+    {
+        var onProgrammesForStandard = allOnProgrammes
+            .Where(x => x.StandardCode.ToString() == apprenticeshipEpisode.TrainingCode.Trim())
+            .ToList();
+
+        var owner = onProgrammesForStandard
+            .Where(x => x.StartDate <= apprenticeshipEpisodePrice.StartDate)
+            .OrderByDescending(x => x.StartDate)
+            .FirstOrDefault()
+            ?? onProgrammesForStandard
+                .OrderBy(x => x.StartDate)
+                .FirstOrDefault();
+
+        return owner?.AimSequenceNumber ?? AimSeqNumber;
+    }
+
+    private static List<JoinedLearningDelivery> JoinLearningDeliveries(UpdateLearnerRequest sldLearnerData, List<OnProgrammeRequestDetails> firstApprenticeshipOnProgrammes, List<JoinedPriceEpisode> joinedPriceEpisodes, EarningsApprenticeship earningsApprenticeship)
     {
         var joinedLearningDeliveries = new List<JoinedLearningDelivery>();
 
@@ -89,14 +116,14 @@ public class JoinedLearnerData
 
         var allInstalments = joinedPriceEpisodes.SelectMany(x => x.Instalments).ToList();
 
-        foreach (var onProgram in sldLearnerData.Delivery.OnProgramme)
+        foreach (var onProgram in firstApprenticeshipOnProgrammes)
         {
             var delivery = new JoinedOnProgrammeLearningDelivery(onProgram, allInstalments, unassignedAdditionalPayments);
 
             // Completion instalments are due in the period of the achievement date, which is independent of the delivery's own end date
             delivery.Instalments.AddRange(allInstalments.Where(x =>
                 x.InstalmentType == InstalmentType.Completion &&
-                OwnsCompletionInstalment(onProgram, sldLearnerData.Delivery.OnProgramme, x)));
+                OwnsCompletionInstalment(onProgram, firstApprenticeshipOnProgrammes, x)));
 
             joinedLearningDeliveries.Add(delivery);
         }
@@ -192,6 +219,9 @@ public class JoinedPriceEpisode
     /// <summary> Derived from Apprenticeships API, apprenticeship.Episodes.LastDayOfLearning </summary>
     public DateTime? ActualEndDate { get; set; }
 
+    /// <summary> Derived from SLD cache, the AimSequenceNumber of the onProgramme delivery the price belongs to </summary>
+    public int AimSequenceNumber { get; set; }
+
     public JoinedPriceEpisode()
     {
 
@@ -203,10 +233,11 @@ public class JoinedPriceEpisode
     /// <param name="apprenticeshipEpisode"></param>
     /// <param name="apprenticeshipEpisodePrice"></param>
     /// <param name="earningsEpisode"></param>
-    /// <param name="academicYear"></param>
-    public JoinedPriceEpisode(Episode apprenticeshipEpisode, EpisodePrice apprenticeshipEpisodePrice, EarningsEpisode? earningsEpisode)
+    /// <param name="aimSequenceNumber"></param>
+    public JoinedPriceEpisode(Episode apprenticeshipEpisode, EpisodePrice apprenticeshipEpisodePrice, EarningsEpisode? earningsEpisode, int aimSequenceNumber)
     {
         EpisodePriceKey = apprenticeshipEpisodePrice.Key;
+        AimSequenceNumber = aimSequenceNumber;
         TrainingCode = apprenticeshipEpisode.TrainingCode;
         StartDate = apprenticeshipEpisodePrice.StartDate;
         EndDate = apprenticeshipEpisodePrice.EndDate;
@@ -236,6 +267,7 @@ public class JoinedPriceEpisode
     public JoinedPriceEpisode(JoinedPriceEpisode existingEpisode, DateTime newStartDate, DateTime newEndDate, short academicYear, bool isTerminatedByAcademicYearEnd)
     {
         EpisodePriceKey = existingEpisode.EpisodePriceKey;
+        AimSequenceNumber = existingEpisode.AimSequenceNumber;
         StartDate = newStartDate;
         EndDate = newEndDate;
         TrainingCode = existingEpisode.TrainingCode;
@@ -296,7 +328,8 @@ public class JoinedPriceEpisode
             DeliveryPeriod = x.DeliveryPeriod,
             Amount = x.Amount,
             AdditionalPaymentType = x.AdditionalPaymentType,
-            DueDate = x.DueDate
+            DueDate = x.DueDate,
+            LearnAimRef = x.LearnAimRef
         }).ToList();
 
         return allAdditionalPayments;
@@ -340,8 +373,9 @@ public class JoinedOnProgrammeLearningDelivery : JoinedLearningDelivery
             })
             .ToList();
 
-        AdditionalPayments = unassignedAdditionalPayments.TakeMatching(startDate, endDate, 
-            includedTypes: [ 
+        // Payments belonging to an English and maths course (LearnAimRef set) are allocated to that course's delivery instead
+        AdditionalPayments = unassignedAdditionalPayments.TakeMatching(startDate, endDate, learnAimRef: null,
+            includedTypes: [
                 AdditionalPaymentsTypes.ProviderIncentive, 
                 AdditionalPaymentsTypes.EmployerIncentive, 
                 AdditionalPaymentsTypes.LearningSupport
@@ -370,7 +404,7 @@ public class JoinedEnglishAndMathsLearningDelivery : JoinedLearningDelivery
                         x.AcademicYear.GetDateTime(x.DeliveryPeriod).EndOfMonth() <= endDate)
             .ToList();
 
-        AdditionalPayments = unassignedAdditionalPayments.TakeMatching(startDate, endDate,
+        AdditionalPayments = unassignedAdditionalPayments.TakeMatching(startDate, endDate, learnAimRef: englishAndMath.LearnAimRef,
             includedTypes: [ AdditionalPaymentsTypes.LearningSupport ]);
 
         StartDate = englishAndMath.StartDate;
@@ -402,4 +436,7 @@ public class JoinedAdditionalPayment
     public decimal Amount { get; set; }
     public string AdditionalPaymentType { get; set; }
     public DateTime DueDate { get; set; }
+
+    /// <summary> The English and maths course the payment belongs to, or null for payments on the apprenticeship (on-programme) aim </summary>
+    public string? LearnAimRef { get; set; }
 }
