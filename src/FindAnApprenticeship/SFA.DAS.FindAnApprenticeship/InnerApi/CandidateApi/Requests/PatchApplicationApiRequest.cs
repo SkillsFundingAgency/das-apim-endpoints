@@ -1,5 +1,4 @@
 ﻿using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
 using SFA.DAS.Apim.Shared.Interfaces;
 using System;
 

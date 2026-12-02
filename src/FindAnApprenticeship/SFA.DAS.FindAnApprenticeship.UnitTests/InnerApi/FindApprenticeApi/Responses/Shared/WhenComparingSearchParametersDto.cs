@@ -1,5 +1,5 @@
 ﻿using SFA.DAS.FindAnApprenticeship.InnerApi.FindApprenticeApi.Responses.Shared;
-using SFA.DAS.SharedOuterApi.Types.Domain;
+using ApprenticeshipTypes = SFA.DAS.Recruit.Contracts.ApiResponses.ApprenticeshipTypes;
 
 
 namespace SFA.DAS.FindAnApprenticeship.UnitTests.InnerApi.FindApprenticeApi.Responses.Shared;

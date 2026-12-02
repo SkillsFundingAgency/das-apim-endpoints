@@ -1,12 +1,8 @@
-﻿using SFA.DAS.FindAnApprenticeship.Services;
+﻿using SFA.DAS.FindAnApprenticeship.Interfaces;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
-
-
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using SFA.DAS.Apim.Shared.Interfaces;
-using SFA.DAS.Apim.Shared.Models;
-using SFA.DAS.SharedOuterApi.Types.Domain;
 using SFA.DAS.SharedOuterApi.Types.Models;
+using AvailableWhere = SFA.DAS.Recruit.Contracts.ApiResponses.AvailableWhere;
 
 namespace SFA.DAS.FindAnApprenticeship.UnitTests.Services.VacancyService
 {

@@ -2,7 +2,7 @@
 using SFA.DAS.Apim.Shared.Interfaces;
 using SFA.DAS.FindAnApprenticeship.Api.Models;
 using SFA.DAS.FindAnApprenticeship.Extensions;
-using SFA.DAS.FindAnApprenticeship.InnerApi.Requests;
+using SFA.DAS.FindAnApprenticeship.InnerApi.FindApprenticeApi.Requests;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
 

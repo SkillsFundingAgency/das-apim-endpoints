@@ -6,9 +6,7 @@ using SFA.DAS.FindAnApprenticeship.InnerApi.CandidateApi.Responses;
 using SFA.DAS.FindAnApprenticeship.InnerApi.FindApprenticeApi.Requests;
 using SFA.DAS.FindAnApprenticeship.InnerApi.FindApprenticeApi.Responses;
 using SFA.DAS.FindAnApprenticeship.InnerApi.FindApprenticeApi.Responses.Shared;
-using SFA.DAS.FindAnApprenticeship.InnerApi.Requests;
-using SFA.DAS.FindAnApprenticeship.InnerApi.Responses;
-using SFA.DAS.FindAnApprenticeship.Services;
+using SFA.DAS.FindAnApprenticeship.Interfaces;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
 using System;
@@ -18,6 +16,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
+using WageType = SFA.DAS.Recruit.Contracts.ApiResponses.WageType;
 
 namespace SFA.DAS.FindAnApprenticeship.Application.Queries.SearchApprenticeships;
 
@@ -51,7 +50,7 @@ public class SearchApprenticeshipsQueryHandler(
                 {
                     TotalApprenticeshipCount = 1,
                     LocationItem = location,
-                    Routes = routes.Routes.ToList(),
+                    Routes = [.. routes.Routes],
                     Vacancies = new List<GetVacanciesListItem>
                     {
                         Capacity = 0
@@ -60,7 +59,7 @@ public class SearchApprenticeshipsQueryHandler(
                     PageSize = request.PageSize,
                     TotalPages = 1,
                     VacancyReference = request.SearchTerm,
-                    Levels = courseLevels.Levels.ToList()
+                    Levels = [.. courseLevels.Levels]
                 };
             }
         }
@@ -179,7 +178,7 @@ public class SearchApprenticeshipsQueryHandler(
             var savedSearchesResponse = savedSearchesResponseTask.Result;
             var searchParameters = new SearchParametersDto(
                 request.SearchTerm,
-                request.SelectedRouteIds?.Select(x => Convert.ToInt32(x)).ToList(),
+                request.SelectedRouteIds?.Select(Convert.ToInt32).ToList(),
                 request.Distance,
                 request.DisabilityConfident,
                 request.ExcludeNational,
@@ -195,7 +194,7 @@ public class SearchApprenticeshipsQueryHandler(
         } 
         else
         {
-            apprenticeshipVacancies = vacancyResult.ApprenticeshipVacancies.ToList();
+            apprenticeshipVacancies = [.. vacancyResult.ApprenticeshipVacancies];
         }
 
         // increase the count of vacancy appearing in search results counter metrics.
@@ -210,12 +209,12 @@ public class SearchApprenticeshipsQueryHandler(
             TotalWageTypeVacanciesCount = totalVacanciesCount.TotalVacancies,
             TotalFound = vacancyResult.TotalFound,
             LocationItem = location,
-            Routes = routes.Routes.ToList(),
+            Routes = [.. routes.Routes],
             Vacancies = apprenticeshipVacancies,
             PageNumber = request.PageNumber,
             PageSize = request.PageSize,
             TotalPages = totalPages,
-            Levels = courseLevels.Levels.ToList(),
+            Levels = [.. courseLevels.Levels],
             DisabilityConfident = request.DisabilityConfident,
             SavedSearchesCount = savedSearchesCount,
             SearchAlreadySaved = searchAlreadySaved,

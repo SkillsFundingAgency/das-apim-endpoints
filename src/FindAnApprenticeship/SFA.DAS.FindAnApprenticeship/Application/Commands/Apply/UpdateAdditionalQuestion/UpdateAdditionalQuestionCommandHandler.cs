@@ -11,7 +11,6 @@ using SFA.DAS.SharedOuterApi.Types.Configuration;
 using SFA.DAS.Apim.Shared.Extensions;
 using SFA.DAS.Apim.Shared.Infrastructure;
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using SFA.DAS.Apim.Shared.Interfaces;
 
 namespace SFA.DAS.FindAnApprenticeship.Application.Commands.Apply.UpdateAdditionalQuestion;
 public class UpdateAdditionalQuestionCommandHandler : IRequestHandler<UpdateAdditionalQuestionCommand, UpdateAdditionalQuestionQueryResult>

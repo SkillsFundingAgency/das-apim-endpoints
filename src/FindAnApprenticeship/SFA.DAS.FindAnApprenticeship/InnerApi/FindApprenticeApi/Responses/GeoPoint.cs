@@ -1,4 +1,4 @@
-﻿namespace SFA.DAS.FindAnApprenticeship.InnerApi.Responses
+﻿namespace SFA.DAS.FindAnApprenticeship.InnerApi.FindApprenticeApi.Responses
 {
     public class GeoPoint
     {

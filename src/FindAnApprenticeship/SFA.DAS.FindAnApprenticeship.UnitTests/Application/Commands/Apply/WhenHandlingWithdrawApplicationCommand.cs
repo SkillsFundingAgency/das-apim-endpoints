@@ -1,24 +1,21 @@
+using SFA.DAS.Apim.Shared.Interfaces;
+using SFA.DAS.Apim.Shared.Models;
 using SFA.DAS.FindAnApprenticeship.Application.Commands.Apply.WithdrawApplication;
 using SFA.DAS.FindAnApprenticeship.Domain.Models;
 using SFA.DAS.FindAnApprenticeship.InnerApi.CandidateApi.Requests;
 using SFA.DAS.FindAnApprenticeship.InnerApi.CandidateApi.Responses;
-using SFA.DAS.FindAnApprenticeship.InnerApi.RecruitApi.Requests;
+using SFA.DAS.FindAnApprenticeship.InnerApi.FindApprenticeApi.Responses;
 using SFA.DAS.FindAnApprenticeship.InnerApi.RecruitApi.Responses;
-using SFA.DAS.FindAnApprenticeship.InnerApi.Responses;
-using SFA.DAS.FindAnApprenticeship.Services;
+using SFA.DAS.FindAnApprenticeship.Interfaces;
 using SFA.DAS.Notifications.Messages.Commands;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
-
-using SFA.DAS.Apim.Shared.Infrastructure;
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using SFA.DAS.Apim.Shared.Interfaces;
-using SFA.DAS.Apim.Shared.Models;
-using SFA.DAS.SharedOuterApi.Types.Models;
 using System.Net;
-
-using SFA.DAS.FindAnApprenticeship.InnerApi.RecruitV2Api.Requests;
-using SFA.DAS.SharedOuterApi.Types.Domain;
-using SFA.DAS.SharedOuterApi.Types.Models;
+using Address = SFA.DAS.SharedOuterApi.Types.Models.Address;
+using AvailableWhere = SFA.DAS.Recruit.Contracts.ApiResponses.AvailableWhere;
+using IRecruitApiClient = SFA.DAS.Recruit.Contracts.Client.IRecruitApiClient<SFA.DAS.Recruit.Contracts.Client.RecruitApiConfiguration>;
 
 namespace SFA.DAS.FindAnApprenticeship.UnitTests.Application.Commands.Apply;
 
@@ -46,8 +43,8 @@ public class WhenHandlingWithdrawApplicationCommand
         GetApplicationApiResponse applicationApiResponse,
         EmailEnvironmentHelper emailEnvironmentHelper,
         GetApprenticeshipVacancyItemResponse vacancyResponse,
-        ApplicationReview applicationReview,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiV2Configuration>> recruitApiV2Client,
+        GetApplicationReviewResponse applicationReview,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         [Frozen] Mock<ICandidateApiClient<CandidateApiConfiguration>> candidateApiClient,
         [Frozen] Mock<INotificationService> notificationService,
         [Frozen] Mock<IVacancyService> vacancyService,
@@ -59,24 +56,25 @@ public class WhenHandlingWithdrawApplicationCommand
         vacancyResponse.Address.AddressLine4 = address4;
         vacancyResponse.Address.Postcode = postcode;
         vacancyResponse.EmployerLocationOption = employerLocationOption;
+        var expectedDate = DateTime.UtcNow;
 
         applicationApiResponse.VacancyReference = $"VAC{vacancyRef}";
         applicationApiResponse.Status = ApplicationStatus.Submitted;
-       
+
         var expectedGetApplicationRequest =
             new GetApplicationApiRequest(request.CandidateId, request.ApplicationId, true);
         candidateApiClient
             .Setup(x => x.Get<GetApplicationApiResponse>(
-                It.Is<GetApplicationApiRequest>(c => 
+                It.Is<GetApplicationApiRequest>(c =>
                     c.GetUrl == expectedGetApplicationRequest.GetUrl
                 )))
             .ReturnsAsync(applicationApiResponse);
-        candidateApiClient.Setup(x => x.PatchWithResponseCode(It.IsAny<PatchApplicationApiRequest>())).ReturnsAsync(new ApiResponse<string>("",HttpStatusCode.Accepted,""));
+        candidateApiClient.Setup(x => x.PatchWithResponseCode(It.IsAny<PatchApplicationApiRequest>())).ReturnsAsync(new ApiResponse<string>("", HttpStatusCode.Accepted, ""));
 
-        recruitApiV2Client.Setup(x => x.PatchWithResponseCode(It.IsAny<PatchRecruitApplicationReviewApiRequest>()))
+        recruitApiClient.Setup(x => x.PatchWithResponseCode(It.IsAny<PatchApplicationreviewsByApplicationIdApiRequest>()))
             .ReturnsAsync(new ApiResponse<string>("", HttpStatusCode.OK, null));
-        recruitApiV2Client.Setup(x => x.GetWithResponseCode<ApplicationReview>(It.Is<GetApplicationReviewByApplicationIdRequest>(c=>c.GetUrl.Contains(request.ApplicationId.ToString()))))
-            .ReturnsAsync(new ApiResponse<ApplicationReview>(applicationReview, HttpStatusCode.OK, null));
+        recruitApiClient.Setup(x => x.GetWithResponseCode<GetApplicationReviewResponse>(It.Is<GetApplicationreviewsApiRequest>(c => c.GetUrl.Contains(request.ApplicationId.ToString()))))
+            .ReturnsAsync(new ApiResponse<GetApplicationReviewResponse>(applicationReview, HttpStatusCode.OK, null));
         vacancyService.Setup(x => x.GetVacancy(applicationApiResponse.VacancyReference)).ReturnsAsync(vacancyResponse);
         vacancyService.Setup(x => x.GetVacancyWorkLocation(vacancyResponse, true)).Returns(expectedAddress);
 
@@ -89,20 +87,21 @@ public class WhenHandlingWithdrawApplicationCommand
             c.Data.Operations[0].path == "/Status" &&
             (ApplicationStatus)c.Data.Operations[0].value == ApplicationStatus.Withdrawn
         )), Times.Once);
-        notificationService.Verify(x=>x.Send(
-            It.Is<SendEmailCommand>(c=>
+        notificationService.Verify(x => x.Send(
+            It.Is<SendEmailCommand>(c =>
                 c.RecipientsAddress == applicationApiResponse.Candidate.Email
                 && c.TemplateId == emailEnvironmentHelper.WithdrawApplicationEmailTemplateId
                 && c.Tokens["firstName"] == applicationApiResponse.Candidate.FirstName
                 && c.Tokens["vacancy"] == vacancyResponse.Title
-                && c.Tokens["employer"] == vacancyResponse.EmployerName 
+                && c.Tokens["employer"] == vacancyResponse.EmployerName
                 && c.Tokens["location"] == $"{expectedAddress}"
             )
         ), Times.Once);
-        recruitApiV2Client.Verify(x => x.PatchWithResponseCode(It.Is<PatchRecruitApplicationReviewApiRequest>(c =>
+
+        recruitApiClient.Verify(x => x.PatchWithResponseCode(It.Is<PatchApplicationreviewsByApplicationIdApiRequest>(c =>
             c.PatchUrl.Contains(applicationReview.Id.ToString(), StringComparison.CurrentCultureIgnoreCase) &&
-            c.Data.Operations[0].path == "/WithdrawnDate" &&
-            DateTime.Parse(c.Data.Operations[0].value.ToString()!).Date == DateTime.UtcNow.Date
+            c.Data.Operations[0].path == "/withdrawnDate" &&
+            ((DateTime)c.Data.Operations[0].value).Date == expectedDate.Date
         )), Times.Once);
     }
 
@@ -111,7 +110,7 @@ public class WhenHandlingWithdrawApplicationCommand
         long vacancyRef,
         WithdrawApplicationCommand request,
         GetApplicationApiResponse applicationApiResponse,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiV2Configuration>> recruitApiV2Client,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         [Frozen] Mock<ICandidateApiClient<CandidateApiConfiguration>> candidateApiClient,
         [Frozen] Mock<INotificationService> notificationService,
         WithdrawApplicationCommandHandler handler)
@@ -122,16 +121,16 @@ public class WhenHandlingWithdrawApplicationCommand
             new GetApplicationApiRequest(request.CandidateId, request.ApplicationId, true);
         candidateApiClient
             .Setup(x => x.Get<GetApplicationApiResponse>(
-                It.Is<GetApplicationApiRequest>(c => 
+                It.Is<GetApplicationApiRequest>(c =>
                     c.GetUrl == expectedGetApplicationRequest.GetUrl
                 )))
             .ReturnsAsync(applicationApiResponse);
-        
+
         var actual = await handler.Handle(request, CancellationToken.None);
 
         actual.Should().BeFalse();
         candidateApiClient.Verify(x => x.PatchWithResponseCode(It.IsAny<PatchApplicationApiRequest>()), Times.Never());
-        recruitApiV2Client.Verify(x => x.PatchWithResponseCode(It.Is<PatchRecruitApplicationReviewApiRequest>(c =>
+        recruitApiClient.Verify(x => x.PatchWithResponseCode(It.Is<PatchApplicationreviewsByApplicationIdApiRequest>(c =>
             c.PatchUrl.Contains(request.ApplicationId.ToString(), StringComparison.CurrentCultureIgnoreCase) &&
             c.Data.Operations[0].path == "/WithdrawnDate" &&
             DateTime.Parse(c.Data.Operations[0].value.ToString()!).Date == DateTime.UtcNow.Date
@@ -143,7 +142,7 @@ public class WhenHandlingWithdrawApplicationCommand
     [Test, MoqAutoData]
     public async Task Then_If_Not_Found_Then_Not_Submitted(
         WithdrawApplicationCommand request,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiV2Configuration>> recruitApiV2Client,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         [Frozen] Mock<ICandidateApiClient<CandidateApiConfiguration>> candidateApiClient,
         [Frozen] Mock<INotificationService> notificationService,
         WithdrawApplicationCommandHandler handler)
@@ -152,16 +151,16 @@ public class WhenHandlingWithdrawApplicationCommand
             new GetApplicationApiRequest(request.CandidateId, request.ApplicationId, true);
         candidateApiClient
             .Setup(x => x.Get<GetApplicationApiResponse>(
-                It.Is<GetApplicationApiRequest>(c => 
+                It.Is<GetApplicationApiRequest>(c =>
                     c.GetUrl == expectedGetApplicationRequest.GetUrl
                 )))!
             .ReturnsAsync((GetApplicationApiResponse)null!);
-        
+
         var actual = await handler.Handle(request, CancellationToken.None);
 
         actual.Should().BeFalse();
         candidateApiClient.Verify(x => x.PatchWithResponseCode(It.IsAny<PatchApplicationApiRequest>()), Times.Never());
-        recruitApiV2Client.Verify(x => x.PatchWithResponseCode(It.Is<PatchRecruitApplicationReviewApiRequest>(c =>
+        recruitApiClient.Verify(x => x.PatchWithResponseCode(It.Is<PatchApplicationreviewsByApplicationIdApiRequest>(c =>
             c.PatchUrl.Contains(request.ApplicationId.ToString(), StringComparison.CurrentCultureIgnoreCase) &&
             c.Data.Operations[0].path == "/WithdrawnDate" &&
             DateTime.Parse(c.Data.Operations[0].value.ToString()!).Date == DateTime.UtcNow.Date
@@ -192,8 +191,8 @@ public class WhenHandlingWithdrawApplicationCommand
         GetApplicationApiResponse applicationApiResponse,
         EmailEnvironmentHelper emailEnvironmentHelper,
         GetClosedVacancyResponse closedVacancyResponse,
-        ApplicationReview applicationReview,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiV2Configuration>> recruitApiV2Client,
+        GetApplicationReviewResponse applicationReview,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         [Frozen] Mock<ICandidateApiClient<CandidateApiConfiguration>> candidateApiClient,
         [Frozen] Mock<INotificationService> notificationService,
         [Frozen] Mock<IVacancyService> vacancyService,
@@ -216,10 +215,10 @@ public class WhenHandlingWithdrawApplicationCommand
                 )))
             .ReturnsAsync(applicationApiResponse);
         candidateApiClient.Setup(x => x.PatchWithResponseCode(It.IsAny<PatchApplicationApiRequest>())).ReturnsAsync(new ApiResponse<string>("", HttpStatusCode.Accepted, ""));
-        recruitApiV2Client.Setup(x => x.PatchWithResponseCode(It.IsAny<PatchRecruitApplicationReviewApiRequest>()))
+        recruitApiClient.Setup(x => x.PatchWithResponseCode(It.IsAny<PatchApplicationreviewsByApplicationIdApiRequest>()))
             .ReturnsAsync(new ApiResponse<string>("", HttpStatusCode.OK, null));
-        recruitApiV2Client.Setup(x => x.GetWithResponseCode<ApplicationReview>(It.Is<GetApplicationReviewByApplicationIdRequest>(c=>c.GetUrl.Contains(request.ApplicationId.ToString()))))
-            .ReturnsAsync(new ApiResponse<ApplicationReview>(applicationReview, HttpStatusCode.OK, null));
+        recruitApiClient.Setup(x => x.GetWithResponseCode<GetApplicationReviewResponse>(It.Is<GetApplicationreviewsApiRequest>(c => c.GetUrl.Contains(request.ApplicationId.ToString()))))
+            .ReturnsAsync(new ApiResponse<GetApplicationReviewResponse>(applicationReview, HttpStatusCode.OK, null));
         vacancyService.Setup(x => x.GetVacancy(applicationApiResponse.VacancyReference)).ReturnsAsync((GetApprenticeshipVacancyItemResponse)null!);
         vacancyService.Setup(x => x.GetClosedVacancy(applicationApiResponse.VacancyReference)).ReturnsAsync(closedVacancyResponse);
         vacancyService.Setup(x => x.GetVacancyWorkLocation(closedVacancyResponse, true)).Returns(expectedAddress);
@@ -243,9 +242,9 @@ public class WhenHandlingWithdrawApplicationCommand
                 && c.Tokens["location"] == $"{expectedAddress}"
             )
         ), Times.Once);
-        recruitApiV2Client.Verify(x => x.PatchWithResponseCode(It.Is<PatchRecruitApplicationReviewApiRequest>(c =>
+        recruitApiClient.Verify(x => x.PatchWithResponseCode(It.Is<PatchApplicationreviewsByApplicationIdApiRequest>(c =>
                     c.PatchUrl.Contains(applicationReview.Id.ToString(), StringComparison.CurrentCultureIgnoreCase) &&
-                    c.Data.Operations[0].path == "/WithdrawnDate" &&
+                    c.Data.Operations[0].path == "/withdrawnDate" &&
                     DateTime.Parse(c.Data.Operations[0].value.ToString()!).Date == DateTime.UtcNow.Date
                 )), Times.Once);
     }
@@ -259,8 +258,8 @@ public class WhenHandlingWithdrawApplicationCommand
         GetApplicationApiResponse applicationApiResponse,
         EmailEnvironmentHelper emailEnvironmentHelper,
         GetClosedVacancyResponse closedVacancyResponse,
-        ApplicationReview applicationReview,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiV2Configuration>> recruitApiV2Client,
+        GetApplicationReviewResponse applicationReview,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         [Frozen] Mock<ICandidateApiClient<CandidateApiConfiguration>> candidateApiClient,
         [Frozen] Mock<INotificationService> notificationService,
         [Frozen] Mock<IVacancyService> vacancyService,
@@ -280,10 +279,10 @@ public class WhenHandlingWithdrawApplicationCommand
                 )))
             .ReturnsAsync(applicationApiResponse);
         candidateApiClient.Setup(x => x.PatchWithResponseCode(It.IsAny<PatchApplicationApiRequest>())).ReturnsAsync(new ApiResponse<string>("", HttpStatusCode.Accepted, ""));
-        recruitApiV2Client.Setup(x => x.PatchWithResponseCode(It.IsAny<PatchRecruitApplicationReviewApiRequest>()))
+        recruitApiClient.Setup(x => x.PatchWithResponseCode(It.IsAny<PatchApplicationreviewsByApplicationIdApiRequest>()))
             .ReturnsAsync(new ApiResponse<string>("", HttpStatusCode.OK, null));
-        recruitApiV2Client.Setup(x => x.GetWithResponseCode<ApplicationReview>(It.Is<GetApplicationReviewByApplicationIdRequest>(c=>c.GetUrl.Contains(request.ApplicationId.ToString()))))
-            .ReturnsAsync(new ApiResponse<ApplicationReview>(applicationReview, HttpStatusCode.OK, null));
+        recruitApiClient.Setup(x => x.GetWithResponseCode<GetApplicationReviewResponse>(It.Is<GetApplicationreviewsApiRequest>(c => c.GetUrl.Contains(request.ApplicationId.ToString()))))
+            .ReturnsAsync(new ApiResponse<GetApplicationReviewResponse>(applicationReview, HttpStatusCode.OK, null));
         vacancyService.Setup(x => x.GetVacancy(applicationApiResponse.VacancyReference)).ReturnsAsync((GetApprenticeshipVacancyItemResponse)null!);
         vacancyService.Setup(x => x.GetClosedVacancy(applicationApiResponse.VacancyReference)).ReturnsAsync(closedVacancyResponse);
         vacancyService.Setup(x => x.GetVacancyWorkLocation(closedVacancyResponse, true)).Returns(expectedAddress);
@@ -317,8 +316,8 @@ public class WhenHandlingWithdrawApplicationCommand
         GetApplicationApiResponse applicationApiResponse,
         EmailEnvironmentHelper emailEnvironmentHelper,
         GetClosedVacancyResponse closedVacancyResponse,
-        ApplicationReview applicationReview,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiV2Configuration>> recruitApiV2Client,
+        GetApplicationReviewResponse applicationReview,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         [Frozen] Mock<ICandidateApiClient<CandidateApiConfiguration>> candidateApiClient,
         [Frozen] Mock<INotificationService> notificationService,
         [Frozen] Mock<IVacancyService> vacancyService,
@@ -345,15 +344,15 @@ public class WhenHandlingWithdrawApplicationCommand
                 )))
             .ReturnsAsync(applicationApiResponse);
         candidateApiClient.Setup(x => x.PatchWithResponseCode(It.IsAny<PatchApplicationApiRequest>())).ReturnsAsync(new ApiResponse<string>("", HttpStatusCode.Accepted, ""));
-        
-        recruitApiV2Client.Setup(x => x.PatchWithResponseCode(It.IsAny<PatchRecruitApplicationReviewApiRequest>()))
+
+        recruitApiClient.Setup(x => x.PatchWithResponseCode(It.IsAny<PatchApplicationreviewsByApplicationIdApiRequest>()))
             .ReturnsAsync(new ApiResponse<string>("", HttpStatusCode.OK, null));
-        recruitApiV2Client.Setup(x => x.GetWithResponseCode<ApplicationReview>(It.Is<GetApplicationReviewByApplicationIdRequest>(c=>c.GetUrl.Contains(request.ApplicationId.ToString()))))
-            .ReturnsAsync(new ApiResponse<ApplicationReview>(applicationReview, HttpStatusCode.OK, null));
+        recruitApiClient.Setup(x => x.GetWithResponseCode<GetApplicationReviewResponse>(It.Is<GetApplicationreviewsApiRequest>(c => c.GetUrl.Contains(request.ApplicationId.ToString()))))
+            .ReturnsAsync(new ApiResponse<GetApplicationReviewResponse>(applicationReview, HttpStatusCode.OK, null));
         vacancyService.Setup(x => x.GetVacancy(applicationApiResponse.VacancyReference)).ReturnsAsync((GetApprenticeshipVacancyItemResponse)null!);
         vacancyService.Setup(x => x.GetClosedVacancy(applicationApiResponse.VacancyReference)).ReturnsAsync(closedVacancyResponse);
         vacancyService.Setup(x => x.GetVacancyWorkLocation(closedVacancyResponse, true)).Returns(expectedAddress);
-        
+
         var actual = await handler.Handle(request, CancellationToken.None);
 
         actual.Should().BeTrue();
@@ -373,9 +372,9 @@ public class WhenHandlingWithdrawApplicationCommand
                 && c.Tokens["location"] == $"{expectedAddress}"
             )
         ), Times.Once);
-        recruitApiV2Client.Verify(x => x.PatchWithResponseCode(It.Is<PatchRecruitApplicationReviewApiRequest>(c =>
+        recruitApiClient.Verify(x => x.PatchWithResponseCode(It.Is<PatchApplicationreviewsByApplicationIdApiRequest>(c =>
             c.PatchUrl.Contains(applicationReview.Id.ToString(), StringComparison.CurrentCultureIgnoreCase) &&
-            c.Data.Operations[0].path == "/WithdrawnDate" &&
+            c.Data.Operations[0].path == "/withdrawnDate" &&
             DateTime.Parse(c.Data.Operations[0].value.ToString()!).Date == DateTime.UtcNow.Date
         )), Times.Once);
     }

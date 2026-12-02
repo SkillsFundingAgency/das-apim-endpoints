@@ -1,34 +1,35 @@
 using MediatR;
 using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
 using Microsoft.Extensions.Logging;
+using Polly;
+using Polly.Retry;
+using SFA.DAS.Apim.Shared.Extensions;
+using SFA.DAS.Apim.Shared.Infrastructure;
+using SFA.DAS.Apim.Shared.Interfaces;
+using SFA.DAS.Apim.Shared.Models;
 using SFA.DAS.FindAnApprenticeship.Domain.EmailTemplates;
 using SFA.DAS.FindAnApprenticeship.Domain.Models;
 using SFA.DAS.FindAnApprenticeship.InnerApi.CandidateApi.Requests;
 using SFA.DAS.FindAnApprenticeship.InnerApi.CandidateApi.Responses;
-using SFA.DAS.FindAnApprenticeship.InnerApi.RecruitV2Api.Requests;
-using SFA.DAS.FindAnApprenticeship.InnerApi.RecruitV2Api.Responses;
-using SFA.DAS.FindAnApprenticeship.InnerApi.Responses;
-using SFA.DAS.FindAnApprenticeship.Services;
+using SFA.DAS.FindAnApprenticeship.InnerApi.FindApprenticeApi.Responses;
+using SFA.DAS.FindAnApprenticeship.Interfaces;
 using SFA.DAS.Notifications.Messages.Commands;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
-
-using SFA.DAS.Apim.Shared.Extensions;
-using SFA.DAS.Apim.Shared.Infrastructure;
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using SFA.DAS.Apim.Shared.Interfaces;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
-using Polly;
-using Polly.Retry;
-using SFA.DAS.Apim.Shared.Models;
+using ApplicationReviewStatus = SFA.DAS.Recruit.Contracts.ApiResponses.ApplicationReviewStatus;
+using IRecruitApiClient = SFA.DAS.Recruit.Contracts.Client.IRecruitApiClient<SFA.DAS.Recruit.Contracts.Client.RecruitApiConfiguration>;
 
 namespace SFA.DAS.FindAnApprenticeship.Application.Commands.Apply.SubmitApplication;
 
-public class SubmitApplicationCommandHandler(
-    IRecruitApiClient<RecruitApiV2Configuration> recruitApiV2Client, 
+public class SubmitApplicationCommandHandler(IRecruitApiClient recruitApiClient, 
     ICandidateApiClient<CandidateApiConfiguration> candidateApiClient,
     IVacancyService vacancyService,
     INotificationService notificationService,
@@ -83,20 +84,25 @@ public class SubmitApplicationCommandHandler(
     {
         int.TryParse(vacancy.Ukprn, out var ukprn);
 
-        var data = new CreateApplicationReviewRequestData(
-            vacancy.AccountId!.Value,
-            vacancy.AccountLegalEntityId!.Value,
-            app.Id,
-            app.CandidateId,
-            ukprn,
-            vacancy.VacancyReference.ConvertVacancyReferenceToLong(),
-            vacancy.Title,
-            vacancy.AdditionalQuestion1,
-            vacancy.AdditionalQuestion2,
-            DateTime.UtcNow);
-
-        var response = await recruitApiV2Client.PutWithResponseCode<NullResponse>(
-            new CreateApplicationReviewRequest(app.Id, data));
+        var response = await recruitApiClient.PutWithResponseCode<NullResponse>(
+            new PutApplicationreviewsByApplicationIdApiRequest
+            {
+                ApplicationId = app.Id,
+                Data = new PutApplicationReviewRequest
+                {
+                    AccountId = vacancy.AccountId.GetValueOrDefault(),
+                    AccountLegalEntityId = vacancy.AccountLegalEntityId.GetValueOrDefault(),
+                    ApplicationId = app.Id,
+                    CandidateId = app.CandidateId,
+                    Ukprn = ukprn,
+                    VacancyReference = vacancy.VacancyReference.ConvertVacancyReferenceToLong(),
+                    VacancyTitle = vacancy.Title,
+                    AdditionalQuestion1 = vacancy.AdditionalQuestion1,
+                    AdditionalQuestion2 = vacancy.AdditionalQuestion2,
+                    SubmittedDate = DateTime.UtcNow,
+                    Status = ApplicationReviewStatus.New
+                }
+            });
 
         if (!response.StatusCode.IsSuccessStatusCode())
         {
@@ -129,7 +135,7 @@ public class SubmitApplicationCommandHandler(
 
         var patchApplicationApiRequest = new PatchApplicationApiRequest(applicationId, candidateId, patch);
         
-        var patchApplicationPolicy = PatchApplicationPolicy(patchApplicationApiRequest, applicationId);
+        var patchApplicationPolicy = PatchApplicationPolicy(applicationId);
 
         var result = await patchApplicationPolicy.ExecuteAsync(() => candidateApiClient.PatchWithResponseCode(patchApplicationApiRequest));
         if (!result.StatusCode.IsSuccessStatusCode())
@@ -142,8 +148,11 @@ public class SubmitApplicationCommandHandler(
     // Send Recruit notification emails
     private async Task SendRecruitNotificationsAsync(Guid applicationId)
     {
-        var response = await recruitApiV2Client.PostWithResponseCode<PostCreateApplicationReviewNotificationsResponse>(
-            new PostCreateApplicationReviewNotificationsRequest(applicationId));
+        var response = await recruitApiClient.PostWithResponseCode<List<NotificationEmail>>(
+            new PostApplicationreviewsByIdCreateNotificationsApiRequest
+            {
+                Id = applicationId
+            });
 
         if (!response.StatusCode.IsSuccessStatusCode())
         {
@@ -154,14 +163,14 @@ public class SubmitApplicationCommandHandler(
 
         var sendEmailTasks = response.Body
             .Select(x => notificationService.Send(
-                new SendEmailCommand(x.TemplateId.ToString(), x.RecipientAddress, x.Tokens)))
+                new SendEmailCommand(x.TemplateId.ToString(), x.RecipientAddress, x.Tokens as IReadOnlyDictionary<string, string>)))
             .ToArray();
 
         await Task.WhenAll(sendEmailTasks);
     }
     
     
-    private AsyncRetryPolicy<ApiResponse<string>> PatchApplicationPolicy(PatchApplicationApiRequest request, Guid applicationId)
+    private AsyncRetryPolicy<ApiResponse<string>> PatchApplicationPolicy(Guid applicationId)
     {
         return Policy
             .HandleResult<ApiResponse<string>>(r => r.StatusCode != HttpStatusCode.OK)

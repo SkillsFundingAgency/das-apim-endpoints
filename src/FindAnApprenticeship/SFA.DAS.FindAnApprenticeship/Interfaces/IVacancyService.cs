@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Threading.Tasks;
 
-namespace SFA.DAS.FindAnApprenticeship.Services;
+namespace SFA.DAS.FindAnApprenticeship.Interfaces;
 
 public interface IVacancyService
 {

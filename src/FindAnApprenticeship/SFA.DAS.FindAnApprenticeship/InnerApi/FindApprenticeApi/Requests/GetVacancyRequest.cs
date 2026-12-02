@@ -1,7 +1,6 @@
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
 using SFA.DAS.Apim.Shared.Interfaces;
 
-namespace SFA.DAS.FindAnApprenticeship.InnerApi.Requests;
+namespace SFA.DAS.FindAnApprenticeship.InnerApi.FindApprenticeApi.Requests;
 
 public class GetVacancyRequest : IGetApiRequest
 {

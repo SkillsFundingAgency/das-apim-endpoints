@@ -1,6 +1,4 @@
-﻿using MediatR;
-using SFA.DAS.FindAnApprenticeship.Application.Queries.Users.GetSavedSearch;
-using SFA.DAS.FindAnApprenticeship.Application.Queries.Users.GetSavedSearches;
+﻿using SFA.DAS.FindAnApprenticeship.Application.Queries.Users.GetSavedSearch;
 using SFA.DAS.FindAnApprenticeship.InnerApi.FindApprenticeApi.Requests;
 using SFA.DAS.FindAnApprenticeship.InnerApi.FindApprenticeApi.Responses;
 using SFA.DAS.SharedOuterApi.Types.Configuration;

@@ -1,9 +1,8 @@
 ﻿using SFA.DAS.FindAnApprenticeship.InnerApi.CandidateApi.Responses;
 using SFA.DAS.FindAnApprenticeship.InnerApi.CandidateApi.Shared;
-
 using System;
 using System.Collections.Generic;
-using SFA.DAS.SharedOuterApi.Types.Domain;
+using ApprenticeshipTypes = SFA.DAS.Recruit.Contracts.ApiResponses.ApprenticeshipTypes;
 
 namespace SFA.DAS.FindAnApprenticeship.Application.Queries.Applications.GetApplication
 {

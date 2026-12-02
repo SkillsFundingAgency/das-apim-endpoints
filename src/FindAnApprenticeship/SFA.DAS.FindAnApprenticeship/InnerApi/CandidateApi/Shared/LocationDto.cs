@@ -1,8 +1,7 @@
 ﻿using Newtonsoft.Json;
-
 using System;
 using System.Collections.Generic;
-using SFA.DAS.SharedOuterApi.Types.Domain;
+using AvailableWhere = SFA.DAS.Recruit.Contracts.ApiResponses.AvailableWhere;
 
 namespace SFA.DAS.FindAnApprenticeship.InnerApi.CandidateApi.Shared
 {
