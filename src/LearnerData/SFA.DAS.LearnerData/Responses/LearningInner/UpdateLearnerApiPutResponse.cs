@@ -31,6 +31,11 @@ public abstract class BaseLearnerApiPutResponse
     public bool IsApproved { get; set; }
 
     /// <summary>
+    /// True when Learning has the latest episode as paid through our earnings calc (FundingPlatform DAS).
+    /// </summary>
+    public bool IsPaidByDas { get; set; }
+
+    /// <summary>
     /// The persisted marker on the episode after the update: true while any change is still awaiting approval, whether
     /// it was raised by this update or an earlier one. Distinct from <see cref="ChangeDetail.RequiresApproval"/>, which
     /// only describes the changes made by this update.

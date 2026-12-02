@@ -118,7 +118,7 @@ public class CreateDraftShortCourseCommandHandler(
         var earningsRequestData = createUnapprovedShortCourseLearningRequestBuilder.Build(command.ShortCourseRequest, onProg, result.LearningKey, result.Episode!.EpisodeKey, command.Ukprn, earningsOnProg);
         await earningsApiClient.Post(new SFA.DAS.LearnerData.Requests.EarningsInner.PostCreateUnapprovedShortCourseLearningRequest(earningsRequestData));
 
-        await messageSession.Publish(MapToEvent(command.Ukprn, requestData, onProg, earningsOnProg, command.ShortCourseRequest.ConsumerReference, correlationId));
+        await messageSession.Publish(MapToEvent(command.Ukprn, requestData, onProg, earningsOnProg, command.ShortCourseRequest.ConsumerReference, correlationId, result.LearningKey));
     }
 
     private static ResolvedOnProgramme ResolveOnProgrammeFromLearningResponse(OnProgramme requestOnProg, CreateShortCoursePostResponse result)
@@ -146,7 +146,8 @@ public class CreateDraftShortCourseCommandHandler(
         ShortCourseOnProgramme onProg,
         ResolvedOnProgramme earningsOnProg,
         string consumerReference,
-        Guid correlationId)
+        Guid correlationId,
+        Guid learningKey)
     {
         return new LearnerDataEvent
         {
@@ -169,7 +170,10 @@ public class CreateDraftShortCourseCommandHandler(
             LarsCode = earningsOnProg.CourseCode,
             CorrelationId = correlationId,
             ReceivedDate = DateTime.UtcNow,
-            LearningType = (LearningType)earningsOnProg.LearningType
+            LearningType = (LearningType)earningsOnProg.LearningType,
+            LearningKey = learningKey,
+            // short course earnings are always paid through our calc
+            OnServicePayments = true
         };
     }
 }

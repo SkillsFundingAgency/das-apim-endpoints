@@ -31,6 +31,7 @@ internal class UpdateLearnerSteps(TestContext testContext, ScenarioContext scena
     private const string SubsequentOnProgrammeKey = "SubsequentOnProgrammeKey";
     private const string ApprovalCheckStatusCodeKey = "ApprovalCheckStatusCodeKey";
     private const string LearnerRefKey = "LearnerRefKey";
+    private const string IsPaidByDasKey = "IsPaidByDasKey";
 
     [Given(@"there is a learner")]
     public void GivenThereIsALearner()
@@ -89,6 +90,28 @@ internal class UpdateLearnerSteps(TestContext testContext, ScenarioContext scena
                 .WithBodyAsJson(new StandardDetailResponse { ApprenticeshipType = "Apprenticeship" }));
     }
 
+    [Given(@"Learning reports the learner as (not )?paid through our earnings calc")]
+    public void GivenLearningReportsTheLearnerAsPaidThroughOurEarningsCalc(string not)
+    {
+        scenarioContext.Set(string.IsNullOrEmpty(not), IsPaidByDasKey);
+    }
+
+    [Given(@"that apprenticeship was withdrawn on (.*)")]
+    public void GivenThatApprenticeshipWasWithdrawnOn(DateTime withdrawalDate)
+    {
+        var onProgramme = scenarioContext.Get<OnProgrammeRequestDetails>(SubsequentOnProgrammeKey);
+        onProgramme.WithdrawalDate = withdrawalDate;
+        onProgramme.CompletionDate = null;
+    }
+
+    [Given(@"that apprenticeship was completed on (.*)")]
+    public void GivenThatApprenticeshipWasCompletedOn(DateTime completionDate)
+    {
+        var onProgramme = scenarioContext.Get<OnProgrammeRequestDetails>(SubsequentOnProgrammeKey);
+        onProgramme.CompletionDate = completionDate;
+        onProgramme.WithdrawalDate = null;
+    }
+
     [Given(@"the learner has a LearnerRef of ""(.*)""")]
     public void GivenTheLearnerHasALearnerRefOf(string learnerRef)
     {
@@ -105,6 +128,36 @@ internal class UpdateLearnerSteps(TestContext testContext, ScenarioContext scena
     public void ThenALearnerDataEventIsPublished()
     {
         StubMessageSession.PublishedMessages.Should().ContainSingle(m => m is LearnerDataEvent);
+    }
+
+    [Then(@"the LearnerDataEvent says the learner is (not )?paid through our earnings calc")]
+    public void ThenTheLearnerDataEventSaysTheLearnerIsPaidThroughOurEarningsCalc(string not)
+    {
+        var learnerDataEvent = StubMessageSession.PublishedMessages.OfType<LearnerDataEvent>().Single();
+        var learningResponse = scenarioContext.Get<BaseLearnerApiPutResponse>();
+
+        learnerDataEvent.OnServicePayments.Should().Be(string.IsNullOrEmpty(not));
+        learnerDataEvent.LearningKey.Should().Be(learningResponse.LearningKey);
+    }
+
+    [Then(@"the LearnerDataEvent has a WithdrawalDate of (.*)")]
+    public void ThenTheLearnerDataEventHasAWithdrawalDateOf(DateTime withdrawalDate)
+    {
+        StubMessageSession.PublishedMessages.OfType<LearnerDataEvent>().Single().WithdrawalDate.Should().Be(withdrawalDate);
+    }
+
+    [Then(@"the LearnerDataEvent has a CompletionDate of (.*)")]
+    public void ThenTheLearnerDataEventHasACompletionDateOf(DateTime completionDate)
+    {
+        StubMessageSession.PublishedMessages.OfType<LearnerDataEvent>().Single().CompletionDate.Should().Be(completionDate);
+    }
+
+    [Then(@"the LearnerDataEvent has no WithdrawalDate or CompletionDate")]
+    public void ThenTheLearnerDataEventHasNoWithdrawalDateOrCompletionDate()
+    {
+        var learnerDataEvent = StubMessageSession.PublishedMessages.OfType<LearnerDataEvent>().Single();
+        learnerDataEvent.WithdrawalDate.Should().BeNull();
+        learnerDataEvent.CompletionDate.Should().BeNull();
     }
 
     [Then(@"no LearnerDataEvent is published")]
@@ -251,6 +304,12 @@ internal class UpdateLearnerSteps(TestContext testContext, ScenarioContext scena
         var ukprn = scenarioContext.Get<long>(UkprnKey);
 
         var response = new UpdateLearnerApiPutResponse();
+        if (scenarioContext.TryGetValue(IsPaidByDasKey, out bool isPaidByDas))
+        {
+            response.LearningKey = Guid.NewGuid();
+            response.IsPaidByDas = isPaidByDas;
+        }
+
         if (changes.Any())
         {
             response.Changes.AddRange(changes);
