@@ -124,6 +124,7 @@ public class SelectMultipleAddDraftApprenticeshipsCommandHandler(
                 EndPointAssessmentPrice = learner.EpaoPrice,
                 ActualStartDate = learner.StartDate,
                 LearnerDataId = learner.Id,
+                OnServicePayments = learner.OnServicePayments,
                 TransferSenderId = command.TransferSenderAccountId
             };
         }).ToList();
