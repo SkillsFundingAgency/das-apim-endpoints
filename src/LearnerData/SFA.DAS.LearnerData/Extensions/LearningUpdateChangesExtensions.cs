@@ -39,4 +39,9 @@ public static class LearningUpdateChangesExtensions
     {
         return changes.Contains(UpdateLearnerApiPutResponse.LearningUpdateChanges.ForceEarningsSync);
     }
+
+    public static bool HasLearnerRefChange(this List<UpdateLearnerApiPutResponse.LearningUpdateChanges> changes)
+    {
+        return changes.Contains(UpdateLearnerApiPutResponse.LearningUpdateChanges.LearnerRef);
+    }
 }

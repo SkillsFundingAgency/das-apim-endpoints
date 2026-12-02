@@ -66,7 +66,7 @@ public class UpdateLearnerCommandHandler(
             {
                 var furtherApprovalRequired = await furtherApprovalService.Resolve(command.Ukprn, command.UpdateLearnerRequest.Learner.Uln, learningApiPutResponse);
 
-                var releaseOnProgramme = false;
+                var releaseOnProgramme = learningApiPutResponse.Changes.HasLearnerRefChange();
                 var englishAndMathsCourseKeys = new List<Guid>();
                 var removedEnglishAndMathsCourseKeys = new List<Guid>();
 
