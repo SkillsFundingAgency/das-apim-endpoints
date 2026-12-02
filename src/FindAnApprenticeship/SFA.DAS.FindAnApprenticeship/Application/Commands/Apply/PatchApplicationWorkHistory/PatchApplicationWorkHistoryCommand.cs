@@ -1,8 +1,8 @@
-﻿using MediatR;
-using System;
+﻿using System;
+using MediatR;
 using SFA.DAS.FindAnApprenticeship.Domain.Models;
 
-namespace SFA.DAS.FindAnApprenticeship.Application.Commands.Apply.PatchApplication
+namespace SFA.DAS.FindAnApprenticeship.Application.Commands.Apply.PatchApplicationWorkHistory
 {
     public class PatchApplicationWorkHistoryCommand : IRequest<PatchApplicationWorkHistoryCommandResponse>
     {

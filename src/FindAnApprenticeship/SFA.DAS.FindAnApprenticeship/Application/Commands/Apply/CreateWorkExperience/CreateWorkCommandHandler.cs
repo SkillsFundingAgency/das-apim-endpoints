@@ -1,17 +1,15 @@
-﻿using MediatR;
-using SFA.DAS.FindAnApprenticeship.Application.Commands.Apply.CreateWorkExperience;
+﻿using System;
+using System.Threading;
+using System.Threading.Tasks;
+using MediatR;
+using SFA.DAS.Apim.Shared.Extensions;
+using SFA.DAS.FindAnApprenticeship.Domain.Models;
 using SFA.DAS.FindAnApprenticeship.InnerApi.CandidateApi.Requests;
 using SFA.DAS.FindAnApprenticeship.InnerApi.CandidateApi.Responses;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
-
-using SFA.DAS.Apim.Shared.Extensions;
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using System;
-using System.Threading;
-using System.Threading.Tasks;
-using SFA.DAS.FindAnApprenticeship.Domain.Models;
 
-namespace SFA.DAS.FindAnApprenticeship.Application.Commands.Apply.CreateJob;
+namespace SFA.DAS.FindAnApprenticeship.Application.Commands.Apply.CreateWorkExperience;
 
 public class CreateWorkCommandHandler(ICandidateApiClient<CandidateApiConfiguration> apiClient)
     : IRequestHandler<CreateWorkCommand, CreateWorkCommandResponse>

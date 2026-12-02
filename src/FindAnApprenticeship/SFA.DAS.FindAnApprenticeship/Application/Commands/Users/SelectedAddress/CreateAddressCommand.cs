@@ -1,7 +1,7 @@
 ﻿using System;
 using MediatR;
 
-namespace SFA.DAS.FindAnApprenticeship.Application.Commands.Users.Address;
+namespace SFA.DAS.FindAnApprenticeship.Application.Commands.Users.SelectedAddress;
 public class CreateAddressCommand : IRequest<Unit>
 {
     public Guid CandidateId { get; set; }

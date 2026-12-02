@@ -3,16 +3,12 @@ using SFA.DAS.FindAnApprenticeship.InnerApi.CandidateApi.Responses;
 using SFA.DAS.SharedOuterApi.Types.InnerApi.Responses.Location;
 
 namespace SFA.DAS.FindAnApprenticeship.Application.Queries.GetCandidateAddressesByPostcode;
-public class GetCandidateAddressesByPostcodeQueryResult
+public class GetCandidateAddressesByPostcodeQueryResult(
+    GetCandidateAddressApiResponse source,
+    GetAddressesListResponse response,
+    string postcode)
 {
-    public string? Postcode { get; set; }
-    public string? Uprn { get; set; }
-    public IEnumerable<GetAddressesListItem> Addresses { get; set; }
-
-    public GetCandidateAddressesByPostcodeQueryResult(GetCandidateAddressApiResponse source, GetAddressesListResponse response, string postcode)
-    {
-        Postcode = postcode;
-        Addresses = response.Addresses;
-        Uprn = source?.Uprn;
-    }
+    public string? Postcode { get; set; } = postcode;
+    public string? Uprn { get; set; } = source?.Uprn;
+    public IEnumerable<GetAddressesListItem> Addresses { get; set; } = response.Addresses;
 }

@@ -4,19 +4,9 @@ using SFA.DAS.FindAnApprenticeship.Domain.Models;
 
 namespace SFA.DAS.FindAnApprenticeship.InnerApi.CandidateApi.Requests
 {
-    public class GetWorkHistoriesApiRequest : IGetApiRequest
+    public class GetWorkHistoriesApiRequest(Guid applicationId, Guid candidateId, WorkHistoryType workHistoryType)
+        : IGetApiRequest
     {
-        private readonly Guid _applicationId;
-        private readonly Guid _candidateId;
-        private readonly WorkHistoryType _workHistoryType;
-
-        public GetWorkHistoriesApiRequest(Guid applicationId, Guid candidateId, WorkHistoryType workHistoryType)
-        {
-            _applicationId = applicationId;
-            _candidateId = candidateId;
-            _workHistoryType = workHistoryType;
-        }
-
-        public string GetUrl => $"api/candidates/{_candidateId}/applications/{_applicationId}/work-history?workHistoryType={_workHistoryType}";
+        public string GetUrl => $"api/candidates/{candidateId}/applications/{applicationId}/work-history?workHistoryType={workHistoryType}";
     }
 }

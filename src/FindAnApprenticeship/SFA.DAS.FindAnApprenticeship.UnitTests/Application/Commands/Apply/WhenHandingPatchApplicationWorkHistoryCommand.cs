@@ -1,14 +1,13 @@
 ﻿using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
-using SFA.DAS.FindAnApprenticeship.Application.Commands.Apply.PatchApplication;
 using SFA.DAS.FindAnApprenticeship.InnerApi.CandidateApi.Requests;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
-
 using SFA.DAS.Apim.Shared.Infrastructure;
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
 using SFA.DAS.Apim.Shared.Models;
 using System.Net;
+using SFA.DAS.FindAnApprenticeship.Application.Commands.Apply.PatchApplicationWorkHistory;
 
 namespace SFA.DAS.FindAnApprenticeship.UnitTests.Application.Commands.Apply
 {

@@ -2,13 +2,8 @@
 
 namespace SFA.DAS.FindAnApprenticeship.Application.Queries.GetAddresses
 {
-    public class GetAddressesQueryResult
+    public class GetAddressesQueryResult(GetAddressesListResponse response)
     {
-        public GetAddressesListResponse AddressesResponse { get; }
-
-        public GetAddressesQueryResult(GetAddressesListResponse response)
-        {
-            AddressesResponse = response;
-        }
+        public GetAddressesListResponse AddressesResponse { get; } = response;
     }
 }

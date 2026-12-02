@@ -4,22 +4,15 @@ using SFA.DAS.Apim.Shared.Interfaces;
 
 namespace SFA.DAS.FindAnApprenticeship.InnerApi.CandidateApi.Requests
 {
-    public class PutUpsertWorkHistoryApiRequest : IPutApiRequest
+    public class PutUpsertWorkHistoryApiRequest(
+        Guid applicationId,
+        Guid candidateId,
+        Guid id,
+        PutUpsertWorkHistoryApiRequest.PutUpsertWorkHistoryApiRequestData data)
+        : IPutApiRequest
     {
-        private readonly Guid _applicationId;
-        private readonly Guid _candidateId;
-        private readonly Guid _id;
-
-        public PutUpsertWorkHistoryApiRequest(Guid applicationId, Guid candidateId, Guid id, PutUpsertWorkHistoryApiRequestData data)
-        {
-            _applicationId = applicationId;
-            _candidateId = candidateId;
-            _id = id;
-            Data = data;
-        }
-
-        public string PutUrl => $"api/candidates/{_candidateId}/applications/{_applicationId}/work-history/{_id}";
-        public object Data { get; set; }
+        public string PutUrl => $"api/candidates/{candidateId}/applications/{applicationId}/work-history/{id}";
+        public object Data { get; set; } = data;
 
         public class PutUpsertWorkHistoryApiRequestData
         {

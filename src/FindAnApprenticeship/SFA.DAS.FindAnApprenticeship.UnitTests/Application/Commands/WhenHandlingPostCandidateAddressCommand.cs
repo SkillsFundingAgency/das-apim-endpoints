@@ -1,5 +1,4 @@
-﻿using SFA.DAS.FindAnApprenticeship.Application.Commands.Users.Address;
-using SFA.DAS.FindAnApprenticeship.InnerApi.CandidateApi.Requests;
+﻿using SFA.DAS.FindAnApprenticeship.InnerApi.CandidateApi.Requests;
 using SFA.DAS.FindAnApprenticeship.InnerApi.CandidateApi.Responses;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
 using SFA.DAS.SharedOuterApi.Types.Interfaces;

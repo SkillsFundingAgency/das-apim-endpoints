@@ -10,16 +10,9 @@ using SFA.DAS.SharedOuterApi.Types.Interfaces;
 
 namespace SFA.DAS.FindAnApprenticeship.Application.Commands.Users.AddDetails
 {
-    public class AddDetailsCommandHandler : IRequestHandler<AddDetailsCommand, Unit>
+    public class AddDetailsCommandHandler(ICandidateApiClient<CandidateApiConfiguration> candidateApiClient)
+        : IRequestHandler<AddDetailsCommand, Unit>
     {
-        private readonly ICandidateApiClient<CandidateApiConfiguration> _candidateApiClient;
-
-        public AddDetailsCommandHandler(
-            ICandidateApiClient<CandidateApiConfiguration> candidateApiClient)
-        {
-            _candidateApiClient = candidateApiClient;
-        }
-
         public async Task<Unit> Handle(AddDetailsCommand command, CancellationToken cancellationToken)
         {
             var putData = new PutCandidateApiRequestData
@@ -31,7 +24,7 @@ namespace SFA.DAS.FindAnApprenticeship.Application.Commands.Users.AddDetails
 
             var putRequest = new PutCandidateApiRequest(command.CandidateId, putData);
 
-            var response = await _candidateApiClient.PutWithResponseCode<NullResponse>(putRequest);
+            var response = await candidateApiClient.PutWithResponseCode<NullResponse>(putRequest);
 
             if ((int)response.StatusCode > 300)
             {

@@ -13,19 +13,11 @@ using SFA.DAS.Apim.Shared.Infrastructure;
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
 
 namespace SFA.DAS.FindAnApprenticeship.Application.Commands.Apply.UpdateAdditionalQuestion;
-public class UpdateAdditionalQuestionCommandHandler : IRequestHandler<UpdateAdditionalQuestionCommand, UpdateAdditionalQuestionQueryResult>
+public class UpdateAdditionalQuestionCommandHandler(
+    ICandidateApiClient<CandidateApiConfiguration> apiClient,
+    ILogger<UpdateAdditionalQuestionCommandHandler> logger)
+    : IRequestHandler<UpdateAdditionalQuestionCommand, UpdateAdditionalQuestionQueryResult>
 {
-    private readonly ICandidateApiClient<CandidateApiConfiguration> _apiClient;
-    private readonly ILogger<UpdateAdditionalQuestionCommandHandler> _logger;
-
-    public UpdateAdditionalQuestionCommandHandler(
-        ICandidateApiClient<CandidateApiConfiguration> apiClient,
-        ILogger<UpdateAdditionalQuestionCommandHandler> logger)
-    {
-        _apiClient = apiClient;
-        _logger = logger;
-    }
-
     public async Task<UpdateAdditionalQuestionQueryResult> Handle(UpdateAdditionalQuestionCommand command, CancellationToken cancellationToken)
     {
         var jsonPatchDocument = new JsonPatchDocument<Domain.Models.Application>();
@@ -45,10 +37,10 @@ public class UpdateAdditionalQuestionCommandHandler : IRequestHandler<UpdateAddi
         }
 
         var patchRequest = new PatchApplicationApiRequest(command.ApplicationId, command.CandidateId, jsonPatchDocument);
-        var patchResult = await _apiClient.PatchWithResponseCode(patchRequest);
+        var patchResult = await apiClient.PatchWithResponseCode(patchRequest);
         if (patchResult.StatusCode != System.Net.HttpStatusCode.OK)
         {
-            _logger.LogError($"Unable to patch application for candidate Id {command.CandidateId}");
+            logger.LogError($"Unable to patch application for candidate Id {command.CandidateId}");
             throw new HttpRequestContentException($"Unable to patch application for candidate Id {command.CandidateId}", patchResult.StatusCode, patchResult.ErrorContent);
         }
 
@@ -58,7 +50,7 @@ public class UpdateAdditionalQuestionCommandHandler : IRequestHandler<UpdateAddi
         };
         var request = new PutUpsertAdditionalQuestionApiRequest(command.ApplicationId, command.CandidateId, command.Id, requestBody);
 
-        var upsertResult = await _apiClient.PutWithResponseCode<PutUpsertAdditionalQuestionApiResponse>(request);
+        var upsertResult = await apiClient.PutWithResponseCode<PutUpsertAdditionalQuestionApiResponse>(request);
         upsertResult.EnsureSuccessStatusCode();
 
         if (upsertResult is null) return null;

@@ -2,18 +2,11 @@
 using SFA.DAS.Apim.Shared.Interfaces;
 
 namespace SFA.DAS.FindAnApprenticeship.InnerApi.CandidateApi.Requests;
-public class PutCandidateAddressApiRequest : IPutApiRequest
+public class PutCandidateAddressApiRequest(Guid candidateId, PutCandidateAddressApiRequestData data) : IPutApiRequest
 {
-    private readonly Guid _candidateId;
-    public object Data { get; set; }
+    public object Data { get; set; } = data;
 
-    public PutCandidateAddressApiRequest(Guid candidateId, PutCandidateAddressApiRequestData data)
-    {
-        _candidateId = candidateId;
-        Data = data;
-    }
-
-    public string PutUrl => $"api/candidates/{_candidateId}/addresses";
+    public string PutUrl => $"api/candidates/{candidateId}/addresses";
 
 
 }
