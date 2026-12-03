@@ -13,24 +13,15 @@ namespace SFA.DAS.FindAnApprenticeship.Api.Controllers;
 
 [ApiController]
 [Route("[controller]/")]
-public class CandidatesController : ControllerBase
+public class CandidatesController(ILogger<CandidatesController> logger, IMediator mediator) : ControllerBase
 {
-    private readonly ILogger<CandidatesController> _logger;
-    private readonly IMediator _mediator;
-
-    public CandidatesController(ILogger<CandidatesController> logger, IMediator mediator)
-    {
-        _logger = logger;
-        _mediator = mediator;
-    }
-
     [HttpGet]
     [Route("create-account")]
     public async Task<IActionResult> GetCreateAccount([FromQuery] Guid candidateId)
     {
         try
         {
-            var queryResponse = await _mediator.Send(new GetInformQuery
+            var queryResponse = await mediator.Send(new GetInformQuery
             {
                 CandidateId = candidateId
             });
@@ -39,7 +30,7 @@ public class CandidatesController : ControllerBase
         }
         catch (Exception e)
         {
-            _logger.LogError(e, "Error attempting to get create-account inform");
+            logger.LogError(e, "Error attempting to get create-account inform");
             return StatusCode((int)HttpStatusCode.InternalServerError);
         }
     }
@@ -52,7 +43,7 @@ public class CandidatesController : ControllerBase
     {
         try
         {
-            var queryResponse = await _mediator.Send(new CreateCandidateCommand
+            var queryResponse = await mediator.Send(new CreateCandidateCommand
             {
                 GovUkIdentifier = govIdentifier,
                 Email = request.Email
@@ -62,7 +53,7 @@ public class CandidatesController : ControllerBase
         }
         catch (Exception e)
         {
-            _logger.LogError(e, "Error attempting to post candidate");
+            logger.LogError(e, "Error attempting to post candidate");
             return StatusCode((int)HttpStatusCode.InternalServerError);
         }
     }
@@ -75,7 +66,7 @@ public class CandidatesController : ControllerBase
     {
         try
         {
-            var commandResponse = await _mediator.Send(new UpdateCandidateStatusCommand
+            var commandResponse = await mediator.Send(new UpdateCandidateStatusCommand
             {
                 GovUkIdentifier = govIdentifier,
                 Email = request.Email,
@@ -86,7 +77,7 @@ public class CandidatesController : ControllerBase
         }
         catch (Exception e)
         {
-            _logger.LogError(e, "Error attempting to update candidate status");
+            logger.LogError(e, "Error attempting to update candidate status");
             return StatusCode((int)HttpStatusCode.InternalServerError);
         }
     }

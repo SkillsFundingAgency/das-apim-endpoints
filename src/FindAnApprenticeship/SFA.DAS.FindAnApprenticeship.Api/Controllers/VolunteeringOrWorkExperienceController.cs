@@ -14,7 +14,7 @@ using System.Threading.Tasks;
 namespace SFA.DAS.FindAnApprenticeship.Api.Controllers;
 
 [ApiController]
-[Route("applications/{applicationId}/[controller]")]
+[Route("applications/{applicationId:guid}/[controller]")]
 public class VolunteeringOrWorkExperienceController(
     IMediator mediator,
     ILogger<VolunteeringOrWorkExperienceController> logger)
@@ -66,13 +66,13 @@ public class VolunteeringOrWorkExperienceController(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, $"Error posting work experience for application {applicationId}", applicationId);
+            logger.LogError(ex, "Error posting work experience for application {applicationId}", applicationId);
             return new StatusCodeResult((int)HttpStatusCode.InternalServerError);
         }
     }
 
     [HttpPost]
-    [Route("{id}")]
+    [Route("{id:guid}")]
     public async Task<IActionResult> PostUpdateWorkExperience([FromRoute] Guid applicationId, [FromRoute] Guid id, [FromBody] PostUpdateVolunteeringOrWorkExperienceApiRequest request)
     {
         try
@@ -99,7 +99,7 @@ public class VolunteeringOrWorkExperienceController(
         }
     }
 
-    [HttpGet("{id}/delete")]
+    [HttpGet("{id:guid}/delete")]
     public async Task<IActionResult> GetDelete([FromRoute] Guid applicationId, [FromQuery] Guid candidateId, [FromRoute] Guid id)
     {
         try
@@ -123,7 +123,7 @@ public class VolunteeringOrWorkExperienceController(
         }
     }
 
-    [HttpPost("{id}/delete")]
+    [HttpPost("{id:guid}/delete")]
     public async Task<IActionResult> PostDelete([FromRoute] Guid applicationId, [FromRoute] Guid id, [FromBody] PostDeleteVolunteeringOrWorkExperienceRequest request)
     {
         try

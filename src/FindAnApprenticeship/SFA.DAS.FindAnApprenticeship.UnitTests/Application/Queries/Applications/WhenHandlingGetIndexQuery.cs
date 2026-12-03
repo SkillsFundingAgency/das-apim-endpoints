@@ -2,13 +2,12 @@
 using SFA.DAS.FindAnApprenticeship.Domain.Models;
 using SFA.DAS.FindAnApprenticeship.InnerApi.CandidateApi.Requests;
 using SFA.DAS.FindAnApprenticeship.InnerApi.CandidateApi.Responses;
-using SFA.DAS.FindAnApprenticeship.Services;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
 
 using SFA.DAS.Apim.Shared.Extensions;
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using SFA.DAS.Apim.Shared.Interfaces;
-using static SFA.DAS.FindAnApprenticeship.InnerApi.Responses.PostGetVacanciesByReferenceApiResponse;
+using static SFA.DAS.FindAnApprenticeship.InnerApi.FindApprenticeApi.Responses.PostGetVacanciesByReferenceApiResponse;
+using SFA.DAS.FindAnApprenticeship.Interfaces;
 
 namespace SFA.DAS.FindAnApprenticeship.UnitTests.Application.Queries.Applications
 {

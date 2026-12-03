@@ -1,16 +1,9 @@
-﻿using AutoFixture.NUnit3;
-using FluentAssertions;
-using MediatR;
-using Moq;
-using NUnit.Framework;
+﻿using MediatR;
 using SFA.DAS.FindAnApprenticeship.InnerApi.CandidateApi.Requests;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
 
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using SFA.DAS.Apim.Shared.Interfaces;
 using SFA.DAS.Apim.Shared.Models;
-using SFA.DAS.SharedOuterApi.Types.Models;
-using SFA.DAS.Testing.AutoFixture;
 using System.Net;
 using SFA.DAS.Apim.Shared.Infrastructure;
 using SFA.DAS.FindAnApprenticeship.Application.Commands.Users.AddDetails;

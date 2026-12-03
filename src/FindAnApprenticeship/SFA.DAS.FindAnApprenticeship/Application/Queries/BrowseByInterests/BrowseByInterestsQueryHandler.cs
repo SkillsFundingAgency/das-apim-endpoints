@@ -3,23 +3,15 @@ using System.Threading;
 using System.Threading.Tasks;
 using MediatR;
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using SFA.DAS.Apim.Shared.Interfaces;
 
 namespace SFA.DAS.FindAnApprenticeship.Application.Queries.BrowseByInterests
 {
-    public class BrowseByInterestsQueryHandler : IRequestHandler<BrowseByInterestsQuery, BrowseByInterestsResult>
+    public class BrowseByInterestsQueryHandler(ICourseService courseService)
+        : IRequestHandler<BrowseByInterestsQuery, BrowseByInterestsResult>
     {
-        private readonly ICourseService _courseService;
-
-        public BrowseByInterestsQueryHandler(
-            ICourseService courseService)
-        {
-            _courseService = courseService;
-        }
-
         public async Task<BrowseByInterestsResult> Handle(BrowseByInterestsQuery request, CancellationToken cancellationToken)
         {
-            var result = await _courseService.GetRoutes();
+            var result = await courseService.GetRoutes();
 
             return new BrowseByInterestsResult
             {

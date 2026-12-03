@@ -27,8 +27,8 @@ namespace SFA.DAS.FindAnApprenticeship.Api.AppStart
             services.AddSingleton(cfg => cfg.GetService<IOptions<AzureActiveDirectoryConfiguration>>().Value);
             services.Configure<RecruitApiConfiguration>(configuration.GetSection(nameof(RecruitApiConfiguration)));
             services.AddSingleton(cfg => cfg.GetService<IOptions<RecruitApiConfiguration>>().Value);
-            services.Configure<RecruitApiV2Configuration>(configuration.GetSection("RecruitAltApiConfiguration"));
-            services.AddSingleton(cfg => cfg.GetService<IOptions<RecruitApiV2Configuration>>().Value!);
+            services.Configure<SFA.DAS.Recruit.Contracts.Client.RecruitApiConfiguration>(configuration.GetSection("RecruitAltApiConfiguration"));
+            services.AddSingleton(cfg => cfg.GetRequiredService<IOptions<SFA.DAS.Recruit.Contracts.Client.RecruitApiConfiguration>>().Value);
         }
     }
 }

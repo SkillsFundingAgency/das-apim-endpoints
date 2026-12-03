@@ -38,7 +38,7 @@ namespace SFA.DAS.FindAnApprenticeship.Api.Controllers
         }
 
         [HttpGet]
-        [Route("geopoint")]
+        [Route("geoPoint")]
         public async Task<IActionResult> GeoPoint([FromQuery] string postcode)
         {
             try
@@ -58,7 +58,7 @@ namespace SFA.DAS.FindAnApprenticeship.Api.Controllers
         }
 
         [HttpGet]
-        [Route("searchbylocation")]
+        [Route("searchByLocation")]
         public async Task<IActionResult> SearchByLocation([FromQuery] string searchTerm)
         {
             try

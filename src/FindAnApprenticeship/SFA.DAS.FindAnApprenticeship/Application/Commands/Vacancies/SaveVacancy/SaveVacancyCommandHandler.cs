@@ -7,7 +7,7 @@ using SFA.DAS.SharedOuterApi.Types.Interfaces;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using SFA.DAS.FindAnApprenticeship.Services;
+using SFA.DAS.FindAnApprenticeship.Interfaces;
 
 namespace SFA.DAS.FindAnApprenticeship.Application.Commands.Vacancies.SaveVacancy
 {

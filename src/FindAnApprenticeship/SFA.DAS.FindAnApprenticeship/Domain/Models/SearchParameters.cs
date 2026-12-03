@@ -1,6 +1,5 @@
 ﻿using System.Collections.Generic;
-using SFA.DAS.SharedOuterApi.Types.Domain;
-
+using ApprenticeshipTypes = SFA.DAS.Recruit.Contracts.ApiResponses.ApprenticeshipTypes;
 
 namespace SFA.DAS.FindAnApprenticeship.Domain.Models;
 
@@ -14,5 +13,4 @@ public record SearchParameters(
     string? Location,
     string? Latitude,
     string? Longitude,
-    List<ApprenticeshipTypes>? SelectedApprenticeshipTypes
-);
+    List<ApprenticeshipTypes>? SelectedApprenticeshipTypes);

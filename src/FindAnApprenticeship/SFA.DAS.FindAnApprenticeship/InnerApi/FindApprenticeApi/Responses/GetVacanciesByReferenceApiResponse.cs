@@ -3,16 +3,13 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json.Serialization;
 using SFA.DAS.FindAnApprenticeship.Domain.Models;
-using SFA.DAS.FindAnApprenticeship.Services;
-
-using SFA.DAS.Apim.Shared.Extensions;
-using SFA.DAS.Apim.Shared.Models;
-using SFA.DAS.SharedOuterApi.Types.Domain;
 using SFA.DAS.SharedOuterApi.Types.Models;
 using SFA.DAS.SharedOuterApi.Types.Extensions;
-using SFA.DAS.SharedOuterApi.Types.Models;
+using AvailableWhere = SFA.DAS.Recruit.Contracts.ApiResponses.AvailableWhere;
+using ApprenticeshipTypes = SFA.DAS.Recruit.Contracts.ApiResponses.ApprenticeshipTypes;
+using SFA.DAS.FindAnApprenticeship.Interfaces;
 
-namespace SFA.DAS.FindAnApprenticeship.InnerApi.Responses
+namespace SFA.DAS.FindAnApprenticeship.InnerApi.FindApprenticeApi.Responses
 {
     public class PostGetVacanciesByReferenceApiResponse
     {

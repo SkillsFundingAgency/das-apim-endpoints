@@ -1,37 +1,36 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
 using Microsoft.Extensions.Logging;
+using SFA.DAS.Apim.Shared.Infrastructure;
+using SFA.DAS.Apim.Shared.Interfaces;
+using SFA.DAS.Apim.Shared.Models;
 using SFA.DAS.FindAnApprenticeship.Domain.EmailTemplates;
 using SFA.DAS.FindAnApprenticeship.Domain.Models;
 using SFA.DAS.FindAnApprenticeship.InnerApi.CandidateApi.Requests;
 using SFA.DAS.FindAnApprenticeship.InnerApi.CandidateApi.Responses;
 using SFA.DAS.FindAnApprenticeship.InnerApi.FindApprenticeApi.Requests;
+using SFA.DAS.FindAnApprenticeship.InnerApi.FindApprenticeApi.Responses;
 using SFA.DAS.FindAnApprenticeship.InnerApi.RecruitApi.Responses;
-using SFA.DAS.FindAnApprenticeship.InnerApi.RecruitV2Api.Requests;
-using SFA.DAS.FindAnApprenticeship.InnerApi.Responses;
-using SFA.DAS.FindAnApprenticeship.Services;
+using SFA.DAS.FindAnApprenticeship.Interfaces;
 using SFA.DAS.Notifications.Messages.Commands;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
-
-using SFA.DAS.Apim.Shared.Infrastructure;
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using SFA.DAS.Apim.Shared.Interfaces;
-using SFA.DAS.Apim.Shared.Models;
-using SFA.DAS.SharedOuterApi.Types.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
+using ApplicationReview = SFA.DAS.Recruit.Contracts.ApiResponses.ApplicationReview;
+using IRecruitApiClient = SFA.DAS.Recruit.Contracts.Client.IRecruitApiClient<SFA.DAS.Recruit.Contracts.Client.RecruitApiConfiguration>;
 
 namespace SFA.DAS.FindAnApprenticeship.Application.Commands.Users.DeleteCandidate
 {
-    public class DeleteCandidateCommandHandler(
-        ILogger<DeleteCandidateCommandHandler> logger,
+    public class DeleteCandidateCommandHandler(ILogger<DeleteCandidateCommandHandler> logger,
         IVacancyService vacancyService,
         INotificationService notificationService,
-        IRecruitApiClient<RecruitApiV2Configuration> recruitApiV2Client,
+        IRecruitApiClient recruitApiClient,
         ICandidateApiClient<CandidateApiConfiguration> candidateApiClient,
         IFindApprenticeshipApiClient<FindApprenticeshipApiConfiguration> findApprenticeshipApiClient,
         EmailEnvironmentHelper emailEnvironmentHelper) : IRequestHandler<DeleteCandidateCommand, Unit>
@@ -94,9 +93,13 @@ namespace SFA.DAS.FindAnApprenticeship.Application.Commands.Users.DeleteCandidat
         {
             var jsonPatchApplicationReviewDocument = new JsonPatchDocument<ApplicationReview>();
             jsonPatchApplicationReviewDocument.Replace(x => x.WithdrawnDate, DateTime.UtcNow);
-            var patchApplicationReviewApiRequest = new PatchRecruitApplicationReviewApiRequest(applicationId, jsonPatchApplicationReviewDocument);
+            var patchApplicationReviewApiRequest = new PatchApplicationreviewsByApplicationIdApiRequest
+            {
+                ApplicationId = applicationId,
+                Data = jsonPatchApplicationReviewDocument
+            };
 
-            return await recruitApiV2Client.PatchWithResponseCode(patchApplicationReviewApiRequest);
+            return await recruitApiClient.PatchWithResponseCode(patchApplicationReviewApiRequest);
         }
 
         private async Task SendApplicationWithDrawnNotificationEmail(List<EmailNotification> emailNotifications)

@@ -4,11 +4,11 @@ using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Primitives;
 using SFA.DAS.FindAnApprenticeship.Domain.Models;
 using SFA.DAS.Apim.Shared.Interfaces;
-using SFA.DAS.SharedOuterApi.Types.Domain;
+using ApprenticeshipTypes = SFA.DAS.Recruit.Contracts.ApiResponses.ApprenticeshipTypes;
 
-namespace SFA.DAS.FindAnApprenticeship.InnerApi.Requests;
+namespace SFA.DAS.FindAnApprenticeship.InnerApi.FindApprenticeApi.Requests;
 
-public class GetVacanciesRequest(
+public class GetApprenticeshipCountRequest(
     double? lat,
     double? lon,
     int? distance,
@@ -17,17 +17,16 @@ public class GetVacanciesRequest(
     int? pageSize,
     IReadOnlyCollection<string> categories,
     IReadOnlyCollection<int> levels,
-    VacancySort sort,
-    WageType? skipWageType,
+    Recruit.Contracts.ApiResponses.WageType? wageType,
     bool disabilityConfident,
-    IReadOnlyCollection<VacancyDataSource> additionalDataSources,
+    IReadOnlyCollection<VacancyDataSource> dataSources,
     bool? excludeNational,
     IReadOnlyCollection<ApprenticeshipTypes> apprenticeshipTypes)
     : IGetApiRequest
 {
     private readonly string _categories = categories is { Count: > 0 } ? string.Join("&categories=", categories) : string.Empty;
     private readonly string _levels = levels is { Count: > 0 } ? string.Join("&levels=", levels) : string.Empty;
-    private readonly string _additionalDataSources = additionalDataSources is { Count: > 0 } ? string.Join("&additionalDataSources=", additionalDataSources) : string.Empty;
+    private readonly string _dataSources = dataSources is { Count: > 0 } ? string.Join("&dataSources=", dataSources) : string.Empty;
 
     public string Version => "2.0";
 
@@ -35,21 +34,26 @@ public class GetVacanciesRequest(
     {
         get
         {
-            var url = $"/api/vacancies?" +
+            var url = $"/api/vacancies/count?" +
                       $"lat={lat}" +
                       $"&lon={lon}" +
                       $"&distanceInMiles={distance}" +
-                      $"&sort={sort}" +
                       $"&pageNumber={pageNumber}" +
                       $"&pageSize={pageSize}" +
                       $"&categories={_categories}" +
                       $"&levels={_levels}" +
                       $"&searchTerm={searchTerm}" +
                       $"&disabilityConfident={disabilityConfident}" +
-                      $"&skipWageType={skipWageType}" +
-                      $"&additionalDataSources={_additionalDataSources}" +
+                      $"&wageType={wageType}" +
+                      $"&dataSources={_dataSources}" +
                       $"&excludeNational={excludeNational}";
-            url = QueryHelpers.AddQueryString(url, [new KeyValuePair<string, StringValues>("apprenticeshipTypes", new StringValues(apprenticeshipTypes?.Select(x => $"{x}").ToArray()))]);
+
+            url = QueryHelpers.AddQueryString(url,
+            [
+                new KeyValuePair<string, StringValues>("apprenticeshipTypes",
+                    apprenticeshipTypes?.Select(x => $"{x}").ToArray())
+            ]);
+
             return url;
         }
     }

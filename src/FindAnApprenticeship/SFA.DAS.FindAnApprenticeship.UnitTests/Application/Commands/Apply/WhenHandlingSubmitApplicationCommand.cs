@@ -1,23 +1,22 @@
+using SFA.DAS.Apim.Shared.Infrastructure;
+using SFA.DAS.Apim.Shared.Interfaces;
+using SFA.DAS.Apim.Shared.Models;
 using SFA.DAS.FindAnApprenticeship.Application.Commands.Apply.SubmitApplication;
 using SFA.DAS.FindAnApprenticeship.Domain.Models;
 using SFA.DAS.FindAnApprenticeship.InnerApi.CandidateApi.Requests;
 using SFA.DAS.FindAnApprenticeship.InnerApi.CandidateApi.Responses;
-using SFA.DAS.FindAnApprenticeship.InnerApi.RecruitApi.Requests;
-using SFA.DAS.FindAnApprenticeship.InnerApi.Responses;
-using SFA.DAS.FindAnApprenticeship.Services;
+using SFA.DAS.FindAnApprenticeship.InnerApi.FindApprenticeApi.Responses;
+using SFA.DAS.FindAnApprenticeship.Interfaces;
 using SFA.DAS.Notifications.Messages.Commands;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
-
-using SFA.DAS.Apim.Shared.Infrastructure;
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using SFA.DAS.Apim.Shared.Interfaces;
-using SFA.DAS.Apim.Shared.Models;
-using SFA.DAS.SharedOuterApi.Types.Models;
 using System.Net;
-using SFA.DAS.FindAnApprenticeship.InnerApi.RecruitV2Api.Requests;
-using SFA.DAS.FindAnApprenticeship.InnerApi.RecruitV2Api.Responses;
-using SFA.DAS.SharedOuterApi.Types.Domain;
-
+using Address = SFA.DAS.SharedOuterApi.Types.Models.Address;
+using ApplicationReviewStatus = SFA.DAS.Recruit.Contracts.ApiResponses.ApplicationReviewStatus;
+using AvailableWhere = SFA.DAS.Recruit.Contracts.ApiResponses.AvailableWhere;
+using IRecruitApiClient = SFA.DAS.Recruit.Contracts.Client.IRecruitApiClient<SFA.DAS.Recruit.Contracts.Client.RecruitApiConfiguration>;
 
 namespace SFA.DAS.FindAnApprenticeship.UnitTests.Application.Commands.Apply;
 
@@ -28,16 +27,17 @@ public class WhenHandlingSubmitApplicationCommand
         SubmitApplicationCommand request,
         GetApplicationApiResponse applicationApiResponse,
         GetApprenticeshipVacancyItemResponse vacancyResponse,
-        NotificationEmailDto applicationReviewNotificationsResponse,
+        NotificationEmail applicationReviewNotificationsResponse,
         [Frozen] Mock<IVacancyService> vacancyService,
         [Frozen] Mock<IMetrics> metricsService,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiV2Configuration>> recruitV2ApiClient,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         [Frozen] Mock<ICandidateApiClient<CandidateApiConfiguration>> candidateApiClient,
         SubmitApplicationCommandHandler handler)
     {
         // arrange
         const string vacancyReference = "VAC999999999";
         const int ukprn = 1111111;
+        var submittedDate = DateTime.UtcNow;
         vacancyResponse.Ukprn = ukprn.ToString();
         vacancyResponse.VacancyReference = vacancyReference;
         var expectedGetApplicationRequestUrl = new GetApplicationApiRequest(request.CandidateId, request.ApplicationId, true).GetUrl;
@@ -54,19 +54,19 @@ public class WhenHandlingSubmitApplicationCommand
         
         vacancyService.Setup(x => x.GetVacancy(applicationApiResponse.VacancyReference)).ReturnsAsync(vacancyResponse);
 
-        recruitV2ApiClient
-            .Setup(x => x.PutWithResponseCode<NullResponse>(It.IsAny<CreateApplicationReviewRequest>()))
+        recruitApiClient
+            .Setup(x => x.PutWithResponseCode<NullResponse>(It.IsAny<PutApplicationreviewsByApplicationIdApiRequest>()))
             .ReturnsAsync(new ApiResponse<NullResponse>(new NullResponse(), HttpStatusCode.Created, ""));
         
-        recruitV2ApiClient
-            .Setup(x => x.PostWithResponseCode<PostCreateApplicationReviewNotificationsResponse>(
-                It.Is<PostCreateApplicationReviewNotificationsRequest>(c =>
+        recruitApiClient
+            .Setup(x => x.PostWithResponseCode<List<NotificationEmail>>(
+                It.Is<PostApplicationreviewsByIdCreateNotificationsApiRequest>(c =>
                     c.PostUrl.Contains(request.ApplicationId.ToString())), true))
-            .ReturnsAsync(new ApiResponse<PostCreateApplicationReviewNotificationsResponse>(
+            .ReturnsAsync(new ApiResponse<List<NotificationEmail>>(
                 [applicationReviewNotificationsResponse], HttpStatusCode.Created, ""));
         
         // act
-        var actual = await handler.Handle(request, CancellationToken.None);
+        await handler.Handle(request, CancellationToken.None);
         
         // assert
         candidateApiClient.Verify(x => x.Get<GetApplicationApiResponse>(It.Is<GetApplicationApiRequest>(r => r.GetUrl == expectedGetApplicationRequestUrl)), Times.Once);
@@ -78,23 +78,23 @@ public class WhenHandlingSubmitApplicationCommand
             (ApplicationStatus)c.Data.Operations[0].value == ApplicationStatus.Submitted
             )), Times.Once);
         
-        recruitV2ApiClient.Verify(x => x.PutWithResponseCode<NullResponse>(It.IsAny<CreateApplicationReviewRequest>()), Times.Once);
-         recruitV2ApiClient.Verify(x => x.PutWithResponseCode<NullResponse>(It.Is<CreateApplicationReviewRequest>(r =>
-             ((CreateApplicationReviewRequestData)r.Data).CandidateId == applicationApiResponse.CandidateId 
-             && ((CreateApplicationReviewRequestData)r.Data).ApplicationId == applicationApiResponse.Id 
-             && ((CreateApplicationReviewRequestData)r.Data).AccountId == vacancyResponse.AccountId 
-             && ((CreateApplicationReviewRequestData)r.Data).AccountLegalEntityId == vacancyResponse.AccountLegalEntityId 
-             && ((CreateApplicationReviewRequestData)r.Data).Ukprn == ukprn  
-             && ((CreateApplicationReviewRequestData)r.Data).VacancyReference == 999999999  
-             && ((CreateApplicationReviewRequestData)r.Data).VacancyTitle == vacancyResponse.Title  
-             && ((CreateApplicationReviewRequestData)r.Data).AdditionalQuestion1 == vacancyResponse.AdditionalQuestion1  
-             && ((CreateApplicationReviewRequestData)r.Data).AdditionalQuestion2 == vacancyResponse.AdditionalQuestion2  
-             && ((CreateApplicationReviewRequestData)r.Data).SubmittedDate.Date == DateTime.UtcNow.Date   
+        recruitApiClient.Verify(x => x.PutWithResponseCode<NullResponse>(It.IsAny<PutApplicationreviewsByApplicationIdApiRequest>()), Times.Once);
+        recruitApiClient.Verify(x => x.PutWithResponseCode<NullResponse>(It.Is<PutApplicationreviewsByApplicationIdApiRequest>(r =>
+             r.Data.CandidateId == applicationApiResponse.CandidateId 
+             && r.Data.ApplicationId == applicationApiResponse.Id 
+             && r.Data.AccountId == vacancyResponse.AccountId.GetValueOrDefault() 
+             && r.Data.AccountLegalEntityId == vacancyResponse.AccountLegalEntityId.GetValueOrDefault()
+             && r.Data.Ukprn == ukprn  
+             && r.Data.VacancyReference == 999999999  
+             && r.Data.VacancyTitle == vacancyResponse.Title  
+             && r.Data.AdditionalQuestion1 == vacancyResponse.AdditionalQuestion1  
+             && r.Data.AdditionalQuestion2 == vacancyResponse.AdditionalQuestion2
+             && r.Data.SubmittedDate >= submittedDate.AddMinutes(-1)
+             && r.Data.SubmittedDate <= submittedDate.AddMinutes(1)
+             && r.Data.Status == ApplicationReviewStatus.New
              )), Times.Once);
         
         metricsService.Verify(x => x.IncreaseVacancySubmitted(It.IsAny<string>(), 1), Times.Once);
-        
-        actual.Should().BeTrue();
     }
     
     [Test, MoqAutoData]
@@ -102,10 +102,10 @@ public class WhenHandlingSubmitApplicationCommand
         SubmitApplicationCommand request,
         GetApplicationApiResponse applicationApiResponse,
         GetApprenticeshipVacancyItemResponse vacancyResponse,
-        NotificationEmailDto applicationReviewNotificationsResponse,
+        NotificationEmail applicationReviewNotificationsResponse,
         [Frozen] Mock<IVacancyService> vacancyService,
         [Frozen] Mock<IMetrics> metricsService,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiV2Configuration>> recruitV2ApiClient,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         [Frozen] Mock<ICandidateApiClient<CandidateApiConfiguration>> candidateApiClient,
         [Frozen] Mock<INotificationService> notificationService,
         SubmitApplicationCommandHandler handler)
@@ -128,19 +128,19 @@ public class WhenHandlingSubmitApplicationCommand
         
         vacancyService.Setup(x => x.GetVacancy(applicationApiResponse.VacancyReference)).ReturnsAsync(vacancyResponse);
 
-        recruitV2ApiClient
-            .Setup(x => x.PutWithResponseCode<NullResponse>(It.IsAny<CreateApplicationReviewRequest>()))
+        recruitApiClient
+            .Setup(x => x.PutWithResponseCode<NullResponse>(It.IsAny<PutApplicationreviewsByApplicationIdApiRequest>()))
             .ReturnsAsync(new ApiResponse<NullResponse>(new NullResponse(), HttpStatusCode.Created, ""));
 
-        recruitV2ApiClient
-            .Setup(x => x.PostWithResponseCode<PostCreateApplicationReviewNotificationsResponse>(
-                It.Is<PostCreateApplicationReviewNotificationsRequest>(c =>
+        recruitApiClient
+            .Setup(x => x.PostWithResponseCode<List<NotificationEmail>>(
+                It.Is<PostApplicationreviewsByIdCreateNotificationsApiRequest>(c =>
                     c.PostUrl.Contains(request.ApplicationId.ToString())), true))
-            .ReturnsAsync(new ApiResponse<PostCreateApplicationReviewNotificationsResponse>(
+            .ReturnsAsync(new ApiResponse<List<NotificationEmail>>(
                 [applicationReviewNotificationsResponse], HttpStatusCode.Created, ""));
         
         // act
-        var actual = await handler.Handle(request, CancellationToken.None);
+        await handler.Handle(request, CancellationToken.None);
         
         // assert
         notificationService.Verify(x=>x.Send(
@@ -150,8 +150,6 @@ public class WhenHandlingSubmitApplicationCommand
                 && c.Tokens == applicationReviewNotificationsResponse.Tokens
                 )
         ), Times.Once);
-        
-        actual.Should().BeTrue();
     }
     
     [Test, MoqAutoData]
@@ -161,7 +159,7 @@ public class WhenHandlingSubmitApplicationCommand
         GetApprenticeshipVacancyItemResponse vacancyResponse,
         [Frozen] Mock<IVacancyService> vacancyService,
         [Frozen] Mock<IMetrics> metricsService,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiV2Configuration>> recruitV2ApiClient,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         [Frozen] Mock<ICandidateApiClient<CandidateApiConfiguration>> candidateApiClient,
         [Frozen] Mock<INotificationService> notificationService,
         SubmitApplicationCommandHandler handler)
@@ -184,25 +182,23 @@ public class WhenHandlingSubmitApplicationCommand
         
         vacancyService.Setup(x => x.GetVacancy(applicationApiResponse.VacancyReference)).ReturnsAsync(vacancyResponse);
 
-        recruitV2ApiClient
-            .Setup(x => x.PutWithResponseCode<NullResponse>(It.IsAny<CreateApplicationReviewRequest>()))
+        recruitApiClient
+            .Setup(x => x.PutWithResponseCode<NullResponse>(It.IsAny<PutApplicationreviewsByApplicationIdApiRequest>()))
             .ReturnsAsync(new ApiResponse<NullResponse>(new NullResponse(), HttpStatusCode.Created, ""));
 
-        recruitV2ApiClient
-            .Setup(x => x.PostWithResponseCode<PostCreateApplicationReviewNotificationsResponse>(
-                It.Is<PostCreateApplicationReviewNotificationsRequest>(c =>
+        recruitApiClient
+            .Setup(x => x.PostWithResponseCode<List<NotificationEmail>>(
+                It.Is<PostApplicationreviewsByIdCreateNotificationsApiRequest>(c =>
                     c.PostUrl.Contains(request.ApplicationId.ToString())), true))
-            .ReturnsAsync(new ApiResponse<PostCreateApplicationReviewNotificationsResponse>(
+            .ReturnsAsync(new ApiResponse<List<NotificationEmail>>(
                 null!, HttpStatusCode.InternalServerError, "This went wrong"));
         
         // act
-        var actual = await handler.Handle(request, CancellationToken.None);
+        await handler.Handle(request, CancellationToken.None);
         
         // assert
         notificationService.Verify(x=>x.Send(It.Is<SendEmailCommand>(c=>c.RecipientsAddress == applicationApiResponse.Candidate.Email)), Times.Once);
         notificationService.Verify(x=>x.Send(It.IsAny<SendEmailCommand>()), Times.Once);
-        
-        actual.Should().BeTrue();
     }
     
     [Test]
@@ -226,10 +222,10 @@ public class WhenHandlingSubmitApplicationCommand
         GetApplicationApiResponse applicationApiResponse,
         GetApprenticeshipVacancyItemResponse vacancyResponse,
         EmailEnvironmentHelper emailEnvironmentHelper,
-        NotificationEmailDto applicationReviewNotificationsResponse,
+        NotificationEmail applicationReviewNotificationsResponse,
         [Frozen] Mock<IMetrics> metricsService,
         [Frozen] Mock<IVacancyService> vacancyService,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiV2Configuration>> recruitV2ApiClient,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         [Frozen] Mock<ICandidateApiClient<CandidateApiConfiguration>> candidateApiClient,
         [Frozen] Mock<INotificationService> notificationService,
         SubmitApplicationCommandHandler handler)
@@ -259,22 +255,21 @@ public class WhenHandlingSubmitApplicationCommand
             (ApplicationStatus)c.Data.Operations[0].value == ApplicationStatus.Submitted
         ))).ReturnsAsync(new ApiResponse<string>("",HttpStatusCode.OK,""));
         
-        recruitV2ApiClient
-            .Setup(x => x.PostWithResponseCode<PostCreateApplicationReviewNotificationsResponse>(
-                It.Is<PostCreateApplicationReviewNotificationsRequest>(c =>
+        recruitApiClient
+            .Setup(x => x.PostWithResponseCode<List<NotificationEmail>>(
+                It.Is<PostApplicationreviewsByIdCreateNotificationsApiRequest>(c =>
                     c.PostUrl.Contains(request.ApplicationId.ToString())), true))
-            .ReturnsAsync(new ApiResponse<PostCreateApplicationReviewNotificationsResponse>(
+            .ReturnsAsync(new ApiResponse<List<NotificationEmail>>(
                 [applicationReviewNotificationsResponse], HttpStatusCode.Created, ""));
         
-        recruitV2ApiClient
-            .Setup(x => x.PutWithResponseCode<NullResponse>(It.IsAny<CreateApplicationReviewRequest>()))
+        recruitApiClient
+            .Setup(x => x.PutWithResponseCode<NullResponse>(It.IsAny<PutApplicationreviewsByApplicationIdApiRequest>()))
             .ReturnsAsync(new ApiResponse<NullResponse>(new NullResponse(), HttpStatusCode.Created, ""));
 
         vacancyService.Setup(x => x.GetVacancy(applicationApiResponse.VacancyReference)).ReturnsAsync(vacancyResponse);
         vacancyService.Setup(x => x.GetVacancyWorkLocation(vacancyResponse, true)).Returns(expectedAddress);
 
-
-        var actual = await handler.Handle(request, CancellationToken.None);
+        await handler.Handle(request, CancellationToken.None);
 
         candidateApiClient.Verify(x => x.PatchWithResponseCode(It.Is<PatchApplicationApiRequest>(c =>
             c.PatchUrl.Contains(request.ApplicationId.ToString(), StringComparison.CurrentCultureIgnoreCase) &&
@@ -283,7 +278,6 @@ public class WhenHandlingSubmitApplicationCommand
             (ApplicationStatus)c.Data.Operations[0].value == ApplicationStatus.Submitted
             )), Times.Once
         );
-        actual.Should().BeTrue();
         notificationService.Verify(x=>x.Send(
             It.Is<SendEmailCommand>(c=>
                 c.RecipientsAddress == applicationApiResponse.Candidate.Email
@@ -306,10 +300,10 @@ public class WhenHandlingSubmitApplicationCommand
         GetApplicationApiResponse applicationApiResponse,
         GetApprenticeshipVacancyItemResponse vacancyResponse,
         EmailEnvironmentHelper emailEnvironmentHelper,
-        NotificationEmailDto applicationReviewNotificationsResponse,
+        NotificationEmail applicationReviewNotificationsResponse,
         [Frozen] Mock<IMetrics> metricsService,
         [Frozen] Mock<IVacancyService> vacancyService,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiV2Configuration>> recruitV2ApiClient,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         [Frozen] Mock<ICandidateApiClient<CandidateApiConfiguration>> candidateApiClient,
         [Frozen] Mock<INotificationService> notificationService,
         SubmitApplicationCommandHandler handler)
@@ -333,22 +327,22 @@ public class WhenHandlingSubmitApplicationCommand
             (ApplicationStatus)c.Data.Operations[0].value == ApplicationStatus.Submitted
         ))).ReturnsAsync(new ApiResponse<string>("", HttpStatusCode.OK, ""));
         
-        recruitV2ApiClient
-            .Setup(x => x.PutWithResponseCode<NullResponse>(It.IsAny<CreateApplicationReviewRequest>()))
+        recruitApiClient
+            .Setup(x => x.PutWithResponseCode<NullResponse>(It.IsAny<PutApplicationreviewsByApplicationIdApiRequest>()))
             .ReturnsAsync(new ApiResponse<NullResponse>(new NullResponse(), HttpStatusCode.Created, ""));
         
-        recruitV2ApiClient
-            .Setup(x => x.PostWithResponseCode<PostCreateApplicationReviewNotificationsResponse>(
-                It.Is<PostCreateApplicationReviewNotificationsRequest>(c =>
+        recruitApiClient
+            .Setup(x => x.PostWithResponseCode<List<NotificationEmail>>(
+                It.Is<PostApplicationreviewsByIdCreateNotificationsApiRequest>(c =>
                     c.PostUrl.Contains(request.ApplicationId.ToString())), true))
-            .ReturnsAsync(new ApiResponse<PostCreateApplicationReviewNotificationsResponse>(
+            .ReturnsAsync(new ApiResponse<List<NotificationEmail>>(
                 [applicationReviewNotificationsResponse], HttpStatusCode.Created, ""));
 
         vacancyService.Setup(x => x.GetVacancy(applicationApiResponse.VacancyReference)).ReturnsAsync(vacancyResponse);
         vacancyService.Setup(x => x.GetVacancyWorkLocation(vacancyResponse, true)).Returns(expectedAddress);
 
 
-        var actual = await handler.Handle(request, CancellationToken.None);
+        await handler.Handle(request, CancellationToken.None);
 
         candidateApiClient.Verify(x => x.PatchWithResponseCode(It.Is<PatchApplicationApiRequest>(c =>
             c.PatchUrl.Contains(request.ApplicationId.ToString(), StringComparison.CurrentCultureIgnoreCase) &&
@@ -357,7 +351,7 @@ public class WhenHandlingSubmitApplicationCommand
             (ApplicationStatus)c.Data.Operations[0].value == ApplicationStatus.Submitted
             )), Times.Once
         );
-        actual.Should().BeTrue();
+        
         notificationService.Verify(x => x.Send(
             It.Is<SendEmailCommand>(c =>
                 c.RecipientsAddress == applicationApiResponse.Candidate.Email
@@ -379,10 +373,10 @@ public class WhenHandlingSubmitApplicationCommand
         GetApplicationApiResponse applicationApiResponse,
         GetApprenticeshipVacancyItemResponse vacancyResponse,
         EmailEnvironmentHelper emailEnvironmentHelper,
-        NotificationEmailDto applicationReviewNotificationsResponse,
+        NotificationEmail applicationReviewNotificationsResponse,
         [Frozen] Mock<IMetrics> metricsService,
         [Frozen] Mock<IVacancyService> vacancyService,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiV2Configuration>> recruitV2ApiClient,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         [Frozen] Mock<ICandidateApiClient<CandidateApiConfiguration>> candidateApiClient,
         [Frozen] Mock<INotificationService> notificationService,
         SubmitApplicationCommandHandler handler)
@@ -413,22 +407,22 @@ public class WhenHandlingSubmitApplicationCommand
             (ApplicationStatus)c.Data.Operations[0].value == ApplicationStatus.Submitted
         ))).ReturnsAsync(new ApiResponse<string>("", HttpStatusCode.OK, ""));
         
-        recruitV2ApiClient
-            .Setup(x => x.PutWithResponseCode<NullResponse>(It.IsAny<CreateApplicationReviewRequest>()))
+        recruitApiClient
+            .Setup(x => x.PutWithResponseCode<NullResponse>(It.IsAny<PutApplicationreviewsByApplicationIdApiRequest>()))
             .ReturnsAsync(new ApiResponse<NullResponse>(new NullResponse(), HttpStatusCode.Created, ""));
         
-        recruitV2ApiClient
-            .Setup(x => x.PostWithResponseCode<PostCreateApplicationReviewNotificationsResponse>(
-                It.Is<PostCreateApplicationReviewNotificationsRequest>(c =>
+        recruitApiClient
+            .Setup(x => x.PostWithResponseCode<List<NotificationEmail>>(
+                It.Is<PostApplicationreviewsByIdCreateNotificationsApiRequest>(c =>
                     c.PostUrl.Contains(request.ApplicationId.ToString())), true))
-            .ReturnsAsync(new ApiResponse<PostCreateApplicationReviewNotificationsResponse>(
+            .ReturnsAsync(new ApiResponse<List<NotificationEmail>>(
                 [applicationReviewNotificationsResponse], HttpStatusCode.Created, ""));
 
         vacancyService.Setup(x => x.GetVacancy(applicationApiResponse.VacancyReference)).ReturnsAsync(vacancyResponse);
         vacancyService.Setup(x => x.GetVacancyWorkLocation(vacancyResponse, true)).Returns(expectedAddress);
 
 
-        var actual = await handler.Handle(request, CancellationToken.None);
+        await handler.Handle(request, CancellationToken.None);
 
         candidateApiClient.Verify(x => x.PatchWithResponseCode(It.Is<PatchApplicationApiRequest>(c =>
             c.PatchUrl.Contains(request.ApplicationId.ToString(), StringComparison.CurrentCultureIgnoreCase) &&
@@ -437,7 +431,7 @@ public class WhenHandlingSubmitApplicationCommand
             (ApplicationStatus)c.Data.Operations[0].value == ApplicationStatus.Submitted
             )), Times.Once
         );
-        actual.Should().BeTrue();
+        
         notificationService.Verify(x => x.Send(
             It.Is<SendEmailCommand>(c =>
                 c.RecipientsAddress == applicationApiResponse.Candidate.Email
@@ -458,7 +452,6 @@ public class WhenHandlingSubmitApplicationCommand
         SubmitApplicationCommand request,
         GetApplicationApiResponse applicationApiResponse,
         [Frozen] Mock<IMetrics> metricsService,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiV2Configuration>> recruitApiClient,
         [Frozen] Mock<ICandidateApiClient<CandidateApiConfiguration>> candidateApiClient,
         [Frozen] Mock<INotificationService> notificationService,
         SubmitApplicationCommandHandler handler)
@@ -472,15 +465,10 @@ public class WhenHandlingSubmitApplicationCommand
                     c.GetUrl == expectedGetApplicationRequest.GetUrl
                 )))
             .ReturnsAsync(applicationApiResponse);
-        recruitApiClient
-            .Setup(x => x.PostWithResponseCode<NullResponse>(
-                It.Is<PostSubmitApplicationRequest>(c => c.PostUrl.Contains(request.CandidateId.ToString())), false))
-            .ReturnsAsync(new ApiResponse<NullResponse>(null!, HttpStatusCode.InternalServerError, "An error Occurred"));
-
-        var actual = await handler.Handle(request, CancellationToken.None);
+        
+        await handler.Handle(request, CancellationToken.None);
 
         candidateApiClient.Verify(x => x.PatchWithResponseCode(It.IsAny<PatchApplicationApiRequest>()), Times.Never);
-        actual.Should().BeFalse();
         notificationService.Verify(x => x.Send(
             It.IsAny<SendEmailCommand>()), Times.Never());
         metricsService.Verify(x => x.IncreaseVacancySubmitted(It.IsAny<string>(), 1), Times.Never);
@@ -490,7 +478,6 @@ public class WhenHandlingSubmitApplicationCommand
     public async Task Then_The_ApplicationStatus_Is_Not_Updated_And_Not_Submitted_To_Recruit_If_Application_Is_Not_Found(
         SubmitApplicationCommand request,
         [Frozen] Mock<IMetrics> metricsService,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiV2Configuration>> recruitApiClient,
         [Frozen] Mock<ICandidateApiClient<CandidateApiConfiguration>> candidateApiClient,
         [Frozen] Mock<INotificationService> notificationService,
         SubmitApplicationCommandHandler handler)
@@ -500,13 +487,9 @@ public class WhenHandlingSubmitApplicationCommand
                 It.IsAny<GetApplicationApiRequest>()))
             .ReturnsAsync((GetApplicationApiResponse)null!);
         
-        var actual = await handler.Handle(request, CancellationToken.None);
+        await handler.Handle(request, CancellationToken.None);
         
-        recruitApiClient
-            .Verify(x => x.PostWithResponseCode<NullResponse>(
-                It.IsAny<PostSubmitApplicationRequest>(), true), Times.Never);
         candidateApiClient.Verify(x => x.PatchWithResponseCode(It.IsAny<PatchApplicationApiRequest>()), Times.Never);
-        actual.Should().BeFalse();
         notificationService.Verify(x => x.Send(
             It.IsAny<SendEmailCommand>()), Times.Never());
         metricsService.Verify(x => x.IncreaseVacancySubmitted(It.IsAny<string>(), 1), Times.Never);
@@ -517,7 +500,6 @@ public class WhenHandlingSubmitApplicationCommand
         GetApplicationApiResponse applicationApiResponse,
         SubmitApplicationCommand request,
         [Frozen] Mock<IMetrics> metricsService,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiV2Configuration>> recruitApiClient,
         [Frozen] Mock<ICandidateApiClient<CandidateApiConfiguration>> candidateApiClient,
         [Frozen] Mock<INotificationService> notificationService,
         SubmitApplicationCommandHandler handler)
@@ -532,13 +514,9 @@ public class WhenHandlingSubmitApplicationCommand
                 )))
             .ReturnsAsync(applicationApiResponse);
         
-        var actual = await handler.Handle(request, CancellationToken.None);
+        await handler.Handle(request, CancellationToken.None);
         
-        recruitApiClient
-            .Verify(x => x.PostWithResponseCode<NullResponse>(
-                It.IsAny<PostSubmitApplicationRequest>(), true), Times.Never);
         candidateApiClient.Verify(x => x.PatchWithResponseCode(It.IsAny<PatchApplicationApiRequest>()), Times.Never);
-        actual.Should().BeFalse();
         notificationService.Verify(x => x.Send(
             It.IsAny<SendEmailCommand>()), Times.Never());
         metricsService.Verify(x => x.IncreaseVacancySubmitted(It.IsAny<string>(), 1), Times.Never);
@@ -549,10 +527,10 @@ public class WhenHandlingSubmitApplicationCommand
         SubmitApplicationCommand request,
         GetApplicationApiResponse applicationApiResponse,
         GetApprenticeshipVacancyItemResponse vacancyResponse,
-        NotificationEmailDto applicationReviewNotificationsResponse,
+        NotificationEmail applicationReviewNotificationsResponse,
         [Frozen] Mock<IVacancyService> vacancyService,
         [Frozen] Mock<IMetrics> metricsService,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiV2Configuration>> recruitV2ApiClient,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         [Frozen] Mock<ICandidateApiClient<CandidateApiConfiguration>> candidateApiClient,
         SubmitApplicationCommandHandler handler)
     {
@@ -578,21 +556,20 @@ public class WhenHandlingSubmitApplicationCommand
 
         vacancyService.Setup(x => x.GetVacancy(applicationApiResponse.VacancyReference)).ReturnsAsync(vacancyResponse);
 
-        recruitV2ApiClient
-            .Setup(x => x.PutWithResponseCode<NullResponse>(It.IsAny<CreateApplicationReviewRequest>()))
+        recruitApiClient
+            .Setup(x => x.PutWithResponseCode<NullResponse>(It.IsAny<PutApplicationreviewsByApplicationIdApiRequest>()))
             .ReturnsAsync(new ApiResponse<NullResponse>(new NullResponse(), HttpStatusCode.Created, ""));
 
-        recruitV2ApiClient
-            .Setup(x => x.PostWithResponseCode<PostCreateApplicationReviewNotificationsResponse>(
-                It.Is<PostCreateApplicationReviewNotificationsRequest>(c =>
+        recruitApiClient
+            .Setup(x => x.PostWithResponseCode<List<NotificationEmail>>(
+                It.Is<PostApplicationreviewsByIdCreateNotificationsApiRequest>(c =>
                     c.PostUrl.Contains(request.ApplicationId.ToString())), true))
-            .ReturnsAsync(new ApiResponse<PostCreateApplicationReviewNotificationsResponse>(
+            .ReturnsAsync(new ApiResponse<List<NotificationEmail>>(
                 [applicationReviewNotificationsResponse], HttpStatusCode.Created, ""));
 
-        var actual = await handler.Handle(request, CancellationToken.None);
+        await handler.Handle(request, CancellationToken.None);
 
         candidateApiClient.Verify(x => x.PatchWithResponseCode(It.IsAny<PatchApplicationApiRequest>()), Times.Exactly(3));
-        actual.Should().BeTrue();
     }
 
     [Test, MoqAutoData]
@@ -602,7 +579,7 @@ public class WhenHandlingSubmitApplicationCommand
         GetApprenticeshipVacancyItemResponse vacancyResponse,
         [Frozen] Mock<IVacancyService> vacancyService,
         [Frozen] Mock<IMetrics> metricsService,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiV2Configuration>> recruitV2ApiClient,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         [Frozen] Mock<ICandidateApiClient<CandidateApiConfiguration>> candidateApiClient,
         SubmitApplicationCommandHandler handler)
     {
@@ -621,8 +598,8 @@ public class WhenHandlingSubmitApplicationCommand
 
         vacancyService.Setup(x => x.GetVacancy(applicationApiResponse.VacancyReference)).ReturnsAsync(vacancyResponse);
 
-        recruitV2ApiClient
-            .Setup(x => x.PutWithResponseCode<NullResponse>(It.IsAny<CreateApplicationReviewRequest>()))
+        recruitApiClient
+            .Setup(x => x.PutWithResponseCode<NullResponse>(It.IsAny<PutApplicationreviewsByApplicationIdApiRequest>()))
             .ReturnsAsync(new ApiResponse<NullResponse>(new NullResponse(), HttpStatusCode.Created, ""));
 
         var act = () => handler.Handle(request, CancellationToken.None);
@@ -640,7 +617,6 @@ public class WhenHandlingSubmitApplicationCommand
         SubmitApplicationCommand request,
         [Frozen] Mock<IVacancyService> vacancyService,
         [Frozen] Mock<IMetrics> metricsService,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiV2Configuration>> recruitApiClient,
         [Frozen] Mock<ICandidateApiClient<CandidateApiConfiguration>> candidateApiClient,
         [Frozen] Mock<INotificationService> notificationService,
         SubmitApplicationCommandHandler handler)
@@ -656,20 +632,12 @@ public class WhenHandlingSubmitApplicationCommand
             c.Data.Operations[0].path == "/Status" &&
             (ApplicationStatus)c.Data.Operations[0].value == ApplicationStatus.Submitted
         ))).ReturnsAsync(new ApiResponse<string>("", HttpStatusCode.OK, ""));
-        recruitApiClient
-            .Setup(x => x.PostWithResponseCode<NullResponse>(
-                It.Is<PostSubmitApplicationRequest>(c =>
-                    c.PostUrl.Contains(request.CandidateId.ToString())
-                ), false)).ReturnsAsync(new ApiResponse<NullResponse>(new NullResponse(), HttpStatusCode.NoContent, ""));
+        
 
         vacancyService.Setup(x => x.GetVacancy(applicationApiResponse.VacancyReference)).ReturnsAsync((GetApprenticeshipVacancyItemResponse)null!);
-        var actual = await handler.Handle(request, CancellationToken.None);
+        await handler.Handle(request, CancellationToken.None);
 
-        recruitApiClient
-            .Verify(x => x.PostWithResponseCode<NullResponse>(
-                It.IsAny<PostSubmitApplicationRequest>(), true), Times.Never);
         candidateApiClient.Verify(x => x.PatchWithResponseCode(It.IsAny<PatchApplicationApiRequest>()), Times.Never);
-        actual.Should().BeFalse();
         notificationService.Verify(x => x.Send(
             It.IsAny<SendEmailCommand>()), Times.Never());
         metricsService.Verify(x => x.IncreaseVacancySubmitted(It.IsAny<string>(), 1), Times.Never);

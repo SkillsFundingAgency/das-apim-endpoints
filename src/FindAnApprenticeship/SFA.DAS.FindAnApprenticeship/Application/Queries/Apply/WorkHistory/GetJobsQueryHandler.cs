@@ -12,19 +12,13 @@ using SFA.DAS.FindAnApprenticeship.Domain.Models;
 
 namespace SFA.DAS.FindAnApprenticeship.Application.Queries.Apply.WorkHistory
 {
-    public class GetJobsQueryHandler : IRequestHandler<GetJobsQuery, GetJobsQueryResult>
+    public class GetJobsQueryHandler(ICandidateApiClient<CandidateApiConfiguration> candidateApiClient)
+        : IRequestHandler<GetJobsQuery, GetJobsQueryResult>
     {
-        private readonly ICandidateApiClient<CandidateApiConfiguration> _candidateApiClient;
-
-        public GetJobsQueryHandler(ICandidateApiClient<CandidateApiConfiguration> candidateApiClient)
-        {
-            _candidateApiClient = candidateApiClient;
-        }
-
         public async Task<GetJobsQueryResult> Handle(GetJobsQuery request, CancellationToken cancellationToken)
         {
-            var applicationTask = _candidateApiClient.Get<GetApplicationApiResponse>(new GetApplicationApiRequest(request.CandidateId, request.ApplicationId, false));
-            var workHistoriesTask = _candidateApiClient.Get<GetWorkHistoriesApiResponse>(new GetWorkHistoriesApiRequest(request.ApplicationId, request.CandidateId, WorkHistoryType.Job));
+            var applicationTask = candidateApiClient.Get<GetApplicationApiResponse>(new GetApplicationApiRequest(request.CandidateId, request.ApplicationId, false));
+            var workHistoriesTask = candidateApiClient.Get<GetWorkHistoriesApiResponse>(new GetWorkHistoriesApiRequest(request.ApplicationId, request.CandidateId, WorkHistoryType.Job));
             
             await Task.WhenAll(applicationTask, workHistoriesTask);
             

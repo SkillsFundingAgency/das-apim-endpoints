@@ -5,7 +5,6 @@ using Microsoft.Extensions.Logging;
 using SFA.DAS.FindAnApprenticeship.Api.Models;
 using SFA.DAS.FindAnApprenticeship.Api.Models.Vacancies;
 using SFA.DAS.FindAnApprenticeship.Application.Queries.SearchByVacancyReference;
-using SFA.DAS.FindAnApprenticeship.Services;
 using System;
 using System.Net;
 using System.Threading.Tasks;
@@ -13,9 +12,10 @@ using SFA.DAS.Apim.Shared.Interfaces;
 using SFA.DAS.FindAnApprenticeship.Application.Commands.Apply;
 using SFA.DAS.FindAnApprenticeship.Domain.Models;
 using SFA.DAS.FindAnApprenticeship.Extensions;
-using SFA.DAS.FindAnApprenticeship.InnerApi.Requests;
+using SFA.DAS.FindAnApprenticeship.InnerApi.FindApprenticeApi.Requests;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
+using SFA.DAS.FindAnApprenticeship.Interfaces;
 
 namespace SFA.DAS.FindAnApprenticeship.Api.Controllers
 {

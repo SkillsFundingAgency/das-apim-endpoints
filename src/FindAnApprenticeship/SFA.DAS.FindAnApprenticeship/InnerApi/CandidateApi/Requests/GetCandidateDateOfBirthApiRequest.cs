@@ -1,15 +1,7 @@
-﻿using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using SFA.DAS.Apim.Shared.Interfaces;
+﻿using SFA.DAS.Apim.Shared.Interfaces;
 
 namespace SFA.DAS.FindAnApprenticeship.InnerApi.CandidateApi.Requests;
-public class GetCandidateDateOfBirthApiRequest : IGetApiRequest
+public class GetCandidateDateOfBirthApiRequest(string govUkIdentifier) : IGetApiRequest
 {
-    private readonly string _govUkIdentifier;
-
-    public GetCandidateDateOfBirthApiRequest(string govUkIdentifier)
-    {
-        _govUkIdentifier = govUkIdentifier;
-    }
-
-    public string GetUrl => $"api/candidates/{_govUkIdentifier}";
+    public string GetUrl => $"api/candidates/{govUkIdentifier}";
 }

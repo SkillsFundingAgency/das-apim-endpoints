@@ -11,7 +11,7 @@ using SFA.DAS.FindAnApprenticeship.Application.Queries.Apply.WhatInterestsYou;
 namespace SFA.DAS.FindAnApprenticeship.Api.Controllers
 {
     [ApiController]
-    [Route("applications/{applicationId}/what-interests-you")]
+    [Route("applications/{applicationId:guid}/what-interests-you")]
     public class WhatInterestsYouController(IMediator mediator, ILogger<WhatInterestsYouController> logger)
         : Controller
     {

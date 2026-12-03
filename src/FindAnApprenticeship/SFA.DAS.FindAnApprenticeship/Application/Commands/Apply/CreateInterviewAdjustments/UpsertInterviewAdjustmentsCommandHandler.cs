@@ -7,24 +7,15 @@ using SFA.DAS.SharedOuterApi.Types.Configuration;
 
 using SFA.DAS.Apim.Shared.Infrastructure;
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using SFA.DAS.Apim.Shared.Interfaces;
 using System.Threading;
 using System.Threading.Tasks;
 
 namespace SFA.DAS.FindAnApprenticeship.Application.Commands.Apply.CreateInterviewAdjustments;
-public class UpsertInterviewAdjustmentsCommandHandler : IRequestHandler<UpsertInterviewAdjustmentsCommand, UpsertInterviewAdjustmentsCommandResult>
+public class UpsertInterviewAdjustmentsCommandHandler(
+    ICandidateApiClient<CandidateApiConfiguration> apiClient,
+    ILogger<UpsertInterviewAdjustmentsCommandHandler> logger)
+    : IRequestHandler<UpsertInterviewAdjustmentsCommand, UpsertInterviewAdjustmentsCommandResult>
 {
-    private readonly ICandidateApiClient<CandidateApiConfiguration> _apiClient;
-    private readonly ILogger<UpsertInterviewAdjustmentsCommandHandler> _logger;
-
-    public UpsertInterviewAdjustmentsCommandHandler(
-        ICandidateApiClient<CandidateApiConfiguration> apiClient,
-        ILogger<UpsertInterviewAdjustmentsCommandHandler> logger)
-    {
-        _apiClient = apiClient;
-        _logger = logger;
-    }
-
     public async Task<UpsertInterviewAdjustmentsCommandResult> Handle(UpsertInterviewAdjustmentsCommand command, CancellationToken cancellationToken)
     {
         var jsonPatchDocument = new JsonPatchDocument<Domain.Models.Application>();
@@ -35,10 +26,10 @@ public class UpsertInterviewAdjustmentsCommandHandler : IRequestHandler<UpsertIn
         }
 
         var patchRequest = new PatchApplicationApiRequest(command.ApplicationId, command.CandidateId, jsonPatchDocument);
-        var patchResult = await _apiClient.PatchWithResponseCode(patchRequest);
+        var patchResult = await apiClient.PatchWithResponseCode(patchRequest);
         if (patchResult.StatusCode != System.Net.HttpStatusCode.OK)
         {
-            _logger.LogError("Unable to patch application for candidate Id {CandidateId}", command.CandidateId);
+            logger.LogError("Unable to patch application for candidate Id {CandidateId}", command.CandidateId);
             throw new HttpRequestContentException($"Unable to patch application for candidate Id {command.CandidateId}", patchResult.StatusCode, patchResult.ErrorContent);
         }
 
