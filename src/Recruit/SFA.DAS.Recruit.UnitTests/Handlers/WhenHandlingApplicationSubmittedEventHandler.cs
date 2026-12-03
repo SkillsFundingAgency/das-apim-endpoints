@@ -13,6 +13,7 @@ using SFA.DAS.Recruit.Domain;
 using System;
 using System.Linq;
 using System.Collections.Generic;
+using SFA.DAS.Recruit.Domain.Constants;
 
 namespace SFA.DAS.Recruit.UnitTests.Handlers;
 
@@ -163,7 +164,7 @@ public class WhenHandlingApplicationSubmittedEventHandler
 
         // assert
         capturedEmail.Should().NotBeNull();
-        capturedEmail!.TemplateId.Should().Be(emailHelper.ApplicationSubmittedTemplateId);
+        capturedEmail!.TemplateId.Should().Be(EmailTemplate.ApplicationSubmittedTemplateId.ToString());
         capturedEmail.RecipientsAddress.Should().Be(user.Email);
 
         var keys = capturedEmail.Tokens.Keys.ToList();
@@ -231,7 +232,7 @@ public class WhenHandlingApplicationSubmittedEventHandler
 
         // assert
         capturedEmail.Should().NotBeNull();
-        capturedEmail!.TemplateId.Should().Be(emailHelper.ApplicationSubmittedTemplateId);
+        capturedEmail!.TemplateId.Should().Be(EmailTemplate.ApplicationSubmittedTemplateId.ToString());
         capturedEmail.RecipientsAddress.Should().Be(user.Email);
 
         var keys = capturedEmail.Tokens.Keys.ToList();
