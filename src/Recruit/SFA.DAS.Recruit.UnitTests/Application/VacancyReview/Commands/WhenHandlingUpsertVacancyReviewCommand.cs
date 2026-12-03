@@ -1,18 +1,18 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using Microsoft.Extensions.Logging;
+using SFA.DAS.Apim.Shared.Infrastructure;
+using SFA.DAS.Apim.Shared.Interfaces;
+using SFA.DAS.Apim.Shared.Models;
 using SFA.DAS.Notifications.Messages.Commands;
 using SFA.DAS.Recruit.Application.VacancyReview.Commands.UpsertVacancyReview;
 using SFA.DAS.Recruit.InnerApi.Recruit.Requests;
 using SFA.DAS.Recruit.InnerApi.Recruit.Responses;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
-using SFA.DAS.Apim.Shared.Infrastructure;
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using SFA.DAS.Apim.Shared.Interfaces;
-using SFA.DAS.Apim.Shared.Models;
-using System.Net;
-using SFA.DAS.SharedOuterApi.Types.Domain.Recruit;
+using ReviewStatus = SFA.DAS.SharedOuterApi.Types.Domain.Recruit.ReviewStatus;
 
 namespace SFA.DAS.Recruit.UnitTests.Application.VacancyReview.Commands;
 
@@ -54,8 +54,6 @@ public class WhenHandlingUpsertVacancyReviewCommand
         capturedRequest.Data.Should().BeNull();
         notificationService.Verify(x => x.Send(It.IsAny<SendEmailCommand>()), Times.Exactly(response.Count));
         sentEmails.Should().BeEquivalentTo(expectedEmails);
-        
-        apiClient.Verify(x => x.GetAll<RecruitUserApiResponse>(It.IsAny<GetProviderRecruitUserNotificationPreferencesApiRequest>()), Times.Never);
     }
     
     [Test, RecursiveMoqAutoData]
@@ -83,6 +81,5 @@ public class WhenHandlingUpsertVacancyReviewCommand
         // assert
         logger.Verify(x => x.Log(LogLevel.Error, It.IsAny<EventId>(), It.IsAny<It.IsAnyType>(), It.IsAny<Exception>(), It.IsAny<Func<It.IsAnyType, Exception, string>>()!), Times.Once);
         notificationService.Verify(x => x.Send(It.IsAny<SendEmailCommand>()), Times.Never);
-        apiClient.Verify(x => x.GetAll<RecruitUserApiResponse>(It.IsAny<GetProviderRecruitUserNotificationPreferencesApiRequest>()), Times.Never);
     }
 }

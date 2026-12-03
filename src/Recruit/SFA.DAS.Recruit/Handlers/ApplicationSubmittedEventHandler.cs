@@ -1,24 +1,20 @@
-﻿using MediatR;
-using Microsoft.Extensions.Logging;
-using SFA.DAS.Notifications.Messages.Commands;
-using SFA.DAS.Recruit.Application.Vacancies.Queries.GetVacancyById;
-using SFA.DAS.Recruit.Domain;
-using SFA.DAS.Recruit.Domain.EmailTemplates;
-using SFA.DAS.Recruit.Enums;
-using SFA.DAS.Recruit.Events;
-using SFA.DAS.Recruit.InnerApi.Recruit.Requests;
-using SFA.DAS.Recruit.InnerApi.Recruit.Responses;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-
-
-using SFA.DAS.Apim.Shared.Extensions;
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using SFA.DAS.Apim.Shared.Interfaces;
+﻿using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using SFA.DAS.SharedOuterApi.Types.Domain;
+using MediatR;
+using Microsoft.Extensions.Logging;
+using SFA.DAS.Apim.Shared.Interfaces;
+using SFA.DAS.Notifications.Messages.Commands;
+using SFA.DAS.Recruit.Application.Vacancies.Queries.GetVacancyById;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
+using SFA.DAS.Recruit.Domain.EmailTemplates;
+using SFA.DAS.Recruit.Events;
+using SFA.DAS.SharedOuterApi.Types.Configuration;
 using SFA.DAS.SharedOuterApi.Types.Extensions;
+using SFA.DAS.SharedOuterApi.Types.Interfaces;
+using AvailableWhere = SFA.DAS.SharedOuterApi.Types.Domain.AvailableWhere;
 
 namespace SFA.DAS.Recruit.Handlers;
 
@@ -26,7 +22,7 @@ public class ApplicationSubmittedEventHandler(
     IMediator mediator,
     ILogger<ApplicationSubmittedEventHandler> logger,
     IRecruitApiClient<RecruitApiConfiguration> apiClient,
-    EmailEnvironmentHelper emailHelper,
+    Domain.EmailEnvironmentHelper emailHelper,
     INotificationService notificationService) : INotificationHandler<ApplicationSubmittedEvent>
 {
     public async Task Handle(ApplicationSubmittedEvent @event, CancellationToken cancellationToken)
@@ -39,7 +35,7 @@ public class ApplicationSubmittedEventHandler(
         }
         var vacancy = result.Vacancy;
 
-        if (vacancy.AccountId is not long employerAccountId)
+        if (vacancy.AccountId is not { } employerAccountId)
         {
             logger.LogError("ApplicationSubmittedEventHandler: Vacancy does not have an associated employer account '{VacancyId}'", @event.VacancyId);
             return;
@@ -49,9 +45,7 @@ public class ApplicationSubmittedEventHandler(
             ? "Recruiting nationally"
             : EmailTemplateAddressExtension.GetEmploymentLocationCityNames(vacancy.EmployerLocations);
 
-        var users = await apiClient.GetAll<RecruitUserApiResponse>(
-            new GetEmployerRecruitUserNotificationPreferencesApiRequest(employerAccountId,
-                NotificationTypes.ApplicationSubmitted));
+        var users = await apiClient.Get<List<RecruitUser>>(new GetUserByEmployeraccountidByEmployerAccountIdApiRequest(employerAccountId, NotificationTypes.ApplicationSubmitted));
 
         var usersToNotify = users?
             .Where(x => x.NotificationPreferences.EventPreferences.Any(p => 

@@ -1,18 +1,16 @@
-﻿using SFA.DAS.Notifications.Messages.Commands;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using SFA.DAS.Apim.Shared.Interfaces;
+using SFA.DAS.Notifications.Messages.Commands;
 using SFA.DAS.Recruit.Application.Vacancies.Queries.GetVacancyById;
-using SFA.DAS.Recruit.Enums;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 using SFA.DAS.Recruit.Events;
 using SFA.DAS.Recruit.Handlers;
-using SFA.DAS.Recruit.InnerApi.Recruit.Requests;
-using InnerResponses = SFA.DAS.Recruit.InnerApi.Recruit.Responses;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
-
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using SFA.DAS.Apim.Shared.Interfaces;
-using SFA.DAS.Recruit.Domain;
-using System;
-using System.Linq;
-using System.Collections.Generic;
+using EmailEnvironmentHelper = SFA.DAS.Recruit.Domain.EmailEnvironmentHelper;
 
 namespace SFA.DAS.Recruit.UnitTests.Handlers;
 
@@ -39,7 +37,7 @@ public class WhenHandlingApplicationSubmittedEventHandler
         // assert
         capturedQuery.Should().NotBeNull();
         capturedQuery!.Id.Should().Be(@event.VacancyId);
-        apiClient.Verify(x => x.GetAll<InnerResponses.RecruitUserApiResponse>(It.IsAny<IGetAllApiRequest>()), Times.Never);
+        apiClient.Verify(x => x.Get<List<RecruitUser>>(It.IsAny<IGetApiRequest>()), Times.Never);
         notificationService.Verify(x => x.Send(It.IsAny<SendEmailCommand>()), Times.Never);
     }
 
@@ -62,7 +60,7 @@ public class WhenHandlingApplicationSubmittedEventHandler
         await sut.Handle(@event, CancellationToken.None);
 
         // assert
-        apiClient.Verify(x => x.GetAll<InnerResponses.RecruitUserApiResponse>(It.IsAny<IGetAllApiRequest>()), Times.Never);
+        apiClient.Verify(x => x.Get<List<RecruitUser>>(It.IsAny<IGetApiRequest>()), Times.Never);
         notificationService.Verify(x => x.Send(It.IsAny<SendEmailCommand>()), Times.Never);
     }
 
@@ -81,19 +79,18 @@ public class WhenHandlingApplicationSubmittedEventHandler
             .Setup(x => x.Send(It.IsAny<GetVacancyByIdQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(vacancyResponse);
 
-        GetEmployerRecruitUserNotificationPreferencesApiRequest? capturedRequest = null;
+        GetUserByEmployeraccountidByEmployerAccountIdApiRequest? capturedRequest = null;
         apiClient
-            .Setup(x => x.GetAll<InnerResponses.RecruitUserApiResponse>(It.IsAny<IGetAllApiRequest>()))
-            .Callback<IGetAllApiRequest>(x => capturedRequest = x as GetEmployerRecruitUserNotificationPreferencesApiRequest)
-            .ReturnsAsync(new[]
-            {
-                new InnerResponses.RecruitUserApiResponse
+            .Setup(x => x.Get<List<RecruitUser>>(It.IsAny<IGetApiRequest>()))
+            .Callback<IGetApiRequest>(x => capturedRequest = x as GetUserByEmployeraccountidByEmployerAccountIdApiRequest)
+            .ReturnsAsync([
+                new RecruitUser
                 {
-                    NotificationPreferences = new InnerResponses.NotificationPreferences
+                    NotificationPreferences = new NotificationPreferences
                     {
-                        EventPreferences = new List<InnerResponses.EventPreference>
+                        EventPreferences = new List<NotificationPreference>
                         {
-                            new InnerResponses.EventPreference
+                            new()
                             {
                                 Event = NotificationTypes.ApplicationSubmitted,
                                 Frequency = NotificationFrequency.Never,
@@ -102,15 +99,15 @@ public class WhenHandlingApplicationSubmittedEventHandler
                         }
                     }
                 }
-            });
+            ]);
 
         // act
         await sut.Handle(@event, CancellationToken.None);
 
         // assert
         capturedRequest.Should().NotBeNull();
-        capturedRequest!.GetAllUrl.Should().Contain(vacancyResponse.Vacancy.AccountId.ToString());
-        capturedRequest!.GetAllUrl.Should().Contain("notificationType=ApplicationSubmitted");
+        capturedRequest!.GetUrl.Should().Contain(vacancyResponse.Vacancy.AccountId.ToString());
+        capturedRequest!.GetUrl.Should().Contain("notificationType=ApplicationSubmitted");
         notificationService.Verify(x => x.Send(It.IsAny<SendEmailCommand>()), Times.Never);
     }
 
@@ -130,15 +127,15 @@ public class WhenHandlingApplicationSubmittedEventHandler
             .Setup(x => x.Send(It.IsAny<GetVacancyByIdQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(vacancyResponse);
 
-        var user = new InnerResponses.RecruitUserApiResponse
+        var user = new RecruitUser
         {
             Email = "notify@example.com",
             Name = "Notify User",
-            NotificationPreferences = new InnerResponses.NotificationPreferences
+            NotificationPreferences = new NotificationPreferences
             {
-                EventPreferences = new List<InnerResponses.EventPreference>
+                EventPreferences = new List<NotificationPreference>
                 {
-                    new InnerResponses.EventPreference
+                    new()
                     {
                         Event = NotificationTypes.ApplicationSubmitted,
                         Frequency = NotificationFrequency.Immediately,
@@ -150,8 +147,8 @@ public class WhenHandlingApplicationSubmittedEventHandler
 
         SendEmailCommand? capturedEmail = null;
         apiClient
-            .Setup(x => x.GetAll<InnerResponses.RecruitUserApiResponse>(It.IsAny<IGetAllApiRequest>()))
-            .ReturnsAsync(new[] { user });
+            .Setup(x => x.Get<List<RecruitUser>>(It.IsAny<IGetApiRequest>()))
+            .ReturnsAsync([user]);
 
         notificationService
             .Setup(x => x.Send(It.IsAny<SendEmailCommand>()))
@@ -167,7 +164,7 @@ public class WhenHandlingApplicationSubmittedEventHandler
         capturedEmail.RecipientsAddress.Should().Be(user.Email);
 
         var keys = capturedEmail.Tokens.Keys.ToList();
-        keys.Should().ContainInOrder(new[] { "advertTitle", "firstName", "employerName", "manageAdvertURL", "notificationSettingsURL", "VACcode", "location" });
+        keys.Should().ContainInOrder("advertTitle", "firstName", "employerName", "manageAdvertURL", "notificationSettingsURL", "VACcode", "location");
 
         capturedEmail.Tokens["advertTitle"].Should().Be(vacancyResponse.Vacancy.Title);
         capturedEmail.Tokens["firstName"].Should().Be(user.Name);
@@ -197,16 +194,16 @@ public class WhenHandlingApplicationSubmittedEventHandler
             .Setup(x => x.Send(It.IsAny<GetVacancyByIdQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(vacancyResponse);
 
-        var user = new InnerResponses.RecruitUserApiResponse
+        var user = new RecruitUser
         {
             Id = submittingUserId,
             Email = "submitter@example.com",
             Name = "Submitter User",
-            NotificationPreferences = new InnerResponses.NotificationPreferences
+            NotificationPreferences = new NotificationPreferences
             {
-                EventPreferences = new List<InnerResponses.EventPreference>
+                EventPreferences = new List<NotificationPreference>
                 {
-                    new InnerResponses.EventPreference
+                    new()
                     {
                         Event = NotificationTypes.ApplicationSubmitted,
                         Frequency = NotificationFrequency.Immediately,
@@ -218,8 +215,8 @@ public class WhenHandlingApplicationSubmittedEventHandler
 
         SendEmailCommand? capturedEmail = null;
         apiClient
-            .Setup(x => x.GetAll<InnerResponses.RecruitUserApiResponse>(It.IsAny<IGetAllApiRequest>()))
-            .ReturnsAsync(new[] { user });
+            .Setup(x => x.Get<List<RecruitUser>>(It.IsAny<IGetApiRequest>()))
+            .ReturnsAsync([user]);
 
         notificationService
             .Setup(x => x.Send(It.IsAny<SendEmailCommand>()))
@@ -235,7 +232,7 @@ public class WhenHandlingApplicationSubmittedEventHandler
         capturedEmail.RecipientsAddress.Should().Be(user.Email);
 
         var keys = capturedEmail.Tokens.Keys.ToList();
-        keys.Should().ContainInOrder(new[] { "advertTitle", "firstName", "employerName", "manageAdvertURL", "notificationSettingsURL", "VACcode", "location" });
+        keys.Should().ContainInOrder("advertTitle", "firstName", "employerName", "manageAdvertURL", "notificationSettingsURL", "VACcode", "location");
 
         capturedEmail.Tokens["advertTitle"].Should().Be(vacancyResponse.Vacancy.Title);
         capturedEmail.Tokens["firstName"].Should().Be(user.Name);
