@@ -26,7 +26,7 @@ public class GetAllChangeHistoryForEmployerQueryHandler(ICommitmentsV2ApiClient<
             PageNumber = changeHistory?.PageNumber ?? query.PageNumber,
             ChangeHistoryFiltersValue = new GetAllChangeHistoryForEmployerFilterValuesQueryResult
             {
-                ProviderNames = changeHistory?.ChangeHistoryFiltersValue?.ProviderNames ?? []
+                Providers = changeHistory?.ChangeHistoryFiltersValue?.Providers ?? []
             }
         };
     }

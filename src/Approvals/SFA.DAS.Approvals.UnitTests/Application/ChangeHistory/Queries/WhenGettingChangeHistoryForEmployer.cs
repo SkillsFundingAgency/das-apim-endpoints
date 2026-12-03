@@ -60,7 +60,31 @@ public class WhenGettingAllChangeHistoryForEmployer
         result.TotalChangeHistory.Should().Be(response.TotalChangeHistory);
         result.AvailableFrom.Should().Be(response.AvailableFrom);
         result.PageNumber.Should().Be(response.PageNumber);
-        result.ChangeHistoryFiltersValue.ProviderNames.Should().BeEquivalentTo(response.ChangeHistoryFiltersValue.ProviderNames);
+        result.ChangeHistoryFiltersValue.Providers.Should().BeEquivalentTo(response.ChangeHistoryFiltersValue.Providers);
+    }
+
+    [Test, MoqAutoData]
+    public async Task Then_Maps_Provider_Ukprn_And_Name(
+           GetAllChangeHistoryForEmployerQuery query,
+           GetAllChangeHistoryForEmployerResponse response,
+           [Frozen] Mock<ICommitmentsV2ApiClient<CommitmentsV2ApiConfiguration>> mockClient,
+           GetAllChangeHistoryForEmployerQueryHandler handler)
+    {
+        response.ChangeHistoryFiltersValue = new GetAllChangeHistoryForEmployerFilterValuesResponse
+        {
+            Providers = [new ChangeHistoryProvider { Ukprn = 10000001, Name = "Provider A" }, new ChangeHistoryProvider { Ukprn = 10000002, Name = "Provider B" }]
+        };
+        mockClient
+              .Setup(client => client.Get<GetAllChangeHistoryForEmployerResponse>(It.IsAny<GetAllChangeHistoryForEmployerRequest>()))
+              .ReturnsAsync(response);
+
+        var result = await handler.Handle(query, CancellationToken.None);
+
+        result.ChangeHistoryFiltersValue.Providers.Should().BeEquivalentTo(new[]
+        {
+            new { Ukprn = 10000001L, Name = "Provider A" },
+            new { Ukprn = 10000002L, Name = "Provider B" }
+        }, options => options.WithStrictOrdering());
     }
 
     [Test, MoqAutoData]
@@ -80,7 +104,7 @@ public class WhenGettingAllChangeHistoryForEmployer
         result.AvailableFrom.Should().BeNull();
         result.PageNumber.Should().Be(query.PageNumber);
         result.ChangeHistoryFiltersValue.Should().NotBeNull();
-        result.ChangeHistoryFiltersValue.ProviderNames.Should().BeEmpty();
+        result.ChangeHistoryFiltersValue.Providers.Should().BeEmpty();
     }
 
     [Test, MoqAutoData]
@@ -99,19 +123,19 @@ public class WhenGettingAllChangeHistoryForEmployer
         var result = await handler.Handle(query, CancellationToken.None);
 
         result.ChangeHistory.Should().BeEmpty();
-        result.ChangeHistoryFiltersValue.ProviderNames.Should().BeEmpty();
+        result.ChangeHistoryFiltersValue.Providers.Should().BeEmpty();
         result.TotalNumberOfRecords.Should().Be(response.TotalNumberOfRecords);
     }
 
     [Test, MoqAutoData]
-    public async Task Then_Handles_Null_AvailableFrom_And_Empty_ProviderNames(
+    public async Task Then_Handles_Null_AvailableFrom_And_Empty_Providers(
            GetAllChangeHistoryForEmployerQuery query,
            GetAllChangeHistoryForEmployerResponse response,
            [Frozen] Mock<ICommitmentsV2ApiClient<CommitmentsV2ApiConfiguration>> mockClient,
            GetAllChangeHistoryForEmployerQueryHandler handler)
     {
         response.AvailableFrom = null;
-        response.ChangeHistoryFiltersValue = new GetAllChangeHistoryForEmployerFilterValuesResponse { ProviderNames = [] };
+        response.ChangeHistoryFiltersValue = new GetAllChangeHistoryForEmployerFilterValuesResponse { Providers = [] };
         mockClient
               .Setup(client => client.Get<GetAllChangeHistoryForEmployerResponse>(It.IsAny<GetAllChangeHistoryForEmployerRequest>()))
               .ReturnsAsync(response);
@@ -119,7 +143,7 @@ public class WhenGettingAllChangeHistoryForEmployer
         var result = await handler.Handle(query, CancellationToken.None);
 
         result.AvailableFrom.Should().BeNull();
-        result.ChangeHistoryFiltersValue.ProviderNames.Should().BeEmpty();
+        result.ChangeHistoryFiltersValue.Providers.Should().BeEmpty();
     }
 
     [Test, MoqAutoData]
@@ -160,7 +184,7 @@ public class WhenGettingAllChangeHistoryForEmployer
             r.SortField == query.SortField &&
             r.ReverseSort == query.ReverseSort &&
             r.SearchTerm == query.SearchTerm &&
-            r.SelectedProvider == query.SelectedProvider &&
+            r.SelectedProviderUkprn == query.SelectedProviderUkprn &&
             r.SelectedDecision == query.SelectedDecision)), Times.Once);
     }
 
@@ -174,13 +198,26 @@ public class WhenGettingAllChangeHistoryForEmployer
             SortField = "AppliedDate",
             ReverseSort = true,
             SearchTerm = "smith",
-            SelectedProvider = "Provider A",
+            SelectedProviderUkprn = 10000001,
             SelectedDecision = LearningChangeType.EmployerRejected
         };
 
         var request = new GetAllChangeHistoryForEmployerRequest(123, query);
 
-        request.GetUrl.Should().Be("api/change-history/employer/123/change-history?pageNumber=2&pageItemCount=50&sortField=AppliedDate&reverseSort=true&searchTerm=smith&selectedProvider=Provider%20A&selectedDecision=EmployerRejected");
+        request.GetUrl.Should().Be("api/change-history/employer/123/change-history?pageNumber=2&pageItemCount=50&sortField=AppliedDate&reverseSort=true&searchTerm=smith&selectedProviderUkprn=10000001&selectedDecision=EmployerRejected");
+            }
+
+            [Test]
+            public void Then_Omits_SelectedProviderUkprn_When_Not_Set()
+            {
+                var request = new GetAllChangeHistoryForEmployerRequest(123, new GetAllChangeHistoryForEmployerQuery
+                {
+                    PageNumber = 1,
+                    PageItemCount = 50,
+                    SelectedProviderUkprn = null
+                });
+
+                request.GetUrl.Should().Be("api/change-history/employer/123/change-history?pageNumber=1&pageItemCount=50");
     }
 
     [Test]

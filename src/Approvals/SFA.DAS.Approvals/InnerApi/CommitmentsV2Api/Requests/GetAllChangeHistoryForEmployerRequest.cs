@@ -20,7 +20,7 @@ public class GetAllChangeHistoryForEmployerRequest(long accountId, GetAllChangeH
 
     public string SearchTerm { get; set; } = request.SearchTerm;
 
-    public string SelectedProvider { get; set; } = request.SelectedProvider;
+    public long? SelectedProviderUkprn { get; set; } = request.SelectedProviderUkprn;
 
     public LearningChangeType? SelectedDecision { get; set; } = request.SelectedDecision;
 
@@ -45,8 +45,8 @@ public class GetAllChangeHistoryForEmployerRequest(long accountId, GetAllChangeH
         if (!string.IsNullOrEmpty(request.SearchTerm))
             queryParameters.Add("searchTerm", request.SearchTerm);
 
-        if (!string.IsNullOrEmpty(request.SelectedProvider))
-            queryParameters.Add("selectedProvider", request.SelectedProvider);
+        if (request.SelectedProviderUkprn.HasValue)
+            queryParameters.Add("selectedProviderUkprn", request.SelectedProviderUkprn.Value.ToString());
 
         if (request.SelectedDecision.HasValue)
             queryParameters.Add("selectedDecision", request.SelectedDecision.Value.ToString());
