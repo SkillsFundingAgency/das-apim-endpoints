@@ -1,5 +1,9 @@
 ﻿using SFA.DAS.Apim.Shared.Extensions;
+using SFA.DAS.FindAnApprenticeship.Extensions;
+using SFA.DAS.FindAnApprenticeship.InnerApi.FindApprenticeApi.Requests;
+using SFA.DAS.FindAnApprenticeship.InnerApi.FindApprenticeApi.Responses;
 using SFA.DAS.FindAnApprenticeship.InnerApi.RecruitApi.Responses;
+using SFA.DAS.FindAnApprenticeship.Interfaces;
 using SFA.DAS.Recruit.Contracts.ApiRequests;
 using SFA.DAS.Recruit.Contracts.ApiResponses;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
@@ -9,13 +13,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using SFA.DAS.FindAnApprenticeship.Extensions;
-using SFA.DAS.FindAnApprenticeship.InnerApi.FindApprenticeApi.Requests;
 using Address = SFA.DAS.SharedOuterApi.Types.Models.Address;
 using AvailableWhere = SFA.DAS.Recruit.Contracts.ApiResponses.AvailableWhere;
 using IRecruitApiClient = SFA.DAS.Recruit.Contracts.Client.IRecruitApiClient<SFA.DAS.Recruit.Contracts.Client.RecruitApiConfiguration>;
-using SFA.DAS.FindAnApprenticeship.Interfaces;
-using SFA.DAS.FindAnApprenticeship.InnerApi.FindApprenticeApi.Responses;
 
 namespace SFA.DAS.FindAnApprenticeship.Services
 {

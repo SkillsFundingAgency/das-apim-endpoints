@@ -7,9 +7,9 @@ using SFA.DAS.FindAnApprenticeship.Api.AppStart;
 using SFA.DAS.FindAnApprenticeship.Domain.Models;
 using SFA.DAS.FindAnApprenticeship.Interfaces;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
-
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
 using System.Collections.Generic;
+using IRecruitApiClient = SFA.DAS.Recruit.Contracts.Client.IRecruitApiClient<SFA.DAS.Recruit.Contracts.Client.RecruitApiConfiguration>;
 
 namespace SFA.DAS.FindAnApprenticeship.Api.UnitTests.AppStart
 {
@@ -19,7 +19,7 @@ namespace SFA.DAS.FindAnApprenticeship.Api.UnitTests.AppStart
         [TestCase(typeof(IFindApprenticeshipApiClient<FindApprenticeshipApiConfiguration>))]
         [TestCase(typeof(ILocationApiClient<LocationApiConfiguration>))]
         [TestCase(typeof(ICoursesApiClient<CoursesApiConfiguration>))]
-        [TestCase(typeof(IRecruitApiClient<RecruitApiV2Configuration>))]
+        [TestCase(typeof(IRecruitApiClient))]
         [TestCase(typeof(ICourseService))]
         [TestCase(typeof(ILocationLookupService))]
         [TestCase(typeof(IVacancyService))]
@@ -48,11 +48,11 @@ namespace SFA.DAS.FindAnApprenticeship.Api.UnitTests.AppStart
             {
                 InitialData = new List<KeyValuePair<string, string>>
                 {
-                    new KeyValuePair<string, string>("CoursesApiConfiguration:url", "http://localhost:1"),
-                    new KeyValuePair<string, string>("FindApprenticeshipApiConfiguration:url", "http://localhost:2"),
-                    new KeyValuePair<string, string>("LocationApiConfiguration:url", "http://localhost:3"),
-                    new KeyValuePair<string, string>("RecruitAltApiConfiguration:url", "http://localhost:5"),
-                    new KeyValuePair<string, string>("ResourceEnvironmentName", "DEV")
+                    new("CoursesApiConfiguration:url", "http://localhost:1"),
+                    new("FindApprenticeshipApiConfiguration:url", "http://localhost:2"),
+                    new("LocationApiConfiguration:url", "http://localhost:3"),
+                    new("RecruitAltApiConfiguration:url", "http://localhost:5"),
+                    new("ResourceEnvironmentName", "DEV")
                 }
             };
 
