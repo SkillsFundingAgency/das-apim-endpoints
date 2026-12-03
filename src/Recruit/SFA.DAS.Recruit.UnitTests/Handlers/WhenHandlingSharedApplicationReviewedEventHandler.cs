@@ -1,18 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Net;
-using Microsoft.Extensions.Logging;
-using SFA.DAS.Notifications.Messages.Commands;
-using SFA.DAS.Recruit.Events;
-using SFA.DAS.Recruit.Handlers;
-using SFA.DAS.Recruit.InnerApi.Models;
-using SFA.DAS.Recruit.InnerApi.Recruit.Requests;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
 using SFA.DAS.Apim.Shared.Interfaces;
 using SFA.DAS.Apim.Shared.Models;
-using SFA.DAS.SharedOuterApi.Types.Models;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
+using SFA.DAS.Recruit.Events;
+using SFA.DAS.Recruit.Handlers;
+using SFA.DAS.SharedOuterApi.Types.Configuration;
+using SFA.DAS.SharedOuterApi.Types.Interfaces;
 
 namespace SFA.DAS.Recruit.UnitTests.Handlers;
 
@@ -25,12 +20,11 @@ public class WhenHandlingSharedApplicationReviewedEventHandler
         [Greedy] SharedApplicationReviewedEventHandler sut)
     {
         // arrange
-        var apiResponse = new ApiResponse<List<NotificationEmailDto>>([], HttpStatusCode.OK, null);
-        PostCreateApplicationReviewNotificationsRequest? capturedRequest = null;
+        var apiResponse = new ApiResponse<List<NotificationEmail>>([], HttpStatusCode.OK, null);
+        PostApplicationreviewsByIdCreateNotificationsApiRequest? capturedRequest = null;
         apiClient
-            .Setup(x => x.PostWithResponseCode<List<NotificationEmailDto>>(
-                It.IsAny<PostCreateApplicationReviewNotificationsRequest>(), true))
-            .Callback<IPostApiRequest, bool>((x, _) => capturedRequest = x as PostCreateApplicationReviewNotificationsRequest)
+            .Setup(x => x.PostWithResponseCode<List<NotificationEmail>>(It.IsAny<PostApplicationreviewsByIdCreateNotificationsApiRequest>(), true))
+            .Callback<IPostApiRequest, bool>((x, _) => capturedRequest = x as PostApplicationreviewsByIdCreateNotificationsApiRequest)
             .ReturnsAsync(apiResponse);
         
         // act
@@ -38,6 +32,6 @@ public class WhenHandlingSharedApplicationReviewedEventHandler
 
         // assert
         capturedRequest.Should().NotBeNull();
-        capturedRequest!.PostUrl.Should().Be($"api/applicationreviews/{@event.ApplicationReviewId}/create-notifications");
+        capturedRequest.Id.Should().Be(@event.ApplicationReviewId);
     }
 }
