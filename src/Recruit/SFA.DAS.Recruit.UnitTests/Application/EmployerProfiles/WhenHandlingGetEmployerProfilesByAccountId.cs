@@ -1,8 +1,8 @@
 ﻿using SFA.DAS.Recruit.Application.EmployerProfile.Queries.GetEmployerProfilesByAccountId;
-using SFA.DAS.Recruit.InnerApi.Models;
-using SFA.DAS.Recruit.InnerApi.Recruit.Requests.EmployerProfiles;
 using System.Collections.Generic;
 using SFA.DAS.Apim.Shared.Interfaces;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
 
@@ -19,10 +19,10 @@ internal class WhenHandlingGetEmployerProfilesByAccountId
         [Greedy] GetEmployerProfilesByAccountIdQueryHandler sut)
     {
         // arrange
-        GetEmployerProfilesByAccountIdApiRequest? capturedRequest = null;
+        GetEmployerByAccountIdProfilesApiRequest? capturedRequest = null;
         recruitApiClient
-            .Setup(x => x.Get<List<EmployerProfile>> (It.IsAny<GetEmployerProfilesByAccountIdApiRequest>()))
-            .Callback<IGetApiRequest>(x => capturedRequest = x as GetEmployerProfilesByAccountIdApiRequest)
+            .Setup(x => x.Get<List<EmployerProfile>> (It.IsAny<GetEmployerByAccountIdProfilesApiRequest>()))
+            .Callback<IGetApiRequest>(x => capturedRequest = x as GetEmployerByAccountIdProfilesApiRequest)
             .ReturnsAsync(response);
 
         // act
@@ -31,6 +31,6 @@ internal class WhenHandlingGetEmployerProfilesByAccountId
         // assert
         result.EmployerProfiles.Should().BeEquivalentTo(response);
         capturedRequest.Should().NotBeNull();
-        capturedRequest!.AccountId.Should().Be(query.AccountId);
+        capturedRequest.AccountId.Should().Be(query.AccountId);
     }
 }
