@@ -1,11 +1,11 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using SFA.DAS.Recruit.Api.Controllers;
 using SFA.DAS.Recruit.Application.Queries.GetDashboardVacanciesCountByUkprn;
-using SFA.DAS.Recruit.Enums;
 using System;
 using System.Collections.Generic;
 using System.Net;
 using System.Threading;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 
 namespace SFA.DAS.Recruit.Api.UnitTests.Controllers.Providers;
 [TestFixture]

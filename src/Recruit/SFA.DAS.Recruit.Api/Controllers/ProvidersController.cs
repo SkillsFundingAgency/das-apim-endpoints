@@ -10,12 +10,12 @@ using SFA.DAS.Recruit.Application.Queries.GetProvider;
 using SFA.DAS.Recruit.Application.Queries.GetProviders;
 using SFA.DAS.Recruit.Application.Queries.GetProvidersByLarsCode;
 using SFA.DAS.Recruit.Application.Queries.GetVacanciesByUkprn;
-using SFA.DAS.Recruit.Enums;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 
 namespace SFA.DAS.Recruit.Api.Controllers;
 
@@ -88,7 +88,7 @@ public class ProvidersController(IMediator mediator, ILogger<ProvidersController
         [FromQuery] int pageSize = 25,
         [FromQuery] string sortColumn = "CreatedDate",
         [FromQuery] string sortOrder = "Desc",
-        [FromQuery] FilteringOptions filterBy = FilteringOptions.All,
+        [FromQuery] Enums.FilteringOptions filterBy = Enums.FilteringOptions.All,
         [FromQuery] string searchTerm = "",
         CancellationToken token = default)
     {
