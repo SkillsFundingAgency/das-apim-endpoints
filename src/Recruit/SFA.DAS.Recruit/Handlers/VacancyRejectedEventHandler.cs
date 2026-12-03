@@ -1,17 +1,17 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using MediatR;
 using Microsoft.Extensions.Logging;
-using SFA.DAS.Notifications.Messages.Commands;
-using SFA.DAS.Recruit.Events;
-using SFA.DAS.Recruit.InnerApi.Recruit.Requests;
-using SFA.DAS.Recruit.InnerApi.Recruit.Responses;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-
 using SFA.DAS.Apim.Shared.Extensions;
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
 using SFA.DAS.Apim.Shared.Interfaces;
+using SFA.DAS.Notifications.Messages.Commands;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
+using SFA.DAS.Recruit.Events;
+using SFA.DAS.SharedOuterApi.Types.Configuration;
+using SFA.DAS.SharedOuterApi.Types.Interfaces;
 
 namespace SFA.DAS.Recruit.Handlers;
 
@@ -22,9 +22,7 @@ public class VacancyRejectedEventHandler(
 {
     public async Task Handle(VacancyRejectedEvent @event, CancellationToken cancellationToken)
     {
-        var response = await apiClient.PostWithResponseCode<PostCreateVacancyNotificationsResponse>(
-            new PostCreateVacancyNotificationsRequest(@event.Id));
-
+        var response = await apiClient.PostWithResponseCode<List<NotificationEmail>>(new PostVacanciesByIdCreateNotificationsApiRequest { Id = @event.Id });
         if (!response.StatusCode.IsSuccessStatusCode())
         {
             logger.LogError("Failed to create notifications for vacancy id '{Id}' with error '{ErrorContent}'", @event.Id, response.ErrorContent);
@@ -32,7 +30,7 @@ public class VacancyRejectedEventHandler(
         }
 
         var sendEmailTasks = response.Body
-            .Select(x => notificationService.Send(new SendEmailCommand(x.TemplateId.ToString(), x.RecipientAddress, x.Tokens)))
+            .Select(x => notificationService.Send(new SendEmailCommand(x.TemplateId.ToString(), x.RecipientAddress, x.Tokens.ToDictionary())))
             .ToList();
         await Task.WhenAll(sendEmailTasks);
     }

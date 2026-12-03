@@ -8,8 +8,9 @@ using SFA.DAS.Apim.Shared.Interfaces;
 using SFA.DAS.Apim.Shared.Models;
 using SFA.DAS.Notifications.Messages.Commands;
 using SFA.DAS.Recruit.Application.VacancyReview.Commands.UpsertVacancyReview;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 using SFA.DAS.Recruit.InnerApi.Recruit.Requests;
-using SFA.DAS.Recruit.InnerApi.Recruit.Responses;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
 using ReviewStatus = SFA.DAS.SharedOuterApi.Types.Domain.Recruit.ReviewStatus;
@@ -21,7 +22,7 @@ public class WhenHandlingUpsertVacancyReviewCommand
     [Test, RecursiveMoqAutoData]
     public async Task Submitted_Vacancy_Sends_Immediate_Emails(
         UpsertVacancyReviewCommand command,
-        PostCreateVacancyNotificationsResponse response,
+        List<NotificationEmail> response,
         [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> apiClient,
         [Frozen] Mock<INotificationService> notificationService,
         [Greedy] UpsertVacancyReviewCommandHandler sut)
@@ -29,17 +30,17 @@ public class WhenHandlingUpsertVacancyReviewCommand
         // arrange
         command.VacancyReview.Status = ReviewStatus.New;
         List<SendEmailCommand> sentEmails = [];
-        var expectedEmails = response.Select(x => new SendEmailCommand(x.TemplateId.ToString(), x.RecipientAddress, x.Tokens));
+        var expectedEmails = response.Select(x => new SendEmailCommand(x.TemplateId.ToString(), x.RecipientAddress, x.Tokens.ToDictionary()));
 
         apiClient
             .Setup(x => x.PutWithResponseCode<NullResponse>(It.IsAny<PutCreateVacancyReviewRequest>()))
             .ReturnsAsync(new ApiResponse<NullResponse>(null!, HttpStatusCode.OK, null));
         
-        PostCreateVacancyNotificationsRequest? capturedRequest = null;
+        PostVacanciesByIdCreateNotificationsApiRequest? capturedRequest = null;
         apiClient
-            .Setup(x => x.PostWithResponseCode<PostCreateVacancyNotificationsResponse>(It.IsAny<PostCreateVacancyNotificationsRequest>(), It.IsAny<bool>()))
-            .Callback<IPostApiRequest, bool>((x, _) => capturedRequest = x as PostCreateVacancyNotificationsRequest)
-            .ReturnsAsync(new ApiResponse<PostCreateVacancyNotificationsResponse>(response, HttpStatusCode.OK, null));
+            .Setup(x => x.PostWithResponseCode<List<NotificationEmail>>(It.IsAny<PostVacanciesByIdCreateNotificationsApiRequest>(), It.IsAny<bool>()))
+            .Callback<IPostApiRequest, bool>((x, _) => capturedRequest = x as PostVacanciesByIdCreateNotificationsApiRequest)
+            .ReturnsAsync(new ApiResponse<List<NotificationEmail>>(response, HttpStatusCode.OK, null));
         
         notificationService
             .Setup(x => x.Send(It.IsAny<SendEmailCommand>()))
@@ -50,7 +51,7 @@ public class WhenHandlingUpsertVacancyReviewCommand
 
         // assert
         capturedRequest.Should().NotBeNull();
-        capturedRequest!.PostUrl.Should().Be($"api/vacancies/{command.VacancyReview.VacancyId}/create-notifications");
+        capturedRequest.Id.Should().Be(command.VacancyReview.VacancyId);
         capturedRequest.Data.Should().BeNull();
         notificationService.Verify(x => x.Send(It.IsAny<SendEmailCommand>()), Times.Exactly(response.Count));
         sentEmails.Should().BeEquivalentTo(expectedEmails);
@@ -72,8 +73,8 @@ public class WhenHandlingUpsertVacancyReviewCommand
             .ReturnsAsync(new ApiResponse<NullResponse>(null!, HttpStatusCode.OK, null));
         
         apiClient
-            .Setup(x => x.PostWithResponseCode<PostCreateVacancyNotificationsResponse>(It.IsAny<PostCreateVacancyNotificationsRequest>(), It.IsAny<bool>()))
-            .ReturnsAsync(new ApiResponse<PostCreateVacancyNotificationsResponse>(null!, HttpStatusCode.BadRequest, null));
+            .Setup(x => x.PostWithResponseCode<List<NotificationEmail>>(It.IsAny<PostVacanciesByIdCreateNotificationsApiRequest>(), It.IsAny<bool>()))
+            .ReturnsAsync(new ApiResponse<List<NotificationEmail>>(null!, HttpStatusCode.BadRequest, null));
 
         // act
         await sut.Handle(command, CancellationToken.None);

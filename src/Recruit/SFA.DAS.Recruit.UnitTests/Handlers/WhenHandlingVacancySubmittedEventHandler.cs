@@ -1,18 +1,16 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Net;
 using Microsoft.Extensions.Logging;
-using SFA.DAS.Notifications.Messages.Commands;
-using SFA.DAS.Recruit.Events;
-using SFA.DAS.Recruit.Handlers;
-using SFA.DAS.Recruit.InnerApi.Models;
-using SFA.DAS.Recruit.InnerApi.Recruit.Requests;
-using SFA.DAS.Recruit.InnerApi.Recruit.Responses;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
 using SFA.DAS.Apim.Shared.Interfaces;
 using SFA.DAS.Apim.Shared.Models;
-using SFA.DAS.SharedOuterApi.Types.Models;
+using SFA.DAS.Notifications.Messages.Commands;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
+using SFA.DAS.Recruit.Events;
+using SFA.DAS.Recruit.Handlers;
+using SFA.DAS.SharedOuterApi.Types.Configuration;
+using SFA.DAS.SharedOuterApi.Types.Interfaces;
 
 namespace SFA.DAS.Recruit.UnitTests.Handlers;
 
@@ -21,18 +19,17 @@ public class WhenHandlingVacancySubmittedEventHandler
     [Test, MoqAutoData]
     public async Task Then_The_Emails_Are_Returned_And_Passed_To_The_Notification_Service(
         VacancySubmittedEvent @event,
-        NotificationEmailDto email,
+        NotificationEmail email,
         [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> apiClient,
         [Frozen] Mock<INotificationService> notificationService,
         [Greedy] VacancySubmittedEventHandler sut)
     {
         // arrange
-        var apiResponse = new ApiResponse<PostCreateVacancyNotificationsResponse>([email], HttpStatusCode.OK, null);
-        PostCreateVacancyNotificationsRequest? capturedRequest = null;
+        var apiResponse = new ApiResponse<List<NotificationEmail>>([email], HttpStatusCode.OK, null);
+        PostVacanciesByIdCreateNotificationsApiRequest? capturedRequest = null;
         apiClient
-            .Setup(x => x.PostWithResponseCode<PostCreateVacancyNotificationsResponse>(
-                It.IsAny<PostCreateVacancyNotificationsRequest>(), true))
-            .Callback<IPostApiRequest, bool>((x, _) => capturedRequest = x as PostCreateVacancyNotificationsRequest)
+            .Setup(x => x.PostWithResponseCode<List<NotificationEmail>>(It.IsAny<PostVacanciesByIdCreateNotificationsApiRequest>(), true))
+            .Callback<IPostApiRequest, bool>((x, _) => capturedRequest = x as PostVacanciesByIdCreateNotificationsApiRequest)
             .ReturnsAsync(apiResponse);
 
         SendEmailCommand? capturedCommand = null;
@@ -63,10 +60,9 @@ public class WhenHandlingVacancySubmittedEventHandler
         [Greedy] VacancySubmittedEventHandler sut)
     {
         // arrange
-        var apiResponse = new ApiResponse<PostCreateVacancyNotificationsResponse>(null!, HttpStatusCode.BadRequest, "foo");
+        var apiResponse = new ApiResponse<List<NotificationEmail>>(null!, HttpStatusCode.BadRequest, "foo");
         apiClient
-            .Setup(x => x.PostWithResponseCode<PostCreateVacancyNotificationsResponse>(
-                It.IsAny<PostCreateVacancyNotificationsRequest>(), true))
+            .Setup(x => x.PostWithResponseCode<List<NotificationEmail>>(It.IsAny<PostVacanciesByIdCreateNotificationsApiRequest>(), true))
             .ReturnsAsync(apiResponse);
 
         // act
