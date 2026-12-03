@@ -1,4 +1,10 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using SFA.DAS.Apim.Shared.Exceptions;
@@ -7,27 +13,24 @@ using SFA.DAS.Recruit.Api.Extensions;
 using SFA.DAS.Recruit.Api.Models.Requests;
 using SFA.DAS.Recruit.Api.Models.Responses;
 using SFA.DAS.Recruit.Api.Models.Vacancies;
-using SFA.DAS.Recruit.Api.Models.Vacancies.Requests;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 using SFA.DAS.Recruit.Data.Models;
-using SFA.DAS.Recruit.Domain.Vacancy;
 using SFA.DAS.Recruit.GraphQL;
 using SFA.DAS.Recruit.GraphQL.RecruitInner.Mappers;
-using SFA.DAS.Recruit.InnerApi.Recruit.Requests;
-using SFA.DAS.Recruit.InnerApi.Recruit.Requests.VacancyAnalytics;
 using SFA.DAS.Recruit.InnerApi.Recruit.Responses;
-using SFA.DAS.Recruit.InnerApi.Recruit.Responses.VacancyAnalytics;
 using SFA.DAS.Recruit.InnerApi.Requests;
 using SFA.DAS.Recruit.InnerApi.Responses;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
 using StrawberryShake;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net;
-using System.Threading;
-using System.Threading.Tasks;
+using PageInfo = SFA.DAS.Recruit.Api.Models.Responses.PageInfo;
+using PostVacancyRequest = SFA.DAS.Recruit.Api.Models.Vacancies.Requests.PostVacancyRequest;
+using PutVacancyRequest = SFA.DAS.Recruit.InnerApi.Recruit.Requests.PutVacancyRequest;
+using Vacancy = SFA.DAS.Recruit.Domain.Vacancy.Vacancy;
+using VacancySortColumn = SFA.DAS.Recruit.Api.Models.Requests.VacancySortColumn;
 using VacancyStatus = SFA.DAS.Recruit.GraphQL.VacancyStatus;
+using ValidationProblemDetails = Microsoft.AspNetCore.Mvc.ValidationProblemDetails;
 
 namespace SFA.DAS.Recruit.Api.Controllers;
 
@@ -98,7 +101,7 @@ public class VacanciesController(ILogger<VacanciesController> logger): Controlle
     [Route("{vacancyReference:long}/analytics")]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(GetOneVacancyAnalyticsResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(VacancyAnalyticsResponse), StatusCodes.Status200OK)]
     public async Task<IResult> GetOne(
         [FromServices] IRecruitApiClient<RecruitApiConfiguration> recruitApiClient,
         [FromRoute] long vacancyReference,
@@ -108,9 +111,9 @@ public class VacanciesController(ILogger<VacanciesController> logger): Controlle
         {
             logger.LogInformation("Recruit API: Received request to get vacancy analytics for vacancy reference: {VacancyReference}", vacancyReference);
 
-            var result = await recruitApiClient.Get<GetOneVacancyAnalyticsResponse>(new GetOneVacancyAnalyticsApiRequest(vacancyReference));
+            var result = await recruitApiClient.Get<VacancyAnalyticsResponse>(new GetVacancyanalyticsByVacancyReferenceApiRequest(vacancyReference));
 
-            var response = result ?? new GetOneVacancyAnalyticsResponse
+            var response = result ?? new VacancyAnalyticsResponse
             {
                 VacancyReference = vacancyReference,
                 Analytics = []
