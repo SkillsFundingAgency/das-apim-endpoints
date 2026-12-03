@@ -1,23 +1,19 @@
-﻿using MediatR;
-using SFA.DAS.Recruit.InnerApi.Responses;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using System.Threading;
+﻿using System.Threading;
 using System.Threading.Tasks;
-using SFA.DAS.Recruit.InnerApi.Recruit.Requests;
+using MediatR;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
+using SFA.DAS.SharedOuterApi.Types.Configuration;
+using SFA.DAS.SharedOuterApi.Types.Interfaces;
 
 namespace SFA.DAS.Recruit.Application.Queries.GetDashboardByAccountId;
 
-public class GetDashboardByAccountIdQueryHandler(
-    IRecruitApiClient<RecruitApiConfiguration> recruitApiClient) 
+public class GetDashboardByAccountIdQueryHandler(IRecruitApiClient<RecruitApiConfiguration> recruitApiClient) 
     : IRequestHandler<GetDashboardByAccountIdQuery, GetDashboardByAccountIdQueryResult>
 {
     public async Task<GetDashboardByAccountIdQueryResult> Handle(GetDashboardByAccountIdQuery request, CancellationToken cancellationToken)
     {
-        var dashboardCount = await recruitApiClient.Get<GetEmployerDashboardApiResponse>(
-            new GetDashboardByAccountIdApiRequest(request.AccountId));
-
+        var dashboardCount = await recruitApiClient.Get<EmployerDashboardModel>(new GetEmployerByAccountIdApplicationreviewsDashboardApiRequest(request.AccountId));
         return GetDashboardByAccountIdQueryResult.FromResponses(dashboardCount);
     }
 }
