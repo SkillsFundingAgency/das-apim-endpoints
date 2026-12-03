@@ -66,7 +66,7 @@ public class WhenHandlingSubmitApplicationCommand
                 [applicationReviewNotificationsResponse], HttpStatusCode.Created, ""));
         
         // act
-        var actual = await handler.Handle(request, CancellationToken.None);
+        await handler.Handle(request, CancellationToken.None);
         
         // assert
         candidateApiClient.Verify(x => x.Get<GetApplicationApiResponse>(It.Is<GetApplicationApiRequest>(r => r.GetUrl == expectedGetApplicationRequestUrl)), Times.Once);
@@ -95,8 +95,6 @@ public class WhenHandlingSubmitApplicationCommand
              )), Times.Once);
         
         metricsService.Verify(x => x.IncreaseVacancySubmitted(It.IsAny<string>(), 1), Times.Once);
-        
-        actual.Should().BeTrue();
     }
     
     [Test, MoqAutoData]
@@ -142,7 +140,7 @@ public class WhenHandlingSubmitApplicationCommand
                 [applicationReviewNotificationsResponse], HttpStatusCode.Created, ""));
         
         // act
-        var actual = await handler.Handle(request, CancellationToken.None);
+        await handler.Handle(request, CancellationToken.None);
         
         // assert
         notificationService.Verify(x=>x.Send(
@@ -152,8 +150,6 @@ public class WhenHandlingSubmitApplicationCommand
                 && c.Tokens == applicationReviewNotificationsResponse.Tokens
                 )
         ), Times.Once);
-        
-        actual.Should().BeTrue();
     }
     
     [Test, MoqAutoData]
@@ -198,13 +194,11 @@ public class WhenHandlingSubmitApplicationCommand
                 null!, HttpStatusCode.InternalServerError, "This went wrong"));
         
         // act
-        var actual = await handler.Handle(request, CancellationToken.None);
+        await handler.Handle(request, CancellationToken.None);
         
         // assert
         notificationService.Verify(x=>x.Send(It.Is<SendEmailCommand>(c=>c.RecipientsAddress == applicationApiResponse.Candidate.Email)), Times.Once);
         notificationService.Verify(x=>x.Send(It.IsAny<SendEmailCommand>()), Times.Once);
-        
-        actual.Should().BeTrue();
     }
     
     [Test]
@@ -275,7 +269,7 @@ public class WhenHandlingSubmitApplicationCommand
         vacancyService.Setup(x => x.GetVacancy(applicationApiResponse.VacancyReference)).ReturnsAsync(vacancyResponse);
         vacancyService.Setup(x => x.GetVacancyWorkLocation(vacancyResponse, true)).Returns(expectedAddress);
 
-        var actual = await handler.Handle(request, CancellationToken.None);
+        await handler.Handle(request, CancellationToken.None);
 
         candidateApiClient.Verify(x => x.PatchWithResponseCode(It.Is<PatchApplicationApiRequest>(c =>
             c.PatchUrl.Contains(request.ApplicationId.ToString(), StringComparison.CurrentCultureIgnoreCase) &&
@@ -284,7 +278,6 @@ public class WhenHandlingSubmitApplicationCommand
             (ApplicationStatus)c.Data.Operations[0].value == ApplicationStatus.Submitted
             )), Times.Once
         );
-        actual.Should().BeTrue();
         notificationService.Verify(x=>x.Send(
             It.Is<SendEmailCommand>(c=>
                 c.RecipientsAddress == applicationApiResponse.Candidate.Email
@@ -349,7 +342,7 @@ public class WhenHandlingSubmitApplicationCommand
         vacancyService.Setup(x => x.GetVacancyWorkLocation(vacancyResponse, true)).Returns(expectedAddress);
 
 
-        var actual = await handler.Handle(request, CancellationToken.None);
+        await handler.Handle(request, CancellationToken.None);
 
         candidateApiClient.Verify(x => x.PatchWithResponseCode(It.Is<PatchApplicationApiRequest>(c =>
             c.PatchUrl.Contains(request.ApplicationId.ToString(), StringComparison.CurrentCultureIgnoreCase) &&
@@ -358,7 +351,7 @@ public class WhenHandlingSubmitApplicationCommand
             (ApplicationStatus)c.Data.Operations[0].value == ApplicationStatus.Submitted
             )), Times.Once
         );
-        actual.Should().BeTrue();
+        
         notificationService.Verify(x => x.Send(
             It.Is<SendEmailCommand>(c =>
                 c.RecipientsAddress == applicationApiResponse.Candidate.Email
@@ -429,7 +422,7 @@ public class WhenHandlingSubmitApplicationCommand
         vacancyService.Setup(x => x.GetVacancyWorkLocation(vacancyResponse, true)).Returns(expectedAddress);
 
 
-        var actual = await handler.Handle(request, CancellationToken.None);
+        await handler.Handle(request, CancellationToken.None);
 
         candidateApiClient.Verify(x => x.PatchWithResponseCode(It.Is<PatchApplicationApiRequest>(c =>
             c.PatchUrl.Contains(request.ApplicationId.ToString(), StringComparison.CurrentCultureIgnoreCase) &&
@@ -438,7 +431,7 @@ public class WhenHandlingSubmitApplicationCommand
             (ApplicationStatus)c.Data.Operations[0].value == ApplicationStatus.Submitted
             )), Times.Once
         );
-        actual.Should().BeTrue();
+        
         notificationService.Verify(x => x.Send(
             It.Is<SendEmailCommand>(c =>
                 c.RecipientsAddress == applicationApiResponse.Candidate.Email
@@ -473,10 +466,9 @@ public class WhenHandlingSubmitApplicationCommand
                 )))
             .ReturnsAsync(applicationApiResponse);
         
-        var actual = await handler.Handle(request, CancellationToken.None);
+        await handler.Handle(request, CancellationToken.None);
 
         candidateApiClient.Verify(x => x.PatchWithResponseCode(It.IsAny<PatchApplicationApiRequest>()), Times.Never);
-        actual.Should().BeFalse();
         notificationService.Verify(x => x.Send(
             It.IsAny<SendEmailCommand>()), Times.Never());
         metricsService.Verify(x => x.IncreaseVacancySubmitted(It.IsAny<string>(), 1), Times.Never);
@@ -495,10 +487,9 @@ public class WhenHandlingSubmitApplicationCommand
                 It.IsAny<GetApplicationApiRequest>()))
             .ReturnsAsync((GetApplicationApiResponse)null!);
         
-        var actual = await handler.Handle(request, CancellationToken.None);
+        await handler.Handle(request, CancellationToken.None);
         
         candidateApiClient.Verify(x => x.PatchWithResponseCode(It.IsAny<PatchApplicationApiRequest>()), Times.Never);
-        actual.Should().BeFalse();
         notificationService.Verify(x => x.Send(
             It.IsAny<SendEmailCommand>()), Times.Never());
         metricsService.Verify(x => x.IncreaseVacancySubmitted(It.IsAny<string>(), 1), Times.Never);
@@ -523,10 +514,9 @@ public class WhenHandlingSubmitApplicationCommand
                 )))
             .ReturnsAsync(applicationApiResponse);
         
-        var actual = await handler.Handle(request, CancellationToken.None);
+        await handler.Handle(request, CancellationToken.None);
         
         candidateApiClient.Verify(x => x.PatchWithResponseCode(It.IsAny<PatchApplicationApiRequest>()), Times.Never);
-        actual.Should().BeFalse();
         notificationService.Verify(x => x.Send(
             It.IsAny<SendEmailCommand>()), Times.Never());
         metricsService.Verify(x => x.IncreaseVacancySubmitted(It.IsAny<string>(), 1), Times.Never);
@@ -577,10 +567,9 @@ public class WhenHandlingSubmitApplicationCommand
             .ReturnsAsync(new ApiResponse<List<NotificationEmail>>(
                 [applicationReviewNotificationsResponse], HttpStatusCode.Created, ""));
 
-        var actual = await handler.Handle(request, CancellationToken.None);
+        await handler.Handle(request, CancellationToken.None);
 
         candidateApiClient.Verify(x => x.PatchWithResponseCode(It.IsAny<PatchApplicationApiRequest>()), Times.Exactly(3));
-        actual.Should().BeTrue();
     }
 
     [Test, MoqAutoData]
@@ -646,10 +635,9 @@ public class WhenHandlingSubmitApplicationCommand
         
 
         vacancyService.Setup(x => x.GetVacancy(applicationApiResponse.VacancyReference)).ReturnsAsync((GetApprenticeshipVacancyItemResponse)null!);
-        var actual = await handler.Handle(request, CancellationToken.None);
+        await handler.Handle(request, CancellationToken.None);
 
         candidateApiClient.Verify(x => x.PatchWithResponseCode(It.IsAny<PatchApplicationApiRequest>()), Times.Never);
-        actual.Should().BeFalse();
         notificationService.Verify(x => x.Send(
             It.IsAny<SendEmailCommand>()), Times.Never());
         metricsService.Verify(x => x.IncreaseVacancySubmitted(It.IsAny<string>(), 1), Times.Never);

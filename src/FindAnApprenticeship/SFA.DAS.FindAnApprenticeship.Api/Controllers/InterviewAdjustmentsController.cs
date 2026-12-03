@@ -11,24 +11,16 @@ using SFA.DAS.FindAnApprenticeship.Application.Queries.Apply.GetInterviewAdjustm
 namespace SFA.DAS.FindAnApprenticeship.Api.Controllers;
 
 [ApiController]
-[Route("applications/{applicationId}/[controller]")]
-public class InterviewAdjustmentsController : Controller
+[Route("applications/{applicationId:guid}/[controller]")]
+public class InterviewAdjustmentsController(IMediator mediator, ILogger<InterviewAdjustmentsController> logger)
+    : Controller
 {
-    private readonly IMediator _mediator;
-    private readonly ILogger<InterviewAdjustmentsController> _logger;
-
-    public InterviewAdjustmentsController(IMediator mediator, ILogger<InterviewAdjustmentsController> logger)
-    {
-        _mediator = mediator;
-        _logger = logger;
-    }
-
     [HttpGet]
     public async Task<IActionResult> Get([FromRoute] Guid applicationId, [FromQuery] Guid candidateId)
     {
         try
         {
-            var result = await _mediator.Send(new GetInterviewAdjustmentsQuery
+            var result = await mediator.Send(new GetInterviewAdjustmentsQuery
             {
                 ApplicationId = applicationId,
                 CandidateId = candidateId
@@ -40,7 +32,7 @@ public class InterviewAdjustmentsController : Controller
         }
         catch (Exception e)
         {
-            _logger.LogError(e, "Get Interview Adjustments : An error occurred");
+            logger.LogError(e, "Get Interview Adjustments : An error occurred");
             return new StatusCodeResult((int)HttpStatusCode.InternalServerError);
         }
     }
@@ -50,7 +42,7 @@ public class InterviewAdjustmentsController : Controller
     {
         try
         {
-            var result = await _mediator.Send(new UpsertInterviewAdjustmentsCommand
+            var result = await mediator.Send(new UpsertInterviewAdjustmentsCommand
             {
                 ApplicationId = applicationId,
                 CandidateId = request.CandidateId,
@@ -67,7 +59,7 @@ public class InterviewAdjustmentsController : Controller
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, $"Error posting interview adjustments for application {applicationId}", applicationId);
+            logger.LogError(ex, "Error posting interview adjustments for application {applicationId}", applicationId);
             return new StatusCodeResult((int)HttpStatusCode.InternalServerError);
         }
     }

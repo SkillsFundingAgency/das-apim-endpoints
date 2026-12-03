@@ -30,7 +30,7 @@ namespace SFA.DAS.FindAnApprenticeship.Services
         public async Task<IVacancy> GetClosedVacancy(string vacancyReference)
         {
             var response = await recruitApiClient.Get<Vacancy>(new GetVacanciesByVacancyReferenceClosedApiRequest(vacancyReference.ConvertVacancyReferenceToLong()));
-            return AnonymizeClosedVacancy(response.ToVacancy());
+            return response is null ? null : AnonymizeClosedVacancy(response.ToVacancy());
         }
 
         public async Task<List<IVacancy>> GetVacancies(List<string> vacancyReferences)

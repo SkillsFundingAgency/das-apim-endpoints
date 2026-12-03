@@ -47,7 +47,7 @@ namespace SFA.DAS.FindAnApprenticeship.UnitTests.Application.Commands.Apply
                 .Setup(client => client.PatchWithResponseCode(It.Is<PatchApplicationApiRequest>(r => r.PatchUrl == expectedPatchRequest.PatchUrl)))
                 .ReturnsAsync(new ApiResponse<string>("", HttpStatusCode.BadRequest, string.Empty));
 
-            Func<Task> act = async () => { await handler.Handle(command, CancellationToken.None); };
+            var act = async () => { await handler.Handle(command, CancellationToken.None); };
             await act.Should().ThrowAsync<HttpRequestContentException>();
         }
     }

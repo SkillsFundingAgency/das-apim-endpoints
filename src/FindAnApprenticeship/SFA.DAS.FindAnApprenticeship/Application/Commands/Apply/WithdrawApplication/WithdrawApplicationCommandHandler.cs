@@ -28,16 +28,16 @@ public class WithdrawApplicationCommandHandler(
     IRecruitApiClient recruitApiClient,
     INotificationService notificationService,
     IVacancyService vacancyService,
-    EmailEnvironmentHelper emailEnvironmentHelper) : IRequestHandler<WithdrawApplicationCommand, bool>
+    EmailEnvironmentHelper emailEnvironmentHelper) : IRequestHandler<WithdrawApplicationCommand>
 {
-    public async Task<bool> Handle(WithdrawApplicationCommand request, CancellationToken cancellationToken)
+    public async Task Handle(WithdrawApplicationCommand request, CancellationToken cancellationToken)
     {
         var application = await candidateApiClient.Get<GetApplicationApiResponse>(
             new GetApplicationApiRequest(request.CandidateId, request.ApplicationId, true));
 
         if (application is not { Status: ApplicationStatus.Submitted })
         {
-            return false;
+            return;
         }
 
         //need to get the application from recruit v2 for the Id. 
@@ -57,7 +57,7 @@ public class WithdrawApplicationCommandHandler(
                 Data = jsonPatchApplicationReviewDocument
             };
 
-            patchTask = recruitApiClient.PatchWithResponseCode(patchApplicationReviewApiRequest);    
+            patchTask = recruitApiClient.PatchWithResponseCode(patchApplicationReviewApiRequest);
         }
         
 
@@ -75,8 +75,6 @@ public class WithdrawApplicationCommandHandler(
             notificationService.Send(new SendEmailCommand(withDrawnApplicationEmail.TemplateId, withDrawnApplicationEmail.RecipientAddress, withDrawnApplicationEmail.Tokens)),
             patchTask
         );
-
-        return true;
     }
 
     private WithdrawApplicationEmail GetWithdrawApplicationEmail(GetApplicationApiResponse application, GetClosedVacancyResponse vacancyResponse)

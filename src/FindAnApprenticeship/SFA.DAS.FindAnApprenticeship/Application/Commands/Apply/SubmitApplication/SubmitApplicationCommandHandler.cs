@@ -36,15 +36,15 @@ public class SubmitApplicationCommandHandler(IRecruitApiClient recruitApiClient,
     IMetrics metrics,
     EmailEnvironmentHelper helper,
     ILogger<SubmitApplicationCommandHandler> logger)
-    : IRequestHandler<SubmitApplicationCommand, bool>
+    : IRequestHandler<SubmitApplicationCommand>
 {
-    public async Task<bool> Handle(SubmitApplicationCommand request, CancellationToken cancellationToken)
+    public async Task Handle(SubmitApplicationCommand request, CancellationToken cancellationToken)
     {
         var application = await GetApplicationAsync(request);
-        if (application is null) return false;
+        if (application is null) return;
 
         var vacancy = await GetVacancyAsync(application);
-        if (vacancy is null) return false;
+        if (vacancy is null) return;
 
         await CreateApplicationReviewAsync(application, vacancy);
 
@@ -56,8 +56,6 @@ public class SubmitApplicationCommandHandler(IRecruitApiClient recruitApiClient,
             metrics.IncreaseVacancySubmitted(application.VacancyReference);
 
         await SendRecruitNotificationsAsync(request.ApplicationId);
-
-        return true;
     }
 
     // Fetch Application

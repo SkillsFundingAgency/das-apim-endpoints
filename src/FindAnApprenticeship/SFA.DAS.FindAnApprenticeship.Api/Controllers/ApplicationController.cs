@@ -43,7 +43,7 @@ public class ApplicationController(IMediator mediator, ILogger<ApplicationContro
         }
         catch (Exception e)
         {
-            logger.LogError(e, $"Error getting application index {applicationId}", applicationId);
+            logger.LogError(e, "Error getting application index {applicationId}", applicationId);
             return new StatusCodeResult((int)HttpStatusCode.InternalServerError);
         }
     }
@@ -62,7 +62,7 @@ public class ApplicationController(IMediator mediator, ILogger<ApplicationContro
         }
         catch (Exception e)
         {
-            logger.LogError(e, $"Error getting GetApplicationDetails {applicationId}", applicationId);
+            logger.LogError(e, "Error getting GetApplicationDetails {applicationId}", applicationId);
             return new StatusCodeResult((int)HttpStatusCode.InternalServerError);
         }
     }
@@ -230,7 +230,7 @@ public class ApplicationController(IMediator mediator, ILogger<ApplicationContro
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, $"Error submitting submitted {applicationId}", applicationId);
+            logger.LogError(ex, "Error submitting submitted {applicationId}", applicationId);
             return new StatusCodeResult((int)HttpStatusCode.InternalServerError);
         }
             
@@ -253,7 +253,7 @@ public class ApplicationController(IMediator mediator, ILogger<ApplicationContro
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, $"Error getting application submitted {applicationId}", applicationId);
+            logger.LogError(ex, "Error getting application submitted {applicationId}", applicationId);
             return new StatusCodeResult((int)HttpStatusCode.InternalServerError);
         }
     }
@@ -275,7 +275,7 @@ public class ApplicationController(IMediator mediator, ILogger<ApplicationContro
         }
         catch (Exception e)
         {
-            logger.LogError(e, $"Error getting withdrawn application {applicationId}", applicationId);
+            logger.LogError(e, "Error getting withdrawn application {applicationId}", applicationId);
             return new StatusCodeResult((int)HttpStatusCode.InternalServerError);
         }
     }
@@ -294,7 +294,7 @@ public class ApplicationController(IMediator mediator, ILogger<ApplicationContro
         }
         catch (Exception e)
         {
-            logger.LogError(e, $"Error posting withdrawn application {applicationId}", applicationId);
+            logger.LogError(e, "Error posting withdrawn application {applicationId}", applicationId);
             return new StatusCodeResult((int)HttpStatusCode.InternalServerError);
         }
     }

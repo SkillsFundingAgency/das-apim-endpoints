@@ -4,6 +4,7 @@ using System;
 using System.Globalization;
 using System.Linq;
 using SFA.DAS.FindAnApprenticeship.Domain.Models;
+using SFA.DAS.FindAnApprenticeship.InnerApi.FindApprenticeApi.Responses;
 using Address = SFA.DAS.SharedOuterApi.Types.Models.Address;
 
 namespace SFA.DAS.FindAnApprenticeship.Extensions;
@@ -12,6 +13,8 @@ public static class VacancyExtensions
 {
     public static GetClosedVacancyResponse ToVacancy(this Vacancy vacancy)
     {
+        var primaryLocation = vacancy.EmployerLocations?.FirstOrDefault();
+
         return new GetClosedVacancyResponse
         {
             VacancyReferenceNumeric = vacancy.VacancyReference.GetValueOrDefault(),
@@ -20,26 +23,8 @@ public static class VacancyExtensions
             ShortDescription = vacancy.ShortDescription,
             ClosingDate = Convert.ToDateTime(vacancy.ClosingDate, CultureInfo.InvariantCulture),
             ProgrammeId = vacancy.ProgrammeId,
-            EmployerLocation = new Address
-            {
-                AddressLine1 = vacancy.EmployerLocations?.FirstOrDefault()?.AddressLine1,
-                AddressLine2 = vacancy.EmployerLocations?.FirstOrDefault()?.AddressLine2,
-                AddressLine3 = vacancy.EmployerLocations?.FirstOrDefault()?.AddressLine3,
-                AddressLine4 = vacancy.EmployerLocations?.FirstOrDefault()?.AddressLine4,
-                Postcode = vacancy.EmployerLocations?.FirstOrDefault()?.Postcode,
-                Latitude = vacancy.EmployerLocations?.FirstOrDefault()?.Latitude,
-                Longitude = vacancy.EmployerLocations?.FirstOrDefault()?.Longitude
-            },
-            EmployerLocations = vacancy.EmployerLocations?.Select(x => new Address
-            {
-                AddressLine1 = x.AddressLine1,
-                AddressLine2 = x.AddressLine2,
-                AddressLine3 = x.AddressLine3,
-                AddressLine4 = x.AddressLine4,
-                Postcode = x.Postcode,
-                Latitude = x.Latitude,
-                Longitude = x.Longitude
-            }).ToList(),
+            EmployerLocation = primaryLocation?.ToAddress(),
+            EmployerLocations = vacancy.EmployerLocations?.Select(x => x.ToAddress()).ToList(),
             EmploymentLocationInformation = vacancy.EmployerLocationInformation,
             EmployerLocationOption = vacancy.EmployerLocationOption,
             TrainingProvider = new GetClosedVacancyResponse.TrainingProviderDetails
@@ -55,24 +40,14 @@ public static class VacancyExtensions
             ApplicationInstructions = vacancy.ApplicationInstructions,
             ApplicationUrl = vacancy.ApplicationUrl,
             Description = vacancy.Description,
-            EmployerContact = new GetClosedVacancyResponse.ContactDetail
-            {
-                Email = vacancy.Contact?.Email,
-                Name = vacancy.Contact?.Name,
-                Phone = vacancy.Contact?.Phone
-            },
+            EmployerContact = MapContact(vacancy.Contact),
             EmployerDescription = vacancy.EmployerDescription,
             EmployerWebsiteUrl = vacancy.EmployerWebsiteUrl,
             IsAnonymous = vacancy.IsAnonymous,
             LiveDate = Convert.ToDateTime(vacancy.LiveDate, CultureInfo.InvariantCulture),
             NumberOfPositions = vacancy.NumberOfPositions ?? 0,
             OutcomeDescription = vacancy.OutcomeDescription,
-            ProviderContact = new GetClosedVacancyResponse.ContactDetail
-            {
-                Name = vacancy.Contact?.Name,
-                Email = vacancy.Contact?.Email,
-                Phone = vacancy.Contact?.Phone
-            },
+            ProviderContact = MapContact(vacancy.Contact),
             Qualifications = vacancy.Qualifications,
             Skills = vacancy.Skills,
             StartDate = Convert.ToDateTime(vacancy.StartDate, CultureInfo.InvariantCulture),
@@ -81,7 +56,37 @@ public static class VacancyExtensions
             Wage = vacancy.Wage,
             ApprenticeshipType = vacancy.ApprenticeshipType ?? ApprenticeshipTypes.Standard,
             VacancySource = VacancyDataSource.Raa,
-            
+            DisabilityConfident = vacancy.DisabilityConfident,
+            VacancyLocationType = vacancy.EmployerLocationOption.ToVacancyLocationType(),
+            Address = { },
+            OtherAddresses = { }
         };
     }
+
+    private static GetClosedVacancyResponse.ContactDetail? MapContact(ContactDetail? contact) =>
+        contact is null ? null : new GetClosedVacancyResponse.ContactDetail
+        {
+            Name = contact.Name,
+            Email = contact.Email,
+            Phone = contact.Phone
+        };
+
+    private static Address ToAddress(this SFA.DAS.Recruit.Contracts.ApiResponses.Address loc) => new()
+    {
+        AddressLine1 = loc.AddressLine1,
+        AddressLine2 = loc.AddressLine2,
+        AddressLine3 = loc.AddressLine3,
+        AddressLine4 = loc.AddressLine4,
+        Postcode = loc.Postcode,
+        Latitude = loc.Latitude,
+        Longitude = loc.Longitude
+    };
+
+    private static VacancyLocationType ToVacancyLocationType(this AvailableWhere? availableWhere) => availableWhere switch
+    {
+        AvailableWhere.OneLocation => VacancyLocationType.NonNational,
+        AvailableWhere.MultipleLocations => VacancyLocationType.NonNational,
+        AvailableWhere.AcrossEngland => VacancyLocationType.National,
+        _ => VacancyLocationType.Unknown
+    };
 }

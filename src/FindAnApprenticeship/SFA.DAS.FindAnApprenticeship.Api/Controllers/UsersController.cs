@@ -34,24 +34,15 @@ namespace SFA.DAS.FindAnApprenticeship.Api.Controllers
 {
     [Route("[controller]/")]
     [ApiController]
-    public class UsersController : Controller
+    public class UsersController(ILogger<LocationsController> logger, IMediator mediator) : Controller
     {
-        private readonly ILogger<LocationsController> _logger;
-        private readonly IMediator _mediator;
-
-        public UsersController(ILogger<LocationsController> logger, IMediator mediator)
-        {
-            _logger = logger;
-            _mediator = mediator;
-        }
-
         [HttpPut]
-        [Route("{candidateId}/create-account/add-details")]
+        [Route("{candidateId:guid}/create-account/add-details")]
         public async Task<IActionResult> AddDetails([FromRoute] Guid candidateId, [FromBody] CandidatesNameModel model)
         {
             try
             {
-                var result = await _mediator.Send(new AddDetailsCommand
+                var result = await mediator.Send(new AddDetailsCommand
                 {
                     CandidateId = candidateId,
                     FirstName = model.FirstName,
@@ -63,18 +54,18 @@ namespace SFA.DAS.FindAnApprenticeship.Api.Controllers
             }
             catch (Exception e)
             {
-                _logger.LogError(e, $"Error saving details");
+                logger.LogError(e, "Error saving details");
                 return new StatusCodeResult((int)HttpStatusCode.InternalServerError);
             }
         }
 
         [HttpGet]
-        [Route("{candidateId}/create-account/user-name")]
+        [Route("{candidateId:guid}/create-account/user-name")]
         public async Task<IActionResult> UserName([FromRoute] Guid candidateId)
         {
             try
             {
-                var result = await _mediator.Send(new GetCandidateNameQuery
+                var result = await mediator.Send(new GetCandidateNameQuery
                 {
                     CandidateId = candidateId
                 });
@@ -83,18 +74,18 @@ namespace SFA.DAS.FindAnApprenticeship.Api.Controllers
             }
             catch(Exception e)
             {
-                _logger.LogError(e, "Error getting user name");
+                logger.LogError(e, "Error getting user name");
                 return new StatusCodeResult((int)HttpStatusCode.InternalServerError);
             }
         }
 
         [HttpGet]
-        [Route("{candidateId}/create-account/date-of-birth")]
+        [Route("{candidateId:guid}/create-account/date-of-birth")]
         public async Task<IActionResult> DateOfBirth([FromRoute] Guid candidateId)
         {
             try
             {
-                var result = await _mediator.Send(new GetDateOfBirthQuery
+                var result = await mediator.Send(new GetDateOfBirthQuery
                 {
                     CandidateId = candidateId
                 });
@@ -103,18 +94,18 @@ namespace SFA.DAS.FindAnApprenticeship.Api.Controllers
             }
             catch (Exception e)
             {
-                _logger.LogError(e, $"Error getting candidate date of birth details");
+                logger.LogError(e, "Error getting candidate date of birth details");
                 return new StatusCodeResult((int)HttpStatusCode.InternalServerError);
             }
         }
 
         [HttpPost]
-        [Route("{candidateId}/create-account/date-of-birth")]
+        [Route("{candidateId:guid}/create-account/date-of-birth")]
         public async Task<IActionResult> DateOfBirth([FromRoute] Guid candidateId, [FromBody] CandidatesDateOfBirthModel model)
         {
             try
             {
-                var result = await _mediator.Send(new UpsertDateOfBirthCommand
+                var result = await mediator.Send(new UpsertDateOfBirthCommand
                 {
                     CandidateId = candidateId,
                     Email = model.Email,
@@ -126,18 +117,18 @@ namespace SFA.DAS.FindAnApprenticeship.Api.Controllers
             }
             catch (Exception e)
             {
-                _logger.LogError(e, $"Error posting candidate date of birth details");
+                logger.LogError(e, "Error posting candidate date of birth details");
                 return new StatusCodeResult((int)HttpStatusCode.InternalServerError);
             }
         }
 
         [HttpGet]
-        [Route("{candidateId}/create-account/postcode")]
+        [Route("{candidateId:guid}/create-account/postcode")]
         public async Task<IActionResult> GetCandidatePostcode([FromRoute] Guid candidateId)
         {
             try
             {
-                var result = await _mediator.Send(new GetCandidatePostcodeQuery
+                var result = await mediator.Send(new GetCandidatePostcodeQuery
                 {
                     CandidateId = candidateId
 
@@ -150,7 +141,7 @@ namespace SFA.DAS.FindAnApprenticeship.Api.Controllers
             }
             catch (Exception e)
             {
-                _logger.LogError(e, $"Error getting candidates Postcode");
+                logger.LogError(e, "Error getting candidates Postcode");
                 return new StatusCodeResult((int)HttpStatusCode.InternalServerError);
             }
         }
@@ -161,23 +152,23 @@ namespace SFA.DAS.FindAnApprenticeship.Api.Controllers
         {
             try
             {
-                var result = await _mediator.Send(new GetCandidatePostcodeAddressQuery { Postcode = postcode });
+                var result = await mediator.Send(new GetCandidatePostcodeAddressQuery { Postcode = postcode });
                 return Ok(result);
             }
             catch (Exception e)
             {
-                _logger.LogError(e, $"Error getting candidate PostcodeAddress");
+                logger.LogError(e, "Error getting candidate PostcodeAddress");
                 return new StatusCodeResult((int)HttpStatusCode.InternalServerError);
             }
         }
 
         [HttpGet]
-        [Route("{candidateId}/create-account/select-address")]
+        [Route("{candidateId:guid}/create-account/select-address")]
         public async Task<IActionResult> SelectAddress([FromRoute] Guid candidateId, [FromQuery] string postcode)
         {
             try
             {
-                var result = await _mediator.Send(new GetCandidateAddressesByPostcodeQuery
+                var result = await mediator.Send(new GetCandidateAddressesByPostcodeQuery
                 {
                     CandidateId = candidateId,
                     Postcode = postcode
@@ -187,18 +178,18 @@ namespace SFA.DAS.FindAnApprenticeship.Api.Controllers
             }
             catch (Exception e)
             {
-                _logger.LogError(e, $"Error getting addresses by postcode");
+                logger.LogError(e, "Error getting addresses by postcode");
                 return new StatusCodeResult((int)HttpStatusCode.InternalServerError);
             }
         }
 
         [HttpGet]
-        [Route("{candidateId}/create-account/user-address")]
+        [Route("{candidateId:guid}/create-account/user-address")]
         public async Task<IActionResult> UserAddress([FromRoute] Guid candidateId)
         {
             try
             {
-                var queryResponse = await _mediator.Send(new GetCandidateAddressQuery
+                var queryResponse = await mediator.Send(new GetCandidateAddressQuery
                 {
                     CandidateId = candidateId
                 });
@@ -207,18 +198,18 @@ namespace SFA.DAS.FindAnApprenticeship.Api.Controllers
             }
             catch(Exception e)
             {
-                _logger.LogError(e, $"Error getting user address");
+                logger.LogError(e, "Error getting user address");
                 return new StatusCodeResult((int)HttpStatusCode.InternalServerError);
             }
         }
 
         [HttpPost]
-        [Route("{candidateId}/create-account/select-address")]
+        [Route("{candidateId:guid}/create-account/select-address")]
         public async Task<IActionResult> SelectAddress([FromRoute] Guid candidateId, [FromBody] CandidatesAddressModel model)
         {
             try
             {
-                var result = await _mediator.Send(new CreateAddressCommand
+                var result = await mediator.Send(new CreateAddressCommand
                 {
                     CandidateId = candidateId,
                     Uprn = model.Uprn,
@@ -234,18 +225,18 @@ namespace SFA.DAS.FindAnApprenticeship.Api.Controllers
             }
             catch (Exception e)
             {
-                _logger.LogError(e, $"Error posting candidate address details");
+                logger.LogError(e, "Error posting candidate address details");
                 return new StatusCodeResult((int)HttpStatusCode.InternalServerError);
             }
         }
 
         [HttpPost]
-        [Route("{candidateId}/create-account/enter-address")]
+        [Route("{candidateId:guid}/create-account/enter-address")]
         public async Task<IActionResult> EnterAddress([FromRoute] Guid candidateId, [FromBody] CandidatesManuallyEnteredAddressModel model)
         {
             try
             {
-                var result = await _mediator.Send(new CreateManuallyEnteredAddressCommand
+                var result = await mediator.Send(new CreateManuallyEnteredAddressCommand
                 {
                     CandidateId = candidateId,
                     Email = model.Email,
@@ -260,18 +251,18 @@ namespace SFA.DAS.FindAnApprenticeship.Api.Controllers
             }
             catch (Exception e)
             {
-                _logger.LogError(e, $"Error posting candidate manually entered address details");
+                logger.LogError(e, "Error posting candidate manually entered address details");
                 return new StatusCodeResult((int)HttpStatusCode.InternalServerError);
             }
         }
 
         [HttpGet]
-        [Route("{candidateId}/create-account/phone-number")]
+        [Route("{candidateId:guid}/create-account/phone-number")]
         public async Task<IActionResult> PhoneNumber([FromRoute] Guid candidateId)
         {
             try
             {
-                var result = await _mediator.Send(new GetPhoneNumberQuery
+                var result = await mediator.Send(new GetPhoneNumberQuery
                 {
                     CandidateId = candidateId
                 });
@@ -280,18 +271,18 @@ namespace SFA.DAS.FindAnApprenticeship.Api.Controllers
             }
             catch (Exception e)
             {
-                _logger.LogError(e, "Error getting phone number");
+                logger.LogError(e, "Error getting phone number");
                 return new StatusCodeResult((int)HttpStatusCode.InternalServerError);
             }
         }
 
         [HttpPost]
-        [Route("{candidateId}/create-account/phone-number")]
+        [Route("{candidateId:guid}/create-account/phone-number")]
         public async Task<IActionResult> PhoneNumber([FromRoute] Guid candidateId, [FromBody] CandidatesPhoneNumberModel model)
         {
             try
             {
-                var result = await _mediator.Send(new CreatePhoneNumberCommand
+                var result = await mediator.Send(new CreatePhoneNumberCommand
                 {
                     CandidateId = candidateId,
                     Email = model.Email,
@@ -302,17 +293,17 @@ namespace SFA.DAS.FindAnApprenticeship.Api.Controllers
             }
             catch (Exception e)
             {
-                _logger.LogError(e, $"Error posting candidate phone number");
+                logger.LogError(e, "Error posting candidate phone number");
                 return new StatusCodeResult((int)HttpStatusCode.InternalServerError);
             }
         }
 
-        [HttpGet("{candidateId}/create-account/candidate-preferences")]
+        [HttpGet("{candidateId:guid}/create-account/candidate-preferences")]
         public async Task<IActionResult> GetCandidatePreferences([FromRoute] Guid candidateId)
         {
             try
             {
-                var result = await _mediator.Send(new GetCandidatePreferencesQuery()
+                var result = await mediator.Send(new GetCandidatePreferencesQuery()
                 {
                     CandidateId = candidateId
                 });
@@ -321,47 +312,55 @@ namespace SFA.DAS.FindAnApprenticeship.Api.Controllers
             }
             catch (Exception e)
             {
-                _logger.LogError(e, $"Error getting candidate preferences");
+                logger.LogError(e, "Error getting candidate preferences");
                 return new StatusCodeResult((int)HttpStatusCode.InternalServerError);
             }
         }
 
-        [HttpPost("{candidateId}/create-account/candidate-preferences")]
+        [HttpPost("{candidateId:guid}/create-account/candidate-preferences")]
         public async Task<IActionResult> UpsertCandidatePreferences([FromRoute] Guid candidateId, [FromBody] CandidatePreferencesModel model)
         {
             try
             {
-                var result = await _mediator.Send(new UpsertCandidatePreferencesCommand
+                var result = await mediator.Send(new UpsertCandidatePreferencesCommand
                 {
                     CandidateId = candidateId,
-                    CandidatePreferences = model.CandidatePreferences.Select(x => new UpsertCandidatePreferencesCommand.CandidatePreference
-                    {
-                        PreferenceId = x.PreferenceId,
-                        PreferenceMeaning = x.PreferenceMeaning,
-                        PreferenceHint = x.PreferenceHint,
-                        ContactMethodsAndStatus = x.ContactMethodsAndStatus.Select(x => new UpsertCandidatePreferencesCommand.ContactMethodStatus
-                        {
-                            ContactMethod = x.ContactMethod,
-                            Status = x.Status
-                        }).ToList()
-                    }).ToList()
+                    CandidatePreferences =
+                    [
+                        .. model.CandidatePreferences.Select(x =>
+                            new UpsertCandidatePreferencesCommand.CandidatePreference
+                            {
+                                PreferenceId = x.PreferenceId,
+                                PreferenceMeaning = x.PreferenceMeaning,
+                                PreferenceHint = x.PreferenceHint,
+                                ContactMethodsAndStatus =
+                                [
+                                    .. x.ContactMethodsAndStatus.Select(x =>
+                                        new UpsertCandidatePreferencesCommand.ContactMethodStatus
+                                        {
+                                            ContactMethod = x.ContactMethod,
+                                            Status = x.Status
+                                        })
+                                ]
+                            })
+                    ]
                 });
 
                 return Ok(result);
             }
             catch (Exception e)
             {
-                _logger.LogError(e, $"Error upserting candidate preferences");
+                logger.LogError(e, "Error upserting candidate preferences");
                 return new StatusCodeResult((int)HttpStatusCode.InternalServerError);
             }
         }
 
-        [HttpGet("{candidateId}/create-account/check-answers")]
+        [HttpGet("{candidateId:guid}/create-account/check-answers")]
         public async Task<IActionResult> GetCheckAnswers([FromRoute] Guid candidateId)
         {
             try
             {
-                var result = await _mediator.Send(new GetCheckAnswersQuery
+                var result = await mediator.Send(new GetCheckAnswersQuery
                 {
                     CandidateId = candidateId
                 });
@@ -370,17 +369,17 @@ namespace SFA.DAS.FindAnApprenticeship.Api.Controllers
             }
             catch (Exception e)
             {
-                _logger.LogError(e, $"Error getting candidate create account check answers");
+                logger.LogError(e, "Error getting candidate create account check answers");
                 return new StatusCodeResult((int)HttpStatusCode.InternalServerError);
             }
         }
 
-        [HttpPost("{candidateId}/create-account/check-answers")]
+        [HttpPost("{candidateId:guid}/create-account/check-answers")]
         public async Task<IActionResult> PostCheckAnswers([FromRoute] Guid candidateId)
         {
             try
             {
-                await _mediator.Send(new UpdateCheckAnswersCommand
+                await mediator.Send(new UpdateCheckAnswersCommand
                 {
                     CandidateId = candidateId
                 });
@@ -389,7 +388,7 @@ namespace SFA.DAS.FindAnApprenticeship.Api.Controllers
             }
             catch (Exception e)
             {
-                _logger.LogError(e, $"Error posting candidate create account check answers");
+                logger.LogError(e, "Error posting candidate create account check answers");
                 return new StatusCodeResult((int)HttpStatusCode.InternalServerError);
             }
         }
@@ -400,7 +399,7 @@ namespace SFA.DAS.FindAnApprenticeship.Api.Controllers
         {
             try
             {
-                var result = await _mediator.Send(new GetSettingsQuery
+                var result = await mediator.Send(new GetSettingsQuery
                 {
                     CandidateId = candidateId,
                     Email = email
@@ -410,17 +409,17 @@ namespace SFA.DAS.FindAnApprenticeship.Api.Controllers
             }
             catch (Exception e)
             {
-                _logger.LogError(e, $"Error getting settings");
+                logger.LogError(e, "Error getting settings");
                 return new StatusCodeResult((int)HttpStatusCode.InternalServerError);
             }
         }
 		
-        [HttpGet("{candidateId}/account-deletion")]
+        [HttpGet("{candidateId:guid}/account-deletion")]
         public async Task<IActionResult> AccountDeletion([FromRoute] Guid candidateId)
         {
             try
             {
-                var result = await _mediator.Send(new GetAccountDeletionQuery(candidateId)
+                var result = await mediator.Send(new GetAccountDeletionQuery(candidateId)
                 {
                     CandidateId = candidateId,
                 });
@@ -429,17 +428,17 @@ namespace SFA.DAS.FindAnApprenticeship.Api.Controllers
             }
             catch (Exception e)
             {
-                _logger.LogError(e, "Get Account Deletion : An error occurred");
+                logger.LogError(e, "Get Account Deletion : An error occurred");
                 return new StatusCodeResult((int)HttpStatusCode.InternalServerError);
             }
         }
 
-        [HttpPost("{candidateId}/account-deletion")]
+        [HttpPost("{candidateId:guid}/account-deletion")]
         public async Task<IActionResult> UserAccountDeletion([FromRoute] Guid candidateId)
         {
             try
             {
-                var result = await _mediator.Send(new DeleteCandidateCommand(candidateId)
+                var result = await mediator.Send(new DeleteCandidateCommand(candidateId)
                 {
                     CandidateId = candidateId,
                 });
@@ -448,7 +447,7 @@ namespace SFA.DAS.FindAnApprenticeship.Api.Controllers
             }
             catch (Exception e)
             {
-                _logger.LogError(e, "User Account Deletion : An error occurred");
+                logger.LogError(e, "User Account Deletion : An error occurred");
                 return new StatusCodeResult((int)HttpStatusCode.InternalServerError);
             }
         }
@@ -461,12 +460,12 @@ namespace SFA.DAS.FindAnApprenticeship.Api.Controllers
         {
             try
             {
-                var result = await _mediator.Send(new GetCandidateSavedSearchesQuery(candidateId), cancellationToken);
+                var result = await mediator.Send(new GetCandidateSavedSearchesQuery(candidateId), cancellationToken);
                 return Ok(result);
             }
             catch (Exception e)
             {
-                _logger.LogError(e, "Get User Saved Searches: An error occurred");
+                logger.LogError(e, "Get User Saved Searches: An error occurred");
                 return new StatusCodeResult((int)HttpStatusCode.InternalServerError);
             }
         }
@@ -479,12 +478,12 @@ namespace SFA.DAS.FindAnApprenticeship.Api.Controllers
         {
             try
             {
-                var result = await _mediator.Send(new GetCandidateSavedSearchQuery(candidateId, id), cancellationToken);
+                var result = await mediator.Send(new GetCandidateSavedSearchQuery(candidateId, id), cancellationToken);
                 return Ok(result);
             }
             catch (Exception e)
             {
-                _logger.LogError(e, "Get User Saved Search: An error occurred");
+                logger.LogError(e, "Get User Saved Search: An error occurred");
                 return new StatusCodeResult((int)HttpStatusCode.InternalServerError);
             }
         }
@@ -497,12 +496,12 @@ namespace SFA.DAS.FindAnApprenticeship.Api.Controllers
         {
             try
             {
-                await _mediator.Send(new DeleteSavedSearchCommand(candidateId, id), cancellationToken);
+                await mediator.Send(new DeleteSavedSearchCommand(candidateId, id), cancellationToken);
                 return Ok();
             }
             catch (Exception e)
             {
-                _logger.LogError(e, "Delete Saved Search: An error occurred");
+                logger.LogError(e, "Delete Saved Search: An error occurred");
                 return new StatusCodeResult((int)HttpStatusCode.InternalServerError);
             }
         }
