@@ -128,7 +128,7 @@ namespace SFA.DAS.Recruit.Api.Controllers
             [FromQuery] int pageSize = 25,
             [FromQuery] string sortColumn = "CreatedDate",
             [FromQuery] bool isAscending = false,
-            [FromQuery] List<ApplicationReviewStatus> status = null,
+            [FromQuery] List<Contracts.ApiResponses.ApplicationReviewStatus> status = null,
             CancellationToken token = default
             )
         {
