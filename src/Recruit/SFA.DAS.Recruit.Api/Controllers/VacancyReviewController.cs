@@ -56,7 +56,7 @@ public class VacancyReviewController(
                 return NotFound();
             }
 
-            return Ok(new GetVacancyReviewApiResponse { VacancyReview = (VacancyReviewDto)result.VacancyReview });
+            return Ok(new GetVacancyReviewApiResponse { VacancyReview = VacancyReviewDto.From(result.VacancyReview) });
         }
         catch (Exception e)
         {

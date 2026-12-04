@@ -22,7 +22,7 @@ public class VacancyReviewDto
     public required DateTime? SlaDeadLine { get; init; }
     public DateTime? ReviewedDate { get; init; }
     public required ReviewStatus Status { get; set; }
-    public required byte? SubmissionCount { get; init; }
+    public required int? SubmissionCount { get; init; }
     public string? ReviewedByUserEmail { get; init; }
     public string? SubmittedByUserEmail { get; init; }
     public DateTime? ClosedDate { get; init; }
