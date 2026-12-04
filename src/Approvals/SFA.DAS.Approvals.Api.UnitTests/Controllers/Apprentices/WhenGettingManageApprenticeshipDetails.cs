@@ -83,6 +83,18 @@ public class WhenGettingManageApprenticeshipDetails
     }
 
     [Test]
+    public async Task HiringPaymentStatus_IsMappedToResponse()
+    {
+        _queryResult.Apprenticeship.HiringPaymentStatus = 4;
+
+        var result = await _controller.ManageApprenticeshipDetails(_apprenticeshipId);
+
+        var response = ((OkObjectResult)result).Value as GetManageApprenticeshipDetailsResponse;
+
+        response.Apprenticeship.HiringPaymentStatus.Should().Be(4);
+    }
+
+    [Test]
     public async Task NotFoundIsReturnedWhenApprenticeshipNotFound()
     {
         _mediator.Setup(x => x.Send(It.Is<GetManageApprenticeshipDetailsQuery>(q =>
