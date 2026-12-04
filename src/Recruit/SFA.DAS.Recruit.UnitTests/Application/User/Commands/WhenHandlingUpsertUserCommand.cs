@@ -1,15 +1,12 @@
 using System.Net;
 using SFA.DAS.Apim.Shared.Exceptions;
-using SFA.DAS.Recruit.Application.User.Commands.UpsertUser;
-using SFA.DAS.Recruit.InnerApi.Recruit.Requests;
-using SFA.DAS.Recruit.InnerApi.Requests;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-
 using SFA.DAS.Apim.Shared.Infrastructure;
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
 using SFA.DAS.Apim.Shared.Interfaces;
 using SFA.DAS.Apim.Shared.Models;
-using SFA.DAS.SharedOuterApi.Types.Models;
+using SFA.DAS.Recruit.Application.User.Commands.UpsertUser;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
+using SFA.DAS.SharedOuterApi.Types.Configuration;
+using SFA.DAS.SharedOuterApi.Types.Interfaces;
 
 namespace SFA.DAS.Recruit.UnitTests.Application.User.Commands;
 
@@ -21,17 +18,21 @@ public class WhenHandlingUpsertUserCommand
         [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
         UpsertUserCommandHandler handler)
     {
-        var expectedPutRequest = new PutUserRequest(command.Id, command.User);
-        recruitApiClient.Setup(
-                x => x.PutWithResponseCode<NullResponse>(
-                    It.Is<PutUserRequest>(c => c.PutUrl == expectedPutRequest.PutUrl)))
-            .ReturnsAsync(new ApiResponse<NullResponse>(null, HttpStatusCode.Created, ""));
+        // arrange
+        command.User.UserType = null;
+        PutUserByIdApiRequest? capturedRequest = null;
+        recruitApiClient
+            .Setup(x => x.PutWithResponseCode<NullResponse>(It.IsAny<PutUserByIdApiRequest>()))
+            .Callback<IPutApiRequest>(r => capturedRequest = r as PutUserByIdApiRequest)
+            .ReturnsAsync(new ApiResponse<NullResponse>(null!, HttpStatusCode.Created, ""));
 
+        // act
         await handler.Handle(command, CancellationToken.None);
 
-        recruitApiClient.Verify(
-            x => x.PutWithResponseCode<NullResponse>(
-                It.Is<PutUserRequest>(c => c.PutUrl == expectedPutRequest.PutUrl)), Times.Once);
+        // assert
+        capturedRequest.Should().NotBeNull();
+        capturedRequest.Id.Should().Be(command.Id);
+        capturedRequest.Data.Should().BeEquivalentTo(command.User);
     }
     
     [Test, MoqAutoData]
@@ -41,9 +42,10 @@ public class WhenHandlingUpsertUserCommand
         UpsertUserCommandHandler handler)
     {
         // arrange
+        command.User.UserType = null;
         recruitApiClient
-            .Setup(x => x.PutWithResponseCode<NullResponse>(It.IsAny<PutUserRequest>()))
-            .ReturnsAsync(new ApiResponse<NullResponse>(null, HttpStatusCode.BadRequest, "Some error text"));
+            .Setup(x => x.PutWithResponseCode<NullResponse>(It.IsAny<PutUserByIdApiRequest>()))
+            .ReturnsAsync(new ApiResponse<NullResponse>(null!, HttpStatusCode.BadRequest, "Some error text"));
 
         // act
         var action = async () => await handler.Handle(command, CancellationToken.None);

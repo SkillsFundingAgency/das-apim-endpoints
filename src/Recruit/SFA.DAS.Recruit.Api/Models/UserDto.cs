@@ -19,9 +19,9 @@ public class UserDto
     public DateTime? ClosedVacanciesWithdrawnByQaAlertDismissedOn { get; set; }
     public string? DfEUserId { get; set; }
     
-    public static explicit operator InnerApi.Recruit.Requests.UserDto(UserDto source)
+    public static explicit operator SFA.DAS.Recruit.Application.User.Commands.UpsertUser.UserDto(UserDto source)
     {
-        return new InnerApi.Recruit.Requests.UserDto
+        return new SFA.DAS.Recruit.Application.User.Commands.UpsertUser.UserDto
         {
             Name = source.Name,
             IdamsUserId = source.IdamsUserId,
