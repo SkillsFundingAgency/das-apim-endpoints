@@ -32,11 +32,29 @@ public class ChangeHistoryController(IMediator mediator, ILogger<ChangeHistoryCo
 
     [HttpGet]
     [Route("/provider/{providerId}/apprentices/change-history")]
-    public async Task<IActionResult> GetChangeHistoryForAllLearnersOfProvider(long providerId)
+    public async Task<IActionResult> GetChangeHistoryForAllLearnersOfProvider(
+        long providerId,
+        [FromQuery] int pageNumber = 1,
+        [FromQuery] int pageSize = 50,
+        [FromQuery] long? byAccountId = null,
+        [FromQuery] byte? byChangeType = null,
+        [FromQuery] string searchTerm = null)
     {
+        if (pageNumber < 1 || pageSize < 1 || pageSize > 100)
+        {
+            return BadRequest();
+        }
+
         try
         {
-            var queryResult = await mediator.Send(new GetAllChangeHistoryForProviderQuery(providerId));
+            var queryResult = await mediator.Send(new GetAllChangeHistoryForProviderQuery(providerId)
+            {
+                PageNumber = pageNumber,
+                PageSize = pageSize,
+                ByAccountId = byAccountId,
+                ByChangeType = byChangeType,
+                SearchTerm = searchTerm
+            });
 
             var model = queryResult;
             return Ok(model);
