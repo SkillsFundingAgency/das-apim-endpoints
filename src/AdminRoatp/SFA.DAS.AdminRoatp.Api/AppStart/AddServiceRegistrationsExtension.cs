@@ -43,10 +43,9 @@ public static class AddServiceRegistrationsExtension
     public static IServiceCollection AddRoatpCourseManagementApiClient(this IServiceCollection services, IConfiguration configuration)
     {
         InnerApiConfiguration apiConfig = GetApiConfiguration(configuration, "RoatpV2ApiConfiguration");
-        string baseUrl = apiConfig.Url.EndsWith('/') ? apiConfig.Url : $"{apiConfig.Url}/";
 
         services.AddRefitClient<IRoatpCMApiRestClient>()
-            .ConfigureHttpClient(client => client.BaseAddress = new Uri(baseUrl))
+            .ConfigureHttpClient(client => client.BaseAddress = new Uri(apiConfig.Url))
             .AddHttpMessageHandler(() => new InnerApiAuthenticationHeaderHandler(new AzureClientCredentialHelper(configuration), apiConfig.Identifier));
 
         return services;
