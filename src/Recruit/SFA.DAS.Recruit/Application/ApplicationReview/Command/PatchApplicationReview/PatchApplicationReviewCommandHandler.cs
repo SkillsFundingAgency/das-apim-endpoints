@@ -8,6 +8,9 @@ using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
 using SFA.DAS.Apim.Shared.Extensions;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
+using SFA.DAS.Recruit.Extensions;
 
 namespace SFA.DAS.Recruit.Application.ApplicationReview.Command.PatchApplicationReview
 {
@@ -16,18 +19,18 @@ namespace SFA.DAS.Recruit.Application.ApplicationReview.Command.PatchApplication
     {
         public async Task Handle(PatchApplicationReviewCommand command, CancellationToken cancellationToken)
         {
-            var jsonPatchApplicationReviewDocument = new JsonPatchDocument<InnerApi.Recruit.Requests.ApplicationReview>();
+            var jsonPatchApplicationReviewDocument = new JsonPatchDocument<Contracts.ApiResponses.ApplicationReview>();
             jsonPatchApplicationReviewDocument.Replace(x => x.HasEverBeenEmployerInterviewing, command.HasEverBeenEmployerInterviewing);
             jsonPatchApplicationReviewDocument.Replace(x => x.StatusUpdatedDate, DateTime.UtcNow);
 
-            var tempStatus = string.IsNullOrWhiteSpace(command.TemporaryReviewStatus)
+            ApplicationReviewStatus? tempStatus = string.IsNullOrWhiteSpace(command.TemporaryReviewStatus)
                 ? null
-                : command.TemporaryReviewStatus;
+                : command.TemporaryReviewStatus.ToEnum<ApplicationReviewStatus>();
             jsonPatchApplicationReviewDocument.Replace(x => x.TemporaryReviewStatus, tempStatus);
             
             if (!string.IsNullOrEmpty(command.Status))
             {
-                jsonPatchApplicationReviewDocument.Replace(x => x.Status, command.Status);
+                jsonPatchApplicationReviewDocument.Replace(x => x.Status, command.Status.ToEnum<ApplicationReviewStatus>());
             }
             if (!string.IsNullOrEmpty(command.EmployerFeedback))
             {
@@ -42,9 +45,12 @@ namespace SFA.DAS.Recruit.Application.ApplicationReview.Command.PatchApplication
                 jsonPatchApplicationReviewDocument.Replace(x => x.DateSharedWithEmployer, command.DateSharedWithEmployer.Value);
             }
 
-            var patchApplicationReviewApiRequest = new PatchRecruitApplicationReviewApiRequest(command.Id, jsonPatchApplicationReviewDocument);
+            var patchApplicationReviewApiRequest = new PatchApplicationreviewsByApplicationIdApiRequest
+            {
+                ApplicationId = command.Id,
+                Data = jsonPatchApplicationReviewDocument
+            };
             var patchResponse = await recruitApiClient.PatchWithResponseCode(patchApplicationReviewApiRequest);
-            
             if (patchResponse.StatusCode == HttpStatusCode.NotFound)
             {
                 return;
