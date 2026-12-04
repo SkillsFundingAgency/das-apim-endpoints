@@ -1,5 +1,6 @@
 ﻿using System.Net;
 using MediatR;
+using SFA.DAS.AdminRoatp.Infrastructure;
 using SFA.DAS.AdminRoatp.InnerApi.Models;
 using SFA.DAS.AdminRoatp.InnerApi.Requests;
 using SFA.DAS.AdminRoatp.InnerApi.Responses;
@@ -10,7 +11,9 @@ using SFA.DAS.SharedOuterApi.Types.Interfaces;
 
 namespace SFA.DAS.AdminRoatp.Application.Commands.AddProviderRestrictedApprenticeship;
 
-public class AddProviderRestrictedApprenticeshipCommandHandler(IRoatpCourseManagementApiClient<RoatpV2ApiConfiguration> _courseManagementApiClient) : IRequestHandler<AddProviderRestrictedApprenticeshipCommand>
+public class AddProviderRestrictedApprenticeshipCommandHandler(
+    IRoatpCourseManagementApiClient<RoatpV2ApiConfiguration> _courseManagementApiClient,
+    IRoatpCMApiRestClient _roatpCmApiRestClient) : IRequestHandler<AddProviderRestrictedApprenticeshipCommand>
 {
     private static readonly DateTime StartRestrictedDate = new(1900, 1, 1, 0, 0, 0, DateTimeKind.Utc);
     public async Task Handle(AddProviderRestrictedApprenticeshipCommand command, CancellationToken cancellationToken)
@@ -36,7 +39,7 @@ public class AddProviderRestrictedApprenticeshipCommandHandler(IRoatpCourseManag
                 return;
 
             case ({ StatusCode: HttpStatusCode.OK, Body.IsCourseRestricted: true }, { StatusCode: HttpStatusCode.BadRequest }):
-                await DeleteProviderAllowedCourse(command);
+                await DeleteProviderAllowedCourse(command, cancellationToken);
                 return;
 
             case ({ StatusCode: HttpStatusCode.OK }, { StatusCode: HttpStatusCode.OK }):
@@ -73,11 +76,14 @@ public class AddProviderRestrictedApprenticeshipCommandHandler(IRoatpCourseManag
         await _courseManagementApiClient.Put(request);
     }
 
-    private async Task DeleteProviderAllowedCourse(AddProviderRestrictedApprenticeshipCommand command)
+    private async Task DeleteProviderAllowedCourse(AddProviderRestrictedApprenticeshipCommand command, CancellationToken cancellationToken)
     {
-        var request = new DeleteProviderAllowedCourseRequest(command.Ukprn, command.LarsCode, command.UserId, command.UserDisplayName);
-
-        ApiResponse<Unit> response = await _courseManagementApiClient.DeleteWithResponseCode<Unit>(request);
+        Refit.IApiResponse response = await _roatpCmApiRestClient.DeleteProviderAllowedCourse(
+            command.Ukprn,
+            command.LarsCode,
+            command.UserId,
+            command.UserDisplayName,
+            cancellationToken);
 
         response.EnsureSuccessStatusCode();
     }
