@@ -9,7 +9,6 @@ using SFA.DAS.Recruit.Api.Controllers;
 using SFA.DAS.Recruit.Api.Models;
 using SFA.DAS.Recruit.Api.Models.VacancyReviews;
 using SFA.DAS.Recruit.Application.VacancyReview.Queries.GetVacancyReviewsByFilter;
-using SFA.DAS.Recruit.InnerApi.Recruit.Responses;
 
 namespace SFA.DAS.Recruit.Api.UnitTests.Controllers.VacancyReview;
 
@@ -19,15 +18,15 @@ public class WhenCallingGetVacancyReviewsByFilter
     public async Task Then_The_Mediator_Query_Is_Handled_And_Data_Returned(
         List<string> statuses,
         DateTime? expiredAssignationDateTime,
-        List<GetVacancyReviewResponse> innerResponses,
+        List<Contracts.ApiResponses.VacancyReview> innerResponses,
         [Frozen] Mock<IMediator> mediator,
         [Greedy] VacancyReviewController controller)
     {
+        // arrange
         var fixture = new Fixture();
-        innerResponses
-            .Select(r => r.VacancyReference = $"VAC{fixture.Create<long>()}")
-            .ToList();
-        mediator.Setup(x => x.Send(
+        innerResponses.ForEach(r => r.VacancyReference = $"VAC{fixture.Create<long>()}");
+        mediator
+            .Setup(x => x.Send(
                 It.Is<GetVacancyReviewsByFilterQuery>(c => c.Status == statuses && c.ExpiredAssignationDateTime == expiredAssignationDateTime),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new GetVacancyReviewsByFilterQueryResult
@@ -35,12 +34,14 @@ public class WhenCallingGetVacancyReviewsByFilter
                 VacancyReviews = innerResponses
             });
 
+        // act
         var actual = await controller.Get(statuses, expiredAssignationDateTime) as OkObjectResult;
 
+        // assert
         actual.Should().NotBeNull();
         var model = actual!.Value as GetVacancyReviewsApiResponse;
         model.Should().NotBeNull();
-        model!.VacancyReviews.Should().BeEquivalentTo(innerResponses.Select(r => (VacancyReviewDto)r).ToList());
+        model!.VacancyReviews.Should().BeEquivalentTo([.. innerResponses.Select(VacancyReviewDto.From)]);
     }
 
     [Test, MoqAutoData]
@@ -50,16 +51,20 @@ public class WhenCallingGetVacancyReviewsByFilter
         [Frozen] Mock<IMediator> mediator,
         [Greedy] VacancyReviewController controller)
     {
-        mediator.Setup(x => x.Send(
+        // arrange
+        mediator
+            .Setup(x => x.Send(
                 It.Is<GetVacancyReviewsByFilterQuery>(c => c.Status == statuses && c.ExpiredAssignationDateTime == expiredAssignationDateTime),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new GetVacancyReviewsByFilterQueryResult
             {
-                VacancyReviews = new List<GetVacancyReviewResponse>()
+                VacancyReviews = []
             });
 
+        // act
         var actual = await controller.Get(statuses, expiredAssignationDateTime) as OkObjectResult;
 
+        // assert
         actual.Should().NotBeNull();
         var model = actual!.Value as GetVacancyReviewsApiResponse;
         model.Should().NotBeNull();
@@ -73,13 +78,15 @@ public class WhenCallingGetVacancyReviewsByFilter
         [Frozen] Mock<IMediator> mediator,
         [Greedy] VacancyReviewController controller)
     {
-        mediator.Setup(x => x.Send(
-                It.IsAny<GetVacancyReviewsByFilterQuery>(),
-                It.IsAny<CancellationToken>()))
+        // arrange
+        mediator
+            .Setup(x => x.Send(It.IsAny<GetVacancyReviewsByFilterQuery>(), It.IsAny<CancellationToken>()))
             .ThrowsAsync(new Exception());
 
+        // act
         var actual = await controller.Get(statuses, expiredAssignationDateTime) as StatusCodeResult;
 
+        // assert
         actual.Should().NotBeNull();
         actual!.StatusCode.Should().Be((int)HttpStatusCode.InternalServerError);
     }

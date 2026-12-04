@@ -34,7 +34,7 @@ public class VacancyReviewController(
                 ExpiredAssignationDateTime = expiredAssignationDateTime
             });
 
-            var dtoList = result.VacancyReviews.Select(x => (VacancyReviewDto)x).ToList();
+            var dtoList = result.VacancyReviews.Select(VacancyReviewDto.From).ToList();
             return Ok(new GetVacancyReviewsApiResponse { VacancyReviews = dtoList });
         }
         catch (Exception e)
