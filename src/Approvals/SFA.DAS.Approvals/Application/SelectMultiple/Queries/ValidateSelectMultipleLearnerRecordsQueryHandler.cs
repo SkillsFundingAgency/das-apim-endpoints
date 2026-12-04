@@ -32,6 +32,13 @@ public class ValidateSelectMultipleLearnerRecordsQueryHandler(
             throw new ArgumentException("LearnerIds must not be empty", nameof(command.LearnerIds));
         }
 
+        var hasCohortId = command.CohortId.HasValue;
+        var hasCohortReference = !string.IsNullOrWhiteSpace(command.CohortReference);
+        if (hasCohortId != hasCohortReference)
+        {
+            throw new ArgumentException("CohortId and CohortReference must be supplied together");
+        }
+
         var learnerDataResponse = await learnerDataClient.PostWithResponseCode<List<LearnerDataRecord>>(
            new PostGetLearnersForProviderByIdsRequest(
                command.ProviderId, new GetLearnersForProviderByIdsRequest
@@ -56,10 +63,11 @@ public class ValidateSelectMultipleLearnerRecordsQueryHandler(
             {
                 CourseId = learner.TrainingCode,
                 AccountLegalEntityId = command.AccountLegalEntityId ?? 0,
+                TransferSenderAccountId = command.TransferSenderAccountId,
                 ProviderId = (uint?)command.ProviderId,
                 RowNumber = index + 1,
                 Id = Guid.NewGuid(),
-                StartDate = learner.StartDate,
+                StartDate = learner.StartDate
             };
 
         }).ToList();
@@ -99,6 +107,9 @@ public class ValidateSelectMultipleLearnerRecordsQueryHandler(
                 CostAsString = (learner.TrainingPrice + learner.EpaoPrice).ToString(),
                 AgreementId = command.AgreementId,
                 LegalEntityId = command.AccountLegalEntityId,
+                TransferSenderId = command.TransferSenderAccountId,
+                CohortId = command.CohortId,
+                CohortRef = command.CohortReference
             };
         }).ToList();
 

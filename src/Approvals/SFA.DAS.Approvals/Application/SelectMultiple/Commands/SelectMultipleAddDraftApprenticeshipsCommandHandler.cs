@@ -29,17 +29,37 @@ public class SelectMultipleAddDraftApprenticeshipsCommandHandler(
     public async Task<SelectMultipleAddDraftApprenticeshipsResult> Handle(SelectMultipleAddDraftApprenticeshipsCommand command, CancellationToken cancellationToken)
     {
         var learnerIds = command.LearnerIds?.Distinct().ToList() ?? [];
+        var cohortReference = string.Empty;
 
         if (learnerIds.Count == 0)
         {
             throw new ArgumentException("LearnerIds must not be empty", nameof(command.LearnerIds));
         }
 
+        var hasCohortId = command.CohortId.HasValue;
+        var hasCohortReference = !string.IsNullOrWhiteSpace(command.CohortReference);
+        if (hasCohortId != hasCohortReference)
+        {
+            throw new ArgumentException("CohortId and CohortReference must be supplied together");
+        }
+
         await Validate(command, cancellationToken);
         var learnerDetails = await GetLearnerDetails(command, learnerIds);
         ApiResponse<BulkCreateReservationsWithNonLevyResult> reservationResult = await GetReservations(command, learnerDetails);
-        var cohort = await CreateCohort(command);
-        var bulkUploadAddDraftApprenticeships = FormatDataToBulkUpload(command, learnerDetails, cohort);
+
+        List<BulkUploadAddDraftApprenticeshipRequest> bulkUploadAddDraftApprenticeships;
+        if (hasCohortId)
+        {
+            cohortReference = command.CohortReference;
+            bulkUploadAddDraftApprenticeships = FormatDataToBulkUpload(command, learnerDetails, command.CohortId.Value, cohortReference);
+        }
+        else
+        {
+            var cohort = await CreateCohort(command);
+            cohortReference = cohort.CohortReference;
+            bulkUploadAddDraftApprenticeships = FormatDataToBulkUpload(command, learnerDetails, cohort.CohortId, cohortReference);
+        }
+
         MergeReservationWithDraftApprenticeships(bulkUploadAddDraftApprenticeships, reservationResult);
 
         var dataToSend = new BulkUploadAddDraftApprenticeshipsRequest
@@ -56,7 +76,7 @@ public class SelectMultipleAddDraftApprenticeshipsCommandHandler(
 
         return new SelectMultipleAddDraftApprenticeshipsResult
         {
-            CohortReference = cohort.CohortReference
+            CohortReference = cohortReference
         };
     }
 
@@ -76,7 +96,8 @@ public class SelectMultipleAddDraftApprenticeshipsCommandHandler(
         return result.Body;
     }
 
-    private List<BulkUploadAddDraftApprenticeshipRequest> FormatDataToBulkUpload(SelectMultipleAddDraftApprenticeshipsCommand command, List<LearnerDataRecord> learnerDetails, CreateCohortResponse cohort)
+    private List<BulkUploadAddDraftApprenticeshipRequest> FormatDataToBulkUpload(SelectMultipleAddDraftApprenticeshipsCommand command, 
+        List<LearnerDataRecord> learnerDetails, long cohortId, string cohortReference)
     {
         return learnerDetails.Select((learner, index) =>
         {
@@ -96,14 +117,15 @@ public class SelectMultipleAddDraftApprenticeshipsCommandHandler(
                 CostAsString = (learner.TrainingPrice + learner.EpaoPrice).ToString(),
                 AgreementId = command.AgreementId,
                 LegalEntityId = command.AccountLegalEntityId,
-                CohortId = cohort.CohortId,
-                CohortRef = cohort.CohortReference,
+                CohortId = cohortId,
+                CohortRef = cohortReference,
                 RecognisePriorLearningAsString = "false",
                 TrainingPrice = learner.TrainingPrice,
                 EndPointAssessmentPrice = learner.EpaoPrice,
                 ActualStartDate = learner.StartDate,
                 LearnerDataId = learner.Id,
-                OnServicePayments = learner.OnServicePayments
+                OnServicePayments = learner.OnServicePayments,
+                TransferSenderId = command.TransferSenderAccountId
             };
         }).ToList();
     }
@@ -139,7 +161,10 @@ public class SelectMultipleAddDraftApprenticeshipsCommandHandler(
             ProviderId = command.ProviderId,
             AccountLegalEntityId = command.AccountLegalEntityId,
             AgreementId = command.AgreementId,
-            UserInfo = command.UserInfo
+            UserInfo = command.UserInfo,
+            TransferSenderAccountId = command.TransferSenderAccountId,
+            CohortId = command.CohortId,
+            CohortReference = command.CohortReference
         };
 
         var result = await mediator.Send(validateQuery, cancellationToken);
@@ -169,7 +194,8 @@ public class SelectMultipleAddDraftApprenticeshipsCommandHandler(
                 Id = Guid.NewGuid(),
                 StartDate = learner.StartDate,
                 ULN = learner.Uln.ToString(),
-                UserId = parsedUserId
+                UserId = parsedUserId,
+                TransferSenderAccountId = command.TransferSenderAccountId
             };
         }).ToList();
 
