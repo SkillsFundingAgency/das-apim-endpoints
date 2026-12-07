@@ -6,6 +6,8 @@ namespace SFA.DAS.Aodp.UnitTests.Application.Queries.Qualifications
     [TestFixture]
     public class GetQualificationsExportResponseTests
     {
+        private static readonly JsonSerializerOptions WebJsonOptions = new(JsonSerializerDefaults.Web);
+
         [Test]
         public void Deserialise_InnerApiJson_PopulatesFundingFields()
         {
@@ -15,8 +17,7 @@ namespace SFA.DAS.Aodp.UnitTests.Application.Queries.Qualifications
                        "\"fundingInWales\":null," +
                        "\"fundingInNorthernIreland\":null}]}";
 
-            var result = JsonSerializer.Deserialize<GetQualificationsExportResponse>(
-                json, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+            var result = JsonSerializer.Deserialize<GetQualificationsExportResponse>(json, WebJsonOptions);
 
             var export = result!.QualificationExports.Single();
 
