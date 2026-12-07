@@ -32,8 +32,8 @@ namespace SFA.DAS.RoatpCourseManagement.UnitTests.Application.Standards.Commands
             [Frozen] Mock<IRoatpCMApiRestClient> roatpCmApiRestClientMock,
             UpdateStandardSubRegionsCommandHandler sut,
             UpdateStandardSubRegionsCommand command,
-            CancellationToken cancellationToken,
-            List<ProviderLocationModel> apiResponse)
+            List<ProviderLocationModel> apiResponse,
+            CancellationToken cancellationToken)
         {
             apiClientMock.Setup(a => a.Get<List<ProviderLocationModel>>(It.IsAny<GetAllProviderLocationsQuery>())).ReturnsAsync(apiResponse);
             apiClientMock.Setup(a => a.PostWithResponseCode<ProviderLocationsBulkInsertRequest>(It.IsAny<ProviderLocationsBulkInsertRequest>(), false)).ReturnsAsync(new ApiResponse<ProviderLocationsBulkInsertRequest>(null, System.Net.HttpStatusCode.OK, null));
@@ -66,8 +66,8 @@ namespace SFA.DAS.RoatpCourseManagement.UnitTests.Application.Standards.Commands
            [Frozen] Mock<IRoatpCourseManagementApiClient<RoatpV2ApiConfiguration>> apiClientMock,
            UpdateStandardSubRegionsCommandHandler sut,
            UpdateStandardSubRegionsCommand command,
-           CancellationToken cancellationToken,
-           HttpRequestContentException expectedException)
+           HttpRequestContentException expectedException,
+           CancellationToken cancellationToken)
         {
             apiClientMock.Setup(a => a.Get<List<ProviderLocationModel>>(It.IsAny<GetAllProviderLocationsQuery>())).Throws(expectedException);
 
