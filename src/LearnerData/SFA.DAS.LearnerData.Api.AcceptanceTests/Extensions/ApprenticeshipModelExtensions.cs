@@ -8,6 +8,8 @@ using Episode = SFA.DAS.LearnerData.Responses.LearningInner.Episode;
 
 namespace SFA.DAS.LearnerData.Api.AcceptanceTests.Extensions;
 
+using Learning = SFA.DAS.LearnerData.Responses.LearningInner.Learning;
+
 public static class ApprenticeshipModelExtensions
 {
     public static InnerApiResponses GetInnerApiResponses(this ApprenticeshipModel apprenticeshipModel)
@@ -177,7 +179,9 @@ public static class ApprenticeshipModelExtensions
             ExpectedEndDate = ld.ExpectedEndDate,
             PauseDate = ld.ActualEndDate,
             AimSequenceNumber = ld.AimSequenceNumber,
-            LearnAimRef = ld.LearnAimRef
+            LearnAimRef = ld.LearnAimRef,
+            StandardCode = ld.StandardCode,
+            AgreementId = ld.AgreementId
         }).ToList();
     }
 

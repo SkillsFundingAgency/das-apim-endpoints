@@ -8,6 +8,8 @@ using LearningInnerEpisodePrice = SFA.DAS.LearnerData.Responses.LearningInner.Ep
 
 namespace SFA.DAS.LearnerData.TestHelpers;
 
+using Learning = SFA.DAS.LearnerData.Responses.LearningInner.Learning;
+
 public static class LearnerBuilder
 {
     // Concrete implementation to allow usage of the builder methods.
@@ -160,10 +162,16 @@ public static class LearnerBuilder
     {
         var instalments = new List<Instalment>();
 
-        foreach (var program in testLearner.UpdateLearnerRequest.Delivery.OnProgramme)
+        // Learning inner only creates the episode from the first apprenticeship onProgrammes (same standard and agreement as the earliest), so other onProgrammes have no prices.
+        // This deliberately does not use the production rule, so the tests fail if that rule changes
+        var earliestOnProgramme = testLearner.UpdateLearnerRequest.Delivery.OnProgramme.MinBy(x => x.StartDate)!;
+        var firstApprenticeshipOnProgrammes = testLearner.UpdateLearnerRequest.Delivery.OnProgramme
+            .Where(x => x.StandardCode == earliestOnProgramme.StandardCode && x.AgreementId == earliestOnProgramme.AgreementId);
+
+        foreach (var program in firstApprenticeshipOnProgrammes)
         {
             var periodInLearningKey = Guid.NewGuid();
-            var programEndDate = (new []{program.WithdrawalDate, program.ExpectedEndDate, program.ExpectedEndDate}).Min();
+            var programEndDate = (new []{program.WithdrawalDate, program.PauseDate, program.ExpectedEndDate}).Min();
             var numberOfCosts = program.Costs?.Count ?? 0;
 
             for (var costIndex = 0; costIndex < numberOfCosts; costIndex++)

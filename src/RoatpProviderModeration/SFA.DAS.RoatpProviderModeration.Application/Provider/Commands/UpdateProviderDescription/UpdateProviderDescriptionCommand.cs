@@ -2,7 +2,7 @@
 
 namespace SFA.DAS.RoatpProviderModeration.Application.Provider.Commands.UpdateProviderDescription
 {
-    public class UpdateProviderDescriptionCommand : IRequest<Unit>
+    public class UpdateProviderDescriptionCommand : IRequest
     {
         public int Ukprn { get; set; }
         public string UserId { get; set; }

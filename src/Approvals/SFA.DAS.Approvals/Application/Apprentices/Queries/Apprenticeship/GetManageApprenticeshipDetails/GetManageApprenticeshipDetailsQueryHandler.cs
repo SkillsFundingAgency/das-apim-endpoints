@@ -105,7 +105,6 @@ public class GetManageApprenticeshipDetailsQueryHandler(
             PaymentFreezeDate = apprenticeship.PaymentFreezeDate,
             ReasonFrozen = GetReasonFrozenDisplayText(apprenticeship.FreezePaymentsReason)
         };
-        result.LearnerStatusDetails = new LearnerStatusDetails { LearnerStatus = LearnerStatus.None };
         return result;
     }
 
