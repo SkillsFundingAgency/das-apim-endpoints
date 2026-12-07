@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using SFA.DAS.Recruit.Contracts.ApiResponses;
 using SFA.DAS.Recruit.Extensions;
-using SFA.DAS.Recruit.InnerApi.Recruit.Responses;
 using Address = SFA.DAS.SharedOuterApi.Types.Models.Address;
 using AvailableWhere = SFA.DAS.SharedOuterApi.Types.Domain.AvailableWhere;
 using OwnerType = SFA.DAS.Recruit.Domain.Vacancy.OwnerType;
@@ -38,122 +37,111 @@ public class VacancyReviewDto
     public OwnerType OwnerType { get; set; }
     public long AccountId { get; set; }
     public int Ukprn { get; set; }
+    public Guid VacancyId { get; set; }
     public string HashedAccountId { get; set; }
     public string EmployerName { get; set; }
-    public Guid VacancyId { get; set; }
     public List<Address> EmployerLocations { get; set; }
     public AvailableWhere EmployerLocationOption { get; set; }
 
     public static VacancyReviewDto From(VacancyReview source)
     {
+        RuleOutcome MapRuleOutcome(Contracts.ApiResponses.RuleOutcome ruleOutcome)
+        {
+            return new RuleOutcome
+            {
+                Data = ruleOutcome.Data,
+                Id = ruleOutcome.Id,
+                Narrative = ruleOutcome.Narrative,
+                RuleId = ruleOutcome.RuleId switch
+                {
+                    RuleId.ProfanityChecks => SharedOuterApi.Types.Domain.Recruit.RuleId.ProfanityChecks,
+                    RuleId.BannedPhraseChecks => SharedOuterApi.Types.Domain.Recruit.RuleId.BannedPhraseChecks,
+                    RuleId.VacancyAnonymous => SharedOuterApi.Types.Domain.Recruit.RuleId.VacancyAnonymous,
+                    _ => throw new ArgumentOutOfRangeException()
+                },
+                Score = ruleOutcome.Score,
+                Target = ruleOutcome.Target,
+                Details = ruleOutcome.Details?.Select(MapRuleOutcome)
+            };
+        }
+        
         return new VacancyReviewDto
         {
-            Id = source.Id,
-            VacancyReference = ParseVacancyReference(source.VacancyReference),
-            VacancyTitle =  source.VacancyTitle,
-            CreatedDate = source.CreatedDate,
-            SlaDeadLine = source.SlaDeadLine,
-            ReviewedDate = source.ReviewedDate,
-            Status = source.Status.ToString().ToEnum<ReviewStatus>(),
-            SubmissionCount = source.SubmissionCount,
-            ReviewedByUserEmail = source.ReviewedByUserEmail,
-            SubmittedByUserEmail = source.SubmittedByUserEmail,
-            SubmittedByUserId = source.SubmittedByUserId.ToString(),
+            AccountId = source.AccountId,
+            AccountLegalEntityId = source.AccountLegalEntityId,
+            AutomatedQaOutcome = source.AutomatedQaOutcome,
+            AutomatedQaOutcomeIndicators = source.AutomatedQaOutcomeIndicators?.Select(MapRuleOutcome).ToList(),
             ClosedDate = source.ClosedDate,
+            CreatedDate = source.CreatedDate,
+            DismissedAutomatedQaOutcomeIndicators = [.. source.DismissedAutomatedQaOutcomeIndicators],
+            Id = source.Id,
             ManualOutcome = source.ManualOutcome,
             ManualQaComment = source.ManualQaComment,
             ManualQaFieldIndicators = [.. source.ManualQaFieldIndicators],
-            AutomatedQaOutcome = source.AutomatedQaOutcome,
-            AutomatedQaOutcomeIndicators = source.AutomatedQaOutcomeIndicators?.Select(MapRuleOutcome).ToList(),
-            DismissedAutomatedQaOutcomeIndicators = [.. source.DismissedAutomatedQaOutcomeIndicators],
-            UpdatedFieldIdentifiers = [.. source.UpdatedFieldIdentifiers],
-            VacancySnapshot = source.VacancySnapshot,
             OwnerType = source.OwnerType.ToString().ToEnum<OwnerType>(),
-            VacancyId = source.Id
+            ReviewedByUserEmail = source.ReviewedByUserEmail,
+            ReviewedDate = source.ReviewedDate,
+            SlaDeadLine = source.SlaDeadLine,
+            Status = source.Status.ToString().ToEnum<ReviewStatus>(),
+            SubmissionCount = source.SubmissionCount,
+            SubmittedByUserEmail = source.SubmittedByUserEmail,
+            SubmittedByUserId = source.SubmittedByUserId.ToString(),
+            Ukprn = (int)source.Ukprn,
+            UpdatedFieldIdentifiers = [.. source.UpdatedFieldIdentifiers],
+            VacancyReference = ParseVacancyReference(source.VacancyReference),
+            VacancySnapshot = source.VacancySnapshot,
+            VacancyTitle =  source.VacancyTitle,
         };
     }
     
-    public static explicit operator VacancyReviewDto(GetVacancyReviewResponse source)
+    public static VacancyReview ToContract(VacancyReviewDto source)
     {
-        return new VacancyReviewDto
+        Contracts.ApiResponses.RuleOutcome MapRuleOutcome(RuleOutcome ruleOutcome)
         {
-            Id = source.Id,
-            VacancyReference = ParseVacancyReference(source.VacancyReference),
-            VacancyTitle =  source.VacancyTitle,
-            CreatedDate = source.CreatedDate,
-            SlaDeadLine = source.SlaDeadLine,
-            ReviewedDate = source.ReviewedDate,
-            Status = source.Status,
-            SubmissionCount = source.SubmissionCount,
-            ReviewedByUserEmail = source.ReviewedByUserEmail,
-            SubmittedByUserEmail = source.SubmittedByUserEmail,
-            SubmittedByUserId = source.SubmittedByUserId.ToString(),
-            ClosedDate = source.ClosedDate,
-            ManualOutcome = source.ManualOutcome,
-            ManualQaComment = source.ManualQaComment,
-            ManualQaFieldIndicators = source.ManualQaFieldIndicators.ToList(),
-            AutomatedQaOutcome = source.AutomatedQaOutcome,
-            AutomatedQaOutcomeIndicators = source.AutomatedQaOutcomeIndicators,
-            DismissedAutomatedQaOutcomeIndicators = source.DismissedAutomatedQaOutcomeIndicators,
-            UpdatedFieldIdentifiers = source.UpdatedFieldIdentifiers,
-            VacancySnapshot = source.VacancySnapshot,
-            OwnerType = source.OwnerType,
-            VacancyId = source.Id
-        };
-    }
-
-    private static RuleOutcome MapRuleOutcome(Contracts.ApiResponses.RuleOutcome source)
-    {
-        return new RuleOutcome
-        {
-            Data = source.Data,
-            Id = source.Id,
-            Narrative = source.Narrative,
-            RuleId = source.RuleId switch
+            return new Contracts.ApiResponses.RuleOutcome
             {
-                RuleId.ProfanityChecks => SharedOuterApi.Types.Domain.Recruit.RuleId.ProfanityChecks,
-                RuleId.BannedPhraseChecks => SharedOuterApi.Types.Domain.Recruit.RuleId.BannedPhraseChecks,
-                RuleId.VacancyAnonymous => SharedOuterApi.Types.Domain.Recruit.RuleId.VacancyAnonymous,
-                _ => throw new ArgumentOutOfRangeException()
-            },
-            Score = source.Score,
-            Target = source.Target,
-            Details = source.Details?.Select(MapRuleOutcome)
-        };
-    }
-
-    public static explicit operator InnerApi.Recruit.Requests.VacancyReviewDto(VacancyReviewDto source)
-    {
-        return new InnerApi.Recruit.Requests.VacancyReviewDto
+                Data = ruleOutcome.Data,
+                Id = ruleOutcome.Id,
+                Narrative = ruleOutcome.Narrative,
+                RuleId = ruleOutcome.RuleId switch
+                {
+                    SharedOuterApi.Types.Domain.Recruit.RuleId.ProfanityChecks => RuleId.ProfanityChecks,
+                    SharedOuterApi.Types.Domain.Recruit.RuleId.BannedPhraseChecks => RuleId.BannedPhraseChecks,
+                    SharedOuterApi.Types.Domain.Recruit.RuleId.VacancyAnonymous => RuleId.VacancyAnonymous,
+                    _ => throw new ArgumentOutOfRangeException()
+                },
+                Score = ruleOutcome.Score,
+                Target = ruleOutcome.Target,
+                Details = ruleOutcome.Details?.Select(MapRuleOutcome).ToList()
+            };
+        }
+        
+        return new VacancyReview
         {
-            VacancyReference = source.VacancyReference.ToString(),
-            VacancyTitle =  source.VacancyTitle,
-            CreatedDate = source.CreatedDate,
-            SlaDeadLine = source.SlaDeadLine,
-            ReviewedDate = source.ReviewedDate,
-            Status = source.Status,
-            SubmissionCount = source.SubmissionCount,
-            ReviewedByUserEmail = source.ReviewedByUserEmail,
-            SubmittedByUserEmail = source.SubmittedByUserEmail,
-            SubmittedByUserId = source.SubmittedByUserId,
+            AccountId = source.AccountId,
+            AccountLegalEntityId = source.AccountLegalEntityId,
+            AutomatedQaOutcome = source.AutomatedQaOutcome,
+            AutomatedQaOutcomeIndicators = source.AutomatedQaOutcomeIndicators?.Select(MapRuleOutcome).ToList() ?? [],
             ClosedDate = source.ClosedDate,
+            CreatedDate = source.CreatedDate,
+            DismissedAutomatedQaOutcomeIndicators = [.. source.DismissedAutomatedQaOutcomeIndicators],
+            Id = source.Id,
             ManualOutcome = source.ManualOutcome,
             ManualQaComment = source.ManualQaComment,
-            ManualQaFieldIndicators = source.ManualQaFieldIndicators.ToList(),
-            AutomatedQaOutcome = source.AutomatedQaOutcome,
-            AutomatedQaOutcomeIndicators = source.AutomatedQaOutcomeIndicators,
-            DismissedAutomatedQaOutcomeIndicators = source.DismissedAutomatedQaOutcomeIndicators,
-            UpdatedFieldIdentifiers = source.UpdatedFieldIdentifiers,
-            VacancySnapshot = source.VacancySnapshot,
+            ManualQaFieldIndicators = [.. source.ManualQaFieldIndicators],
+            OwnerType = source.OwnerType.ToString().ToEnum<Contracts.ApiResponses.OwnerType>(),
+            ReviewedByUserEmail = source.ReviewedByUserEmail,
+            ReviewedDate = source.ReviewedDate,
+            SlaDeadLine = source.SlaDeadLine,
+            Status = source.Status.ToString().ToEnum<Contracts.ApiResponses.ReviewStatus>(),
+            SubmissionCount = source.SubmissionCount,
+            SubmittedByUserEmail = source.SubmittedByUserEmail,
+            SubmittedByUserId = Guid.TryParse(source.SubmittedByUserId, out var submittedByUserId) ? submittedByUserId : Guid.Empty,
             Ukprn = source.Ukprn,
-            AccountId = source.AccountId,
-            OwnerType = source.OwnerType,
-            AccountLegalEntityId = source.AccountLegalEntityId,
-            EmployerName = source.EmployerName,
-            HashedAccountId = source.HashedAccountId,
-            EmployerLocations = source.EmployerLocations,
-            EmployerLocationOption = source.EmployerLocationOption,
-            VacancyId = source.VacancyId,
+            UpdatedFieldIdentifiers = [.. source.UpdatedFieldIdentifiers],
+            VacancyReference = source.VacancyReference.ToString(),
+            VacancySnapshot = source.VacancySnapshot,
+            VacancyTitle =  source.VacancyTitle,
         };
     }
 

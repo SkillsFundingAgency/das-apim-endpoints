@@ -1,10 +1,11 @@
-using MediatR;
-using SFA.DAS.Recruit.InnerApi.Recruit.Requests.VacancyReviews;
-using SFA.DAS.Recruit.InnerApi.Recruit.Responses;
 using System.Collections.Generic;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
+using MediatR;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
+using SFA.DAS.Recruit.Extensions;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
 
@@ -15,20 +16,15 @@ public class GetVacancyReviewsByVacancyReferenceQueryHandler(IRecruitApiClient<R
 {
     public async Task<GetVacancyReviewsByVacancyReferenceQueryResult> Handle(GetVacancyReviewsByVacancyReferenceQuery request, CancellationToken cancellationToken)
     {
-        var response = await recruitApiClient.GetWithResponseCode<List<GetVacancyReviewResponse>>(
-            new GetVacancyReviewsByVacancyReferenceRequest(request.VacancyReference, request.Status, request.IncludeNoStatus, request.ManualOutcome));
-
-        if (response.StatusCode == HttpStatusCode.NotFound || response.Body == null)
-        {
-            return new GetVacancyReviewsByVacancyReferenceQueryResult
-            {
-                VacancyReviews = new List<GetVacancyReviewResponse>()
-            };
-        }
+        var status = request.Status is null ? null : new List<ReviewStatus> { request.Status.ToEnum<ReviewStatus>() };
+        var response = await recruitApiClient.GetWithResponseCode<List<Contracts.ApiResponses.VacancyReview>>(
+            new GetVacanciesByVacancyReferenceReviewsApiRequest($"{request.VacancyReference}", status, request.ManualOutcome, request.IncludeNoStatus));
 
         return new GetVacancyReviewsByVacancyReferenceQueryResult
         {
-            VacancyReviews = response.Body
+            VacancyReviews = response.StatusCode == HttpStatusCode.NotFound || response.Body == null
+                ? []
+                : response.Body
         };
     }
 }

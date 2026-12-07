@@ -10,10 +10,11 @@ using SFA.DAS.Notifications.Messages.Commands;
 using SFA.DAS.Recruit.Application.VacancyReview.Commands.UpsertVacancyReview;
 using SFA.DAS.Recruit.Contracts.ApiRequests;
 using SFA.DAS.Recruit.Contracts.ApiResponses;
+using SFA.DAS.Recruit.GraphQL;
 using SFA.DAS.Recruit.InnerApi.Recruit.Requests;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using ReviewStatus = SFA.DAS.SharedOuterApi.Types.Domain.Recruit.ReviewStatus;
+using StrawberryShake;
 
 namespace SFA.DAS.Recruit.UnitTests.Application.VacancyReview.Commands;
 
@@ -21,19 +22,33 @@ public class WhenHandlingUpsertVacancyReviewCommand
 {
     [Test, RecursiveMoqAutoData]
     public async Task Submitted_Vacancy_Sends_Immediate_Emails(
+        Guid vacancyId,
+        long vacancyReference,
         UpsertVacancyReviewCommand command,
         List<NotificationEmail> response,
+        Mock<IGetVacancyByReference_Vacancies> vacancy,
+        Mock<IOperationResult<IGetVacancyByReferenceResult>> queryResult,
+        [Frozen] Mock<IRecruitGqlClient> recruitGqlClient,
         [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> apiClient,
         [Frozen] Mock<INotificationService> notificationService,
         [Greedy] UpsertVacancyReviewCommandHandler sut)
     {
         // arrange
+        command.VacancyReview.VacancyReference = vacancyReference.ToString();
         command.VacancyReview.Status = ReviewStatus.New;
+        
+        vacancy.Setup(x => x.Id).Returns(vacancyId);
+        queryResult.Setup(x => x.Data).Returns(new GetVacancyByReferenceResult([vacancy.Object]));
+        queryResult.Setup(x => x.Errors).Returns([]);
+        recruitGqlClient
+            .Setup(x => x.GetVacancyByReference.ExecuteAsync(vacancyReference, CancellationToken.None))
+            .ReturnsAsync(queryResult.Object);
+        
         List<SendEmailCommand> sentEmails = [];
         var expectedEmails = response.Select(x => new SendEmailCommand(x.TemplateId.ToString(), x.RecipientAddress, x.Tokens.ToDictionary()));
 
         apiClient
-            .Setup(x => x.PutWithResponseCode<NullResponse>(It.IsAny<PutCreateVacancyReviewRequest>()))
+            .Setup(x => x.PutWithResponseCode<NullResponse>(It.IsAny<PutVacancyreviewsByIdApiRequest>()))
             .ReturnsAsync(new ApiResponse<NullResponse>(null!, HttpStatusCode.OK, null));
         
         PostVacanciesByIdCreateNotificationsApiRequest? capturedRequest = null;
@@ -44,14 +59,14 @@ public class WhenHandlingUpsertVacancyReviewCommand
         
         notificationService
             .Setup(x => x.Send(It.IsAny<SendEmailCommand>()))
-            .Callback<SendEmailCommand>(x => sentEmails.Add(x));
+            .Callback<SendEmailCommand>(sentEmails.Add);
 
         // act
         await sut.Handle(command, CancellationToken.None);
 
         // assert
         capturedRequest.Should().NotBeNull();
-        capturedRequest.Id.Should().Be(command.VacancyReview.VacancyId);
+        capturedRequest.Id.Should().Be(vacancyId);
         capturedRequest.Data.Should().BeNull();
         notificationService.Verify(x => x.Send(It.IsAny<SendEmailCommand>()), Times.Exactly(response.Count));
         sentEmails.Should().BeEquivalentTo(expectedEmails);
@@ -59,17 +74,30 @@ public class WhenHandlingUpsertVacancyReviewCommand
     
     [Test, RecursiveMoqAutoData]
     public async Task Then_If_Submitted_Emails_Does_Not_Return_Successfully_Then_No_Emails_Are_Sent(
+        Guid vacancyId,
+        long vacancyReference,
         UpsertVacancyReviewCommand command,
+        Mock<IGetVacancyByReference_Vacancies> vacancy,
+        Mock<IOperationResult<IGetVacancyByReferenceResult>> queryResult,
+        [Frozen] Mock<IRecruitGqlClient> recruitGqlClient,
         [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> apiClient,
         [Frozen] Mock<INotificationService> notificationService,
         [Frozen] Mock<ILogger<UpsertVacancyReviewCommandHandler>> logger,
         [Greedy] UpsertVacancyReviewCommandHandler sut)
     {
         // arrange
+        command.VacancyReview.VacancyReference = vacancyReference.ToString();
         command.VacancyReview.Status = ReviewStatus.New;
+        
+        vacancy.Setup(x => x.Id).Returns(vacancyId);
+        queryResult.Setup(x => x.Data).Returns(new GetVacancyByReferenceResult([vacancy.Object]));
+        queryResult.Setup(x => x.Errors).Returns([]);
+        recruitGqlClient
+            .Setup(x => x.GetVacancyByReference.ExecuteAsync(vacancyReference, CancellationToken.None))
+            .ReturnsAsync(queryResult.Object);
 
         apiClient
-            .Setup(x => x.PutWithResponseCode<NullResponse>(It.IsAny<PutCreateVacancyReviewRequest>()))
+            .Setup(x => x.PutWithResponseCode<NullResponse>(It.IsAny<PutVacancyreviewsByIdApiRequest>()))
             .ReturnsAsync(new ApiResponse<NullResponse>(null!, HttpStatusCode.OK, null));
         
         apiClient

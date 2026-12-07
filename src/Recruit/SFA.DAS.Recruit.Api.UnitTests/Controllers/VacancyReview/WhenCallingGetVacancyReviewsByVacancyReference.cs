@@ -9,7 +9,6 @@ using SFA.DAS.Recruit.Api.Controllers;
 using SFA.DAS.Recruit.Api.Models;
 using SFA.DAS.Recruit.Api.Models.VacancyReviews;
 using SFA.DAS.Recruit.Application.VacancyReview.Queries.GetVacancyReviewsByVacancyReference;
-using SFA.DAS.Recruit.InnerApi.Recruit.Responses;
 
 namespace SFA.DAS.Recruit.Api.UnitTests.Controllers.VacancyReview;
 
@@ -21,31 +20,34 @@ public class WhenCallingGetVacancyReviewsByVacancyReference
         long vacancyReference,
         string status,
         List<string> manualOutcome,
-        List<GetVacancyReviewResponse> innerResponses,
+        List<Contracts.ApiResponses.VacancyReview> innerResponses,
         [Frozen] Mock<IMediator> mediator,
         [Greedy] VacancyReviewController controller)
     {
+        // arrange
         var fixture = new Fixture();
-        innerResponses
-            .Select(r => r.VacancyReference = $"VAC{fixture.Create<long>()}")
-            .ToList();
+        innerResponses.ForEach(r => r.VacancyReference = $"VAC{fixture.Create<long>()}");
         
-        mediator.Setup(x => x.Send(
-                It.Is<GetVacancyReviewsByVacancyReferenceQuery>(c => c.VacancyReference == vacancyReference && c.Status == status
-                    && c.ManualOutcome == manualOutcome
-                    && c.IncludeNoStatus == includeNoStatus),
+        mediator
+            .Setup(x => x.Send(It.Is<GetVacancyReviewsByVacancyReferenceQuery>(c => 
+                    c.VacancyReference == vacancyReference &&
+                    c.Status == status &&
+                    c.ManualOutcome == manualOutcome &&
+                    c.IncludeNoStatus == includeNoStatus),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new GetVacancyReviewsByVacancyReferenceQueryResult
             {
                 VacancyReviews = innerResponses
             });
 
+        // act
         var actual = await controller.GetByVacancyReference(vacancyReference, status, manualOutcome, includeNoStatus) as OkObjectResult;
 
+        // assert
         actual.Should().NotBeNull();
         var model = actual!.Value as GetVacancyReviewsApiResponse;
         model.Should().NotBeNull();
-        model!.VacancyReviews.Should().BeEquivalentTo(innerResponses.Select(r => (VacancyReviewDto)r).ToList());
+        model!.VacancyReviews.Should().BeEquivalentTo(innerResponses.Select(VacancyReviewDto.From));
     }
 
     [Test, MoqAutoData]
@@ -60,10 +62,7 @@ public class WhenCallingGetVacancyReviewsByVacancyReference
         mediator.Setup(x => x.Send(
                 It.Is<GetVacancyReviewsByVacancyReferenceQuery>(c => c.VacancyReference == vacancyReference && c.Status == status && c.ManualOutcome == manualOutcome),
                 It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new GetVacancyReviewsByVacancyReferenceQueryResult
-            {
-                VacancyReviews = new List<GetVacancyReviewResponse>()
-            });
+            .ReturnsAsync(new GetVacancyReviewsByVacancyReferenceQueryResult { VacancyReviews = [] });
 
         var actual = await controller.GetByVacancyReference(vacancyReference, status, manualOutcome, includeNoStatus) as OkObjectResult;
 

@@ -83,7 +83,7 @@ public class VacancyReviewController(
                 IncludeNoStatus = includeNoStatus
             });
 
-            var dtoList = result.VacancyReviews.Select(x => (VacancyReviewDto)x).ToList();
+            var dtoList = result.VacancyReviews.Select(VacancyReviewDto.From).ToList();
             return Ok(new GetVacancyReviewsApiResponse { VacancyReviews = dtoList });
         }
         catch (Exception e)
@@ -103,7 +103,7 @@ public class VacancyReviewController(
         {
             await mediator.Send(new UpsertVacancyReviewCommand
             {
-                VacancyReview = (InnerApi.Recruit.Requests.VacancyReviewDto)vacancyReview,
+                VacancyReview = VacancyReviewDto.ToContract(vacancyReview),
                 Id = id
             });
             return Created();
