@@ -74,7 +74,7 @@ public class UpdateLearnerCommandHandler(
                 if (learningApiPutResponse.Changes.HasOnProgrammeUpdate())
                 {
                     logger.LogInformation("Updating Earnings with OnProgramme changes for learning {LearningKey}", learningApiPutResponse.LearningKey);
-                    var earningsOnProgrammeApiRequest = await updateEarningsOnProgrammeRequestBuilder.Build(command.UpdateLearnerRequest, learningApiPutResponse, request.Data, furtherApprovalRequired);
+                    var earningsOnProgrammeApiRequest = await updateEarningsOnProgrammeRequestBuilder.Build(command.Ukprn, command.UpdateLearnerRequest, learningApiPutResponse, request.Data, furtherApprovalRequired);
                     var earningsOnProgrammeResponse = await earningsApiClient.PutWithResponseCode<UpdateOnProgrammeRequest, UpdateOnProgrammeEarningsApiPutResponse>(earningsOnProgrammeApiRequest);
 
                     if (earningsOnProgrammeResponse.Body.HasNewEarningsProfileVersionBeenGenerated)

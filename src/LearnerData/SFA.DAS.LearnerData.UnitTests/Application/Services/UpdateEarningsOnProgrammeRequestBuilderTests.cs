@@ -1,5 +1,6 @@
 ﻿using AutoFixture;
 using SFA.DAS.LearnerData.Application.UpdateLearner;
+using SFA.DAS.LearnerData.Enums;
 using SFA.DAS.LearnerData.Requests;
 using SFA.DAS.LearnerData.Requests.EarningsInner;
 using SFA.DAS.LearnerData.Requests.LearningInner;
@@ -47,7 +48,7 @@ public class UpdateEarningsOnProgrammeRequestBuilderTests
             
 
         // Act
-        var result = await _sut.Build(command.UpdateLearnerRequest, response, putRequest.Data, false);
+        var result = await _sut.Build(command.Ukprn, command.UpdateLearnerRequest, response, putRequest.Data, false);
 
         // Assert
         result.PutUrl.Should().Be($"learning/{response.LearningKey}/on-programme");
@@ -109,7 +110,7 @@ public class UpdateEarningsOnProgrammeRequestBuilderTests
                          });
 
         // Act
-        var result = await _sut.Build(command.UpdateLearnerRequest, response, putRequest.Data, false);
+        var result = await _sut.Build(command.Ukprn, command.UpdateLearnerRequest, response, putRequest.Data, false);
 
         // Assert
         result.Data.FundingBandMaximum.Should().Be(expectedFundingBand);
@@ -127,7 +128,7 @@ public class UpdateEarningsOnProgrammeRequestBuilderTests
                                .Create();
 
         // Act
-        var result = await _sut.Build(command.UpdateLearnerRequest, response, putRequest.Data, false);
+        var result = await _sut.Build(command.Ukprn, command.UpdateLearnerRequest, response, putRequest.Data, false);
 
         // Assert
         result.PutUrl.Should().Be($"learning/{response.LearningKey}/on-programme");
@@ -149,7 +150,7 @@ public class UpdateEarningsOnProgrammeRequestBuilderTests
                                .Create();
 
         // Act
-        var result = await _sut.Build(command.UpdateLearnerRequest, response, putRequest.Data, furtherApprovalRequired);
+        var result = await _sut.Build(command.Ukprn, command.UpdateLearnerRequest, response, putRequest.Data, furtherApprovalRequired);
 
         // Assert
         result.Data.FurtherApprovalRequired.Should().Be(furtherApprovalRequired);
@@ -173,4 +174,90 @@ public class UpdateEarningsOnProgrammeRequestBuilderTests
         result.Data.FurtherApprovalRequired.Should().Be(furtherApprovalRequired);
     }
 
+    [Test]
+    public async Task Build_For_An_Approved_Learning_Sets_The_Approved_Learning_Details()
+    {
+        // Arrange
+        var command = _fixture.Create<UpdateLearnerCommand>();
+        var putRequest = _fixture.Create<UpdateLearningApiPutRequest>();
+        var response = _fixture.Build<UpdateLearnerApiPutResponse>()
+                               .With(r => r.Changes, new List<UpdateLearnerApiPutResponse.LearningUpdateChanges>())
+                               .With(r => r.IsApproved, true)
+                               .With(r => r.EmployerAccountId, 1001)
+                               .With(r => r.FundingAccountId, 2002)
+                               .With(r => r.EmployerType, EmployerType.NonLevy)
+                               .Create();
+
+        // Act
+        var result = await _sut.Build(10005077, command.UpdateLearnerRequest, response, putRequest.Data, false);
+
+        // Assert
+        var details = result.Data.ApprovedLearningDetails;
+        details.Should().NotBeNull();
+        details!.ApprovalsApprenticeshipId.Should().Be(response.ApprovalsApprenticeshipId);
+        details.Uln.Should().Be(command.UpdateLearnerRequest.Learner.Uln.ToString());
+        details.Ukprn.Should().Be(10005077);
+        details.TrainingCode.Should().Be(putRequest.Data.OnProgramme.TrainingCode);
+        details.EmployerAccountId.Should().Be(1001);
+        details.FundingAccountId.Should().Be(2002);
+        details.EmployerType.Should().Be(EmployerType.NonLevy);
+    }
+
+    [Test]
+    public async Task Build_For_An_Unapproved_Learning_Sets_No_Approved_Learning_Details()
+    {
+        // Arrange
+        var command = _fixture.Create<UpdateLearnerCommand>();
+        var putRequest = _fixture.Create<UpdateLearningApiPutRequest>();
+        var response = _fixture.Build<UpdateLearnerApiPutResponse>()
+                               .With(r => r.Changes, new List<UpdateLearnerApiPutResponse.LearningUpdateChanges>())
+                               .With(r => r.IsApproved, false)
+                               .Create();
+
+        // Act
+        var result = await _sut.Build(command.Ukprn, command.UpdateLearnerRequest, response, putRequest.Data, false);
+
+        // Assert
+        result.Data.ApprovedLearningDetails.Should().BeNull();
+    }
+
+    [Test]
+    public async Task Build_Sets_No_Approved_Learning_Details_When_Learning_Returns_No_Employer_Account()
+    {
+        // Arrange: a Learning API that does not yet return the employer details
+        var command = _fixture.Create<UpdateLearnerCommand>();
+        var putRequest = _fixture.Create<UpdateLearningApiPutRequest>();
+        var response = _fixture.Build<UpdateLearnerApiPutResponse>()
+                               .With(r => r.Changes, new List<UpdateLearnerApiPutResponse.LearningUpdateChanges>())
+                               .With(r => r.IsApproved, true)
+                               .Without(r => r.EmployerAccountId)
+                               .Without(r => r.FundingAccountId)
+                               .Create();
+
+        // Act
+        var result = await _sut.Build(command.Ukprn, command.UpdateLearnerRequest, response, putRequest.Data, false);
+
+        // Assert
+        result.Data.ApprovedLearningDetails.Should().BeNull();
+    }
+
+    [Test]
+    public async Task Build_For_A_Created_Learner_Sets_No_Approved_Learning_Details()
+    {
+        // Arrange
+        var createLearnerRequest = _fixture.Create<CreateLearnerRequest>();
+        var putRequest = _fixture.Create<UpdateLearningApiPutRequest>();
+        var response = _fixture.Build<UpdateLearnerApiPutResponse>()
+                               .With(r => r.Changes, new List<UpdateLearnerApiPutResponse.LearningUpdateChanges>())
+                               .With(r => r.IsApproved, true)
+                               .With(r => r.EmployerAccountId, 1001)
+                               .With(r => r.FundingAccountId, 2002)
+                               .Create();
+
+        // Act
+        var result = await _sut.Build(_fixture.Create<Guid>(), createLearnerRequest, response, putRequest.Data, false);
+
+        // Assert
+        result.Data.ApprovedLearningDetails.Should().BeNull();
+    }
 }
