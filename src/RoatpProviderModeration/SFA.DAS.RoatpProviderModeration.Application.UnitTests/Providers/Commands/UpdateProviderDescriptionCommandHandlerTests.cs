@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Net;
-using System.Net.Http;
+﻿using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using AutoFixture.NUnit4;
@@ -24,10 +21,22 @@ public class UpdateProviderDescriptionCommandHandlerTests
         UpdateProviderDescriptionCommand command,
         CancellationToken cancellationToken)
     {
-        apiClientMock.Setup(c => c.UpdateProviderDescription(command.Ukprn, It.IsAny<string>(), It.IsAny<string>(), It.IsAny<List<PatchOperation>>(), cancellationToken))
-           .ReturnsAsync(new HttpResponseMessage { StatusCode = HttpStatusCode.Accepted, Version = new Version() });
+        apiClientMock.Setup(c => c.UpdateProviderDescription(
+                command.Ukprn,
+                It.IsAny<string>(),
+                It.IsAny<string>(),
+                It.IsAny<List<PatchOperation>>(),
+                cancellationToken))
+            .Returns(Task.CompletedTask);
 
         await sut.Handle(command, cancellationToken);
-        apiClientMock.Verify(a => a.UpdateProviderDescription(command.Ukprn, It.IsAny<string>(), It.IsAny<string>(), It.IsAny<List<PatchOperation>>(), cancellationToken), Times.Once);
+
+        apiClientMock.Verify(a => a.UpdateProviderDescription(
+                command.Ukprn,
+                It.IsAny<string>(),
+                It.IsAny<string>(),
+                It.IsAny<List<PatchOperation>>(),
+                cancellationToken),
+            Times.Once);
     }
 }
