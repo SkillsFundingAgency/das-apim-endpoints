@@ -123,7 +123,7 @@ public class UpdateShortCourseLearningCommandHandler : IRequestHandler<UpdateSho
         await _earningsApiClient.Post(new PostCreateUnapprovedShortCourseLearningRequest(earningsRequest));
 
         var correlationId = Guid.NewGuid();
-        await _messageSession.Publish(MapToLearnerDataEvent(command, onProg, resolvedOnProg, courseDetails.Price, correlationId));
+        await _messageSession.Publish(MapToLearnerDataEvent(command, onProg, resolvedOnProg, courseDetails.Price, correlationId, learningResponse.LearningKey));
 
         _logger.LogInformation("LearnerDataEvent published for Learning {LearningKey}", learningResponse.LearningKey);
     }
@@ -230,7 +230,7 @@ public class UpdateShortCourseLearningCommandHandler : IRequestHandler<UpdateSho
         };
     }
 
-    private static LearnerDataEvent MapToLearnerDataEvent(UpdateShortCourseLearningCommand command, ShortCourseOnProgramme onProg, ResolvedOnProgramme resolvedOnProg, decimal price, Guid correlationId)
+    private static LearnerDataEvent MapToLearnerDataEvent(UpdateShortCourseLearningCommand command, ShortCourseOnProgramme onProg, ResolvedOnProgramme resolvedOnProg, decimal price, Guid correlationId, Guid learningKey)
     {
         return new LearnerDataEvent
         {
@@ -253,7 +253,10 @@ public class UpdateShortCourseLearningCommandHandler : IRequestHandler<UpdateSho
             LarsCode = resolvedOnProg.CourseCode,
             CorrelationId = correlationId,
             ReceivedDate = DateTime.UtcNow,
-            LearningType = LearningType.ApprenticeshipUnit
+            LearningType = LearningType.ApprenticeshipUnit,
+            LearningKey = learningKey,
+            // short course earnings are always paid through our calc
+            OnServicePayments = true
         };
     }
 

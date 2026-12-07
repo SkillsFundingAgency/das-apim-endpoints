@@ -714,6 +714,8 @@ public class WhenHandlingUpdateShortCourseLearningCommand
                 e.TrainingPrice == 1500 &&
                 e.LarsCode == onProg.CourseCode &&
                 e.LearningType == LearningType.ApprenticeshipUnit &&
+                e.LearningKey == learningResponse.LearningKey &&
+                e.OnServicePayments &&
                 e.CorrelationId != Guid.Empty), It.IsAny<PublishOptions>()),
             Times.Once);
     }

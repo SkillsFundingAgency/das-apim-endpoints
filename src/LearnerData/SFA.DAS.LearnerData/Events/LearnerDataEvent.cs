@@ -25,4 +25,20 @@ public class LearnerDataEvent
     public DateTime ReceivedDate { get; set; }
     public int AcademicYear { get; set; }
     public LearningType LearningType { get; set; }
+    public Guid? LearningKey { get; set; }
+
+    /// <summary>
+    /// True when the learner will be paid through our earnings calc rather than the existing route.
+    /// </summary>
+    public bool OnServicePayments { get; set; }
+
+    /// <summary>
+    /// Only populated for learners paid through our earnings calc (see <see cref="OnServicePayments"/>).
+    /// </summary>
+    public DateTime? WithdrawalDate { get; set; }
+
+    /// <summary>
+    /// Only populated for learners paid through our earnings calc (see <see cref="OnServicePayments"/>).
+    /// </summary>
+    public DateTime? CompletionDate { get; set; }
 }

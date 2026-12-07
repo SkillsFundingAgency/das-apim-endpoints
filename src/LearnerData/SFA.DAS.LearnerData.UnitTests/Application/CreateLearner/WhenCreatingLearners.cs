@@ -199,6 +199,149 @@ public class WhenCreatingLearners
         @event.LearningType.Should().Be(LearningType.FoundationApprenticeship);
     }
 
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task Then_the_event_says_whether_the_learner_is_paid_through_our_calc(bool isPaidByDas)
+    {
+        // Arrange
+        var command = GetProcessLearnersCommand();
+        var learningKey = Guid.NewGuid();
+        MockCreateDraftLearnerPaymentResponse(learningKey, isPaidByDas);
+        var @event = CapturePublishedLearnerDataEvent();
+
+        // Act
+        await _sut.Handle(command, CancellationToken.None);
+
+        // Assert
+        @event().OnServicePayments.Should().Be(isPaidByDas);
+        @event().LearningKey.Should().Be(learningKey);
+    }
+
+    [Test]
+    public async Task Then_the_event_is_not_sent_as_paid_through_our_calc_when_draft_creation_is_switched_off()
+    {
+        // Arrange
+        var sutWithCreateDraftDisabled = new CreateLearnerCommandHandler(
+            _mockLogger.Object,
+            _mockMessageSession.Object,
+            _mockLearningApiClient.Object,
+            _mockCreateDraftLearningApiPostRequestBuilder.Object,
+            _mockEarningsApiClient.Object,
+            _mockUpdateEarningsOnProgrammeRequestBuilder.Object,
+            _mockCreateUnapprovedApprenticeshipLearningRequestBuilder.Object,
+            _mockCourseService.Object,
+            _mockFurtherApprovalService.Object,
+            new LearnerDataEventMapper(),
+            _mockLearnerDataCacheService.Object,
+            new FeatureFlags { ApprenticeshipCreateDraftLearner = false, ApprenticeshipEarningsGeneration = true });
+
+        var command = GetProcessLearnersCommand();
+        MockCreateDraftLearnerPaymentResponse(Guid.NewGuid(), isPaidByDas: true);
+        var @event = CapturePublishedLearnerDataEvent();
+
+        // Act
+        await sutWithCreateDraftDisabled.Handle(command, CancellationToken.None);
+
+        // Assert
+        @event().OnServicePayments.Should().BeFalse();
+        @event().LearningKey.Should().BeNull();
+    }
+
+    [Test]
+    public async Task Then_a_withdrawn_learner_paid_through_our_calc_is_sent_with_the_withdrawal_date()
+    {
+        // Arrange - the withdrawal is on the return from a break in learning, i.e. the latest item of the apprenticeship
+        var withdrawalDate = new DateTime(2026, 3, 1);
+        var command = GetProcessLearnersCommandWithBreakInLearning(latest => latest.WithdrawalDate = withdrawalDate);
+        MockCreateDraftLearnerPaymentResponse(Guid.NewGuid(), isPaidByDas: true);
+        var @event = CapturePublishedLearnerDataEvent();
+
+        // Act
+        await _sut.Handle(command, CancellationToken.None);
+
+        // Assert
+        @event().WithdrawalDate.Should().Be(withdrawalDate);
+        @event().CompletionDate.Should().BeNull();
+    }
+
+    [Test]
+    public async Task Then_a_completed_learner_paid_through_our_calc_is_sent_with_the_completion_date()
+    {
+        // Arrange
+        var completionDate = new DateTime(2026, 7, 31);
+        var command = GetProcessLearnersCommandWithBreakInLearning(latest => latest.CompletionDate = completionDate);
+        MockCreateDraftLearnerPaymentResponse(Guid.NewGuid(), isPaidByDas: true);
+        var @event = CapturePublishedLearnerDataEvent();
+
+        // Act
+        await _sut.Handle(command, CancellationToken.None);
+
+        // Assert
+        @event().CompletionDate.Should().Be(completionDate);
+        @event().WithdrawalDate.Should().BeNull();
+    }
+
+    [Test]
+    public async Task Then_a_withdrawn_learner_not_paid_through_our_calc_is_sent_without_the_withdrawal_date()
+    {
+        // Arrange
+        var command = GetProcessLearnersCommandWithBreakInLearning(latest => latest.WithdrawalDate = new DateTime(2026, 3, 1));
+        MockCreateDraftLearnerPaymentResponse(Guid.NewGuid(), isPaidByDas: false);
+        var @event = CapturePublishedLearnerDataEvent();
+
+        // Act
+        await _sut.Handle(command, CancellationToken.None);
+
+        // Assert
+        @event().OnServicePayments.Should().BeFalse();
+        @event().WithdrawalDate.Should().BeNull();
+    }
+
+    private void MockCreateDraftLearnerPaymentResponse(Guid learningKey, bool isPaidByDas)
+    {
+        _mockLearningApiClient
+            .Setup(x => x.PostWithResponseCode<CreateDraftLearnerApiPutResponse>(It.IsAny<CreateDraftLearningApiPostRequest>(), true))
+            .ReturnsAsync(new ApiResponse<CreateDraftLearnerApiPutResponse>(
+                new CreateDraftLearnerApiPutResponse { LearningKey = learningKey, IsPaidByDas = isPaidByDas, Changes = [] },
+                HttpStatusCode.OK,
+                string.Empty));
+    }
+
+    private Func<LearnerDataEvent> CapturePublishedLearnerDataEvent()
+    {
+        LearnerDataEvent? @event = null;
+        _mockMessageSession.Setup(x => x.Publish(It.IsAny<LearnerDataEvent>(), It.IsAny<PublishOptions>()))
+            .Callback((object p, PublishOptions o) => @event = (LearnerDataEvent)p);
+
+        return () => @event!;
+    }
+
+    private CreateLearnerCommand GetProcessLearnersCommandWithBreakInLearning(Action<CreateLearnerRequest.OnProgrammeDetails> configureLatest)
+    {
+        var command = GetProcessLearnersCommand();
+
+        var earliest = _fixture.Build<CreateLearnerRequest.OnProgrammeDetails>()
+            .With(x => x.StandardCode, 1)
+            .With(x => x.AgreementId, "A1")
+            .With(x => x.StartDate, new DateTime(2025, 9, 1))
+            .With(x => x.WithdrawalDate, (DateTime?)null)
+            .With(x => x.CompletionDate, (DateTime?)null)
+            .With(x => x.Costs, new List<CostDetails> { _fixture.Create<CostDetails>() })
+            .Create();
+        var latest = _fixture.Build<CreateLearnerRequest.OnProgrammeDetails>()
+            .With(x => x.StandardCode, 1)
+            .With(x => x.AgreementId, "A1")
+            .With(x => x.StartDate, new DateTime(2026, 1, 1))
+            .With(x => x.WithdrawalDate, (DateTime?)null)
+            .With(x => x.CompletionDate, (DateTime?)null)
+            .Create();
+        configureLatest(latest);
+
+        command.Request.Delivery.OnProgramme = [latest, earliest];
+
+        return command;
+    }
+
     [Test]
     public void Then_throws_if_courses_api_returns_an_unrecognised_apprenticeship_type()
     {
