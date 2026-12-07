@@ -27,4 +27,5 @@
     <ProjectReference Include="..\SFA.DAS.AdminRoatp.Api\SFA.DAS.AdminRoatp.Api.csproj" />
   </ItemGroup>
 
+  <ExcludeByFile>**/Program.cs</ExcludeByFile>
 </Project>
