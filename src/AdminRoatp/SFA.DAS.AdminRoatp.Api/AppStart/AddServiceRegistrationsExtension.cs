@@ -1,20 +1,19 @@
 ﻿using System.Diagnostics.CodeAnalysis;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Converters;
-using Newtonsoft.Json.Serialization;
 using Refit;
+using RestEase.HttpClientFactory;
 using SFA.DAS.AdminRoatp.Application.Queries.GetOrganisations;
 using SFA.DAS.AdminRoatp.Infrastructure;
 using SFA.DAS.Api.Common.Infrastructure;
 using SFA.DAS.Api.Common.Interfaces;
-using SFA.DAS.Apim.Shared.Infrastructure;
-using SFA.DAS.Apim.Shared.Interfaces;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
+
+using SFA.DAS.Apim.Shared.Infrastructure;
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
+using SFA.DAS.Apim.Shared.Interfaces;
+
 using SFA.DAS.SharedOuterApi.Types.Services;
 
 namespace SFA.DAS.AdminRoatp.Api.AppStart;
-
 [ExcludeFromCodeCoverage]
 public static class AddServiceRegistrationsExtension
 {
@@ -35,14 +34,8 @@ public static class AddServiceRegistrationsExtension
     public static IServiceCollection AddRoatpServiceApiClient(this IServiceCollection services, IConfiguration configuration)
     {
         var apiConfig = GetApiConfiguration(configuration, "RoatpApiConfiguration");
-        var defaultSettings = new JsonSerializerSettings()
-        {
-            ContractResolver = new CamelCasePropertyNamesContractResolver(),
-            Converters = { new StringEnumConverter() }
-        };
-        var settings = new RefitSettings(new NewtonsoftJsonContentSerializer(defaultSettings));
-        services.AddRefitClient<IRoatpServiceRestApiClient>(settings)
-            .ConfigureHttpClient(client => client.BaseAddress = new Uri(apiConfig.Url))
+
+        services.AddRestEaseClient<IRoatpServiceRestApiClient>(apiConfig.Url)
             .AddHttpMessageHandler(() => new InnerApiAuthenticationHeaderHandler(new AzureClientCredentialHelper(configuration), apiConfig.Identifier));
         return services;
     }
