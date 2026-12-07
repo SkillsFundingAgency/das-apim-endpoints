@@ -1,27 +1,47 @@
-using System.Reflection;
+using System.Net;
 using FluentAssertions;
 using FluentAssertions.Execution;
 using Refit;
 using SFA.DAS.AdminRoatp.Infrastructure;
+using SFA.DAS.Testing.AutoFixture;
 
 namespace SFA.DAS.AdminRoatp.UnitTests.Infrastructure;
 
 public class IRoatpCMApiRestClientTests
 {
-    [Test]
-    public void WhenDeletingProviderAllowedCourse_ThenSendsUserDetailsAsHeaders()
+    [Test, MoqAutoData]
+    public async Task WhenDeletingProviderAllowedCourse_ThenSendsUserDetailsAsHeaders(int ukprn, string larsCode, string userId, string userDisplayName)
     {
-        MethodInfo method = typeof(IRoatpCMApiRestClient).GetMethod(nameof(IRoatpCMApiRestClient.DeleteProviderAllowedCourse))!;
-        ParameterInfo[] parameters = method.GetParameters();
+        string url = $"/providers/{ukprn}/allowed-courses/{larsCode}";
+        StubHttpMessageHandler handler = new();
+        using HttpClient httpClient = new(handler)
+        {
+            BaseAddress = new Uri("https://localhost/")
+        };
+        IRoatpCMApiRestClient client = RestService.For<IRoatpCMApiRestClient>(httpClient);
 
-        IRoatpCMApiRestClient client = RestService.For<IRoatpCMApiRestClient>("https://localhost/");
+        await client.DeleteProviderAllowedCourse(ukprn, larsCode, userId, userDisplayName, CancellationToken.None);
 
         using (new AssertionScope())
         {
-            client.Should().NotBeNull();
-            method.GetCustomAttribute<DeleteAttribute>()!.Path.Should().Be("/providers/{ukprn}/allowed-courses/{larsCode}");
-            parameters.Single(parameter => parameter.Name == "userId").GetCustomAttribute<HeaderAttribute>()!.Header.Should().Be(Constants.UserIdHeader);
-            parameters.Single(parameter => parameter.Name == "userDisplayName").GetCustomAttribute<HeaderAttribute>()!.Header.Should().Be(Constants.UserDisplayNameHeader);
+            handler.Request.Method.Should().Be(HttpMethod.Delete);
+            handler.Request.RequestUri!.AbsolutePath.Should().Be(url);
+            handler.Request.Headers.GetValues(Constants.UserIdHeader).Should().ContainSingle().Which.Should().Be(userId);
+            handler.Request.Headers.GetValues(Constants.UserDisplayNameHeader).Should().ContainSingle().Which.Should().Be(userDisplayName);
+        }
+    }
+
+    private sealed class StubHttpMessageHandler : HttpMessageHandler
+    {
+        public HttpRequestMessage Request { get; private set; } = null!;
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            Request = request;
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NoContent)
+            {
+                RequestMessage = request
+            });
         }
     }
 }
