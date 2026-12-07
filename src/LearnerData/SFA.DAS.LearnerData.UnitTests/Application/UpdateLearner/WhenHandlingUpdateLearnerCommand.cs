@@ -512,7 +512,7 @@ public class WhenHandlingUpdateLearnerCommand
         var apiPutRequest = MockLearningPutRequestBuilder(command);
         apiPutRequest.Data.EnglishAndMathsCourses.Should().NotBeEmpty();
 
-        _updateEarningsOnProgrammeRequestBuilder.Setup(x => x.Build(command.UpdateLearnerRequest, updateLearningApiResponse, apiPutRequest.Data))
+        _updateEarningsOnProgrammeRequestBuilder.Setup(x => x.Build(command.UpdateLearnerRequest, updateLearningApiResponse, apiPutRequest.Data, false))
             .ReturnsAsync(updateOnProgPutRequest);
 
         _earningsApiClient.Setup(x => x.PutWithResponseCode<UpdateOnProgrammeRequest, UpdateOnProgrammeEarningsApiPutResponse>(It.IsAny<UpdateOnProgrammeApiPutRequest>()))
@@ -569,7 +569,7 @@ public class WhenHandlingUpdateLearnerCommand
         var apiPutRequest = MockLearningPutRequestBuilder(command);
         apiPutRequest.Data.EnglishAndMathsCourses.Clear();
 
-        _updateEarningsOnProgrammeRequestBuilder.Setup(x => x.Build(command.UpdateLearnerRequest, updateLearningApiResponse, apiPutRequest.Data))
+        _updateEarningsOnProgrammeRequestBuilder.Setup(x => x.Build(command.UpdateLearnerRequest, updateLearningApiResponse, apiPutRequest.Data, false))
             .ReturnsAsync(updateOnProgPutRequest);
 
         _earningsApiClient.Setup(x => x.PutWithResponseCode<UpdateOnProgrammeRequest, UpdateOnProgrammeEarningsApiPutResponse>(It.IsAny<UpdateOnProgrammeApiPutRequest>()))
