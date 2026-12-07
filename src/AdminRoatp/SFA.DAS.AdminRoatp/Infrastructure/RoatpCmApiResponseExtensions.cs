@@ -1,9 +1,11 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Net;
 using Refit;
 using SFA.DAS.Apim.Shared.Exceptions;
 
 namespace SFA.DAS.AdminRoatp.Infrastructure;
 
+[ExcludeFromCodeCoverage]
 public static class RoatpCmApiResponseExtensions
 {
     public static void EnsureSuccessStatusCode(this IApiResponse response)
