@@ -653,6 +653,46 @@ public class WhenCreatingLearners
         Assert.ThrowsAsync<InvalidOperationException>(async () => await _sut.Handle(command, CancellationToken.None));
     }
 
+    [Test]
+    public async Task Then_EnglishAndMaths_Is_Withdrawn_With_The_Apprenticeship_After_The_Learner_Is_Cached()
+    {
+        // Arrange
+        var withdrawalDate = new DateTime(2027, 2, 10);
+        var command = GetProcessLearnersCommand();
+        var onProgramme = command.Request.Delivery.OnProgramme.MinBy(x => x.StartDate)!;
+        onProgramme.StartDate = new DateTime(2026, 10, 1);
+        onProgramme.WithdrawalDate = withdrawalDate;
+        onProgramme.PauseDate = null;
+        command.Request.Delivery.OnProgramme = [onProgramme];
+
+        var course = _fixture.Create<MathsAndEnglish>();
+        course.StartDate = new DateTime(2026, 10, 1);
+        course.EndDate = new DateTime(2027, 5, 15);
+        course.CompletionDate = null;
+        course.WithdrawalDate = null;
+        course.PauseDate = null;
+        command.Request.Delivery.EnglishAndMaths = [course];
+
+        DateTime? cachedWithdrawalDate = DateTime.MinValue;
+        _mockLearnerDataCacheService
+            .Setup(x => x.StoreLearner(It.IsAny<CreateLearnerRequest>(), It.IsAny<long>(), It.IsAny<CancellationToken>()))
+            .Callback(() => cachedWithdrawalDate = course.WithdrawalDate)
+            .Returns(Task.CompletedTask);
+
+        DateTime? withdrawalDateWhenLearningRequestBuilt = null;
+        _mockCreateDraftLearningApiPostRequestBuilder
+            .Setup(x => x.Build(It.IsAny<long>(), It.IsAny<CreateLearnerRequest>(), It.IsAny<int>(), It.IsAny<LearningType>()))
+            .Callback(() => withdrawalDateWhenLearningRequestBuilt = course.WithdrawalDate)
+            .ReturnsAsync(new CreateDraftLearningApiPostRequest(new UpdateLearningRequestBody(), 0));
+
+        // Act
+        await _sut.Handle(command, CancellationToken.None);
+
+        // Assert
+        cachedWithdrawalDate.Should().BeNull();
+        withdrawalDateWhenLearningRequestBuilt.Should().Be(withdrawalDate);
+    }
+
     private CreateLearnerCommand GetProcessLearnersCommand(CreateLearnerRequest? createLearnerRequest = null)
     {
         var command = _fixture.Create<CreateLearnerCommand>();

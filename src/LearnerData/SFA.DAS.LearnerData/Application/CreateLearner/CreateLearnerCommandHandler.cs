@@ -1,6 +1,7 @@
 ﻿using MediatR;
 using Microsoft.Extensions.Logging;
 using NServiceBus;
+using SFA.DAS.LearnerData.Requests;
 using SFA.DAS.LearnerData.Requests.EarningsInner;
 using SFA.DAS.LearnerData.Requests.LearningInner;
 using SFA.DAS.LearnerData.Responses.LearningInner;
@@ -36,6 +37,8 @@ public class CreateLearnerCommandHandler(
         logger.LogInformation("Handling CreateLearnerCommand for Ukprn {Ukprn}", command.Ukprn);
 
         await learnerDataCacheService.StoreLearner(command.Request, command.Ukprn, cancellationToken);
+
+        command.Request.Delivery.EnglishAndMaths.ApplyApprenticeshipWithdrawal(command.Request.Delivery.OnProgramme.Cast<OnProgrammeRequestDetails>().ToList());
 
         var learningType = await GetLearningType(command.Request.Delivery.OnProgramme.MinBy(x => x.StartDate)!.StandardCode);
 

@@ -39,6 +39,8 @@ public class UpdateLearnerCommandHandler(
 
         await learnerDataCacheService.StoreLearner(command.UpdateLearnerRequest, command.Ukprn, cancellationToken);
 
+        command.UpdateLearnerRequest.Delivery.EnglishAndMaths.ApplyApprenticeshipWithdrawal(command.UpdateLearnerRequest.Delivery.OnProgramme);
+
         logger.LogInformation("Feature toggle ApprenticeshipUpdateLearner is {ApprenticeshipUpdateLearner}", featureFlags.ApprenticeshipUpdateLearner);
         if (featureFlags.ApprenticeshipUpdateLearner)
         {
@@ -83,11 +85,7 @@ public class UpdateLearnerCommandHandler(
                     }
                 }
 
-                // English and Maths learning support is limited to the apprenticeship withdrawal date, so a withdrawal (or its removal)
-                // resends the English and Maths details to recalculate it from the ILR
-                var withdrawalAffectsEnglishAndMaths = learningApiPutResponse.Changes.HasWithdrawalUpdate() && request.Data.EnglishAndMathsCourses.Any();
-
-                if (learningApiPutResponse.Changes.HasEnglishAndMathsUpdate() || withdrawalAffectsEnglishAndMaths)
+                if (learningApiPutResponse.Changes.HasEnglishAndMathsUpdate())
                 {
                     logger.LogInformation("Updating Earnings with English and Maths changes for learning {LearningKey}", learningApiPutResponse.LearningKey);
                     var englishAndMathsRequest = updateEarningsEnglishAndMathsRequestBuilder.Build(command, learningApiPutResponse, request);
@@ -100,9 +98,7 @@ public class UpdateLearnerCommandHandler(
 
                 var releaseEnglishAndMaths = englishAndMathsCourseKeys.Count > 0;
 
-                // A withdrawal (or its removal) recalculates the English and Maths courses alongside the apprenticeship,
-                // so everything is released rather than only the courses reported as changed by the English and Maths update
-                if (learningApiPutResponse.Changes.HasForceEarningsSync() || learningApiPutResponse.Changes.HasWithdrawalUpdate())
+                if (learningApiPutResponse.Changes.HasForceEarningsSync())
                 {
                     // Release All
                     await ReleaseEarnings(command, learningApiPutResponse.LearningKey, ReleaseType.All, []);
