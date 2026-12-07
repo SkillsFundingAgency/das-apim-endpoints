@@ -464,17 +464,26 @@ public class WhenHandlingUpdateLearnerCommand
     }
 
     [Test]
-    public async Task Then_OnProgramme_Earnings_Are_Released_When_Only_The_LearnerRef_Has_Changed()
+    public async Task Then_OnProgramme_Earnings_Are_Updated_And_Released_When_Only_The_LearnerRef_Has_Changed()
     {
         // Arrange
         var command = _fixture.Create<UpdateLearnerCommand>();
+        var updateOnProgPutRequest = _fixture.Create<UpdateOnProgrammeApiPutRequest>();
 
         var updateLearningApiResponse = _fixture.Create<UpdateLearnerApiPutResponse>();
         updateLearningApiResponse.Changes.Clear();
         updateLearningApiResponse.Changes.Add(UpdateLearnerApiPutResponse.LearningUpdateChanges.LearnerRef);
+        updateLearningApiResponse.ChangeDetails.Clear();
+        updateLearningApiResponse.FurtherApprovalNeeded = false;
 
         MockLearningApiResponse(_learningApiClient, updateLearningApiResponse, HttpStatusCode.OK);
-        MockLearningPutRequestBuilder(command);
+        var apiPutRequest = MockLearningPutRequestBuilder(command);
+
+        _updateEarningsOnProgrammeRequestBuilder.Setup(x => x.Build(command.Ukprn, command.UpdateLearnerRequest, updateLearningApiResponse, apiPutRequest.Data, false))
+            .ReturnsAsync(updateOnProgPutRequest);
+
+        _earningsApiClient.Setup(x => x.PutWithResponseCode<UpdateOnProgrammeRequest, UpdateOnProgrammeEarningsApiPutResponse>(It.IsAny<UpdateOnProgrammeApiPutRequest>()))
+            .ReturnsAsync(new ApiResponse<UpdateOnProgrammeEarningsApiPutResponse>(new UpdateOnProgrammeEarningsApiPutResponse { HasNewEarningsProfileVersionBeenGenerated = false }, HttpStatusCode.OK, ""));
 
         _earningsApiClient.Setup(x => x.Post(It.IsAny<ReleaseEarningsApiPostRequest>()))
             .Returns(Task.CompletedTask);
@@ -483,6 +492,10 @@ public class WhenHandlingUpdateLearnerCommand
         await _sut.Handle(command, CancellationToken.None);
 
         //Assert
+        _earningsApiClient.Verify(x => x.PutWithResponseCode<UpdateOnProgrammeRequest, UpdateOnProgrammeEarningsApiPutResponse>(
+                It.Is<UpdateOnProgrammeApiPutRequest>(r => r == updateOnProgPutRequest)),
+            Times.Once);
+
         _earningsApiClient.Verify(x => x.Post(
                 It.Is<ReleaseEarningsApiPostRequest>(r =>
                     r.Data.LearnerKey == command.LearnerKey &&
