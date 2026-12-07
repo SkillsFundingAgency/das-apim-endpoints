@@ -210,7 +210,7 @@ public class WhenHandlingUpdateLearnerCommand
         MockLearningApiResponse(_learningApiClient, updateLearningApiResponse, HttpStatusCode.OK);
         var apiPutRequest = MockLearningPutRequestBuilder(command);
 
-        _updateEarningsOnProgrammeRequestBuilder.Setup(x => x.Build(command.UpdateLearnerRequest, updateLearningApiResponse, apiPutRequest.Data, false))
+        _updateEarningsOnProgrammeRequestBuilder.Setup(x => x.Build(command.Ukprn, command.UpdateLearnerRequest, updateLearningApiResponse, apiPutRequest.Data, false))
             .ReturnsAsync(updateOnProgPutRequest);
 
         _earningsApiClient.Setup(x => x.PutWithResponseCode<UpdateOnProgrammeRequest, UpdateOnProgrammeEarningsApiPutResponse>(It.IsAny<UpdateOnProgrammeApiPutRequest>()))
@@ -253,7 +253,7 @@ public class WhenHandlingUpdateLearnerCommand
         MockLearningApiResponse(_learningApiClient, updateLearningApiResponse, HttpStatusCode.OK);
         var apiPutRequest = MockLearningPutRequestBuilder(command);
 
-        _updateEarningsOnProgrammeRequestBuilder.Setup(x => x.Build(command.UpdateLearnerRequest, updateLearningApiResponse, apiPutRequest.Data, false))
+        _updateEarningsOnProgrammeRequestBuilder.Setup(x => x.Build(command.Ukprn, command.UpdateLearnerRequest, updateLearningApiResponse, apiPutRequest.Data, false))
             .ReturnsAsync(updateOnProgPutRequest);
 
         _earningsApiClient.Setup(x => x.PutWithResponseCode<UpdateOnProgrammeRequest, UpdateOnProgrammeEarningsApiPutResponse>(It.IsAny<UpdateOnProgrammeApiPutRequest>()))
@@ -427,7 +427,7 @@ public class WhenHandlingUpdateLearnerCommand
         MockLearningApiResponse(_learningApiClient, updateLearningApiResponse, HttpStatusCode.OK);
         var apiPutRequest = MockLearningPutRequestBuilder(command);
 
-        _updateEarningsOnProgrammeRequestBuilder.Setup(x => x.Build(command.UpdateLearnerRequest, updateLearningApiResponse, apiPutRequest.Data, false))
+        _updateEarningsOnProgrammeRequestBuilder.Setup(x => x.Build(command.Ukprn, command.UpdateLearnerRequest, updateLearningApiResponse, apiPutRequest.Data, false))
             .ReturnsAsync(updateOnProgPutRequest);
 
         _updateEarningsEnglishAndMathsRequestBuilder.Setup(x => x.Build(command, updateLearningApiResponse, apiPutRequest))
@@ -511,7 +511,7 @@ public class WhenHandlingUpdateLearnerCommand
         MockLearningApiResponse(_learningApiClient, updateLearningApiResponse, HttpStatusCode.OK);
         var apiPutRequest = MockLearningPutRequestBuilder(command);
 
-        _updateEarningsOnProgrammeRequestBuilder.Setup(x => x.Build(command.UpdateLearnerRequest, updateLearningApiResponse, apiPutRequest.Data, false))
+        _updateEarningsOnProgrammeRequestBuilder.Setup(x => x.Build(command.Ukprn, command.UpdateLearnerRequest, updateLearningApiResponse, apiPutRequest.Data, false))
             .ReturnsAsync(updateOnProgPutRequest);
 
         _earningsApiClient.Setup(x => x.PutWithResponseCode<UpdateOnProgrammeRequest, UpdateOnProgrammeEarningsApiPutResponse>(It.IsAny<UpdateOnProgrammeApiPutRequest>()))
@@ -584,7 +584,7 @@ public class WhenHandlingUpdateLearnerCommand
         MockLearningApiResponse(_learningApiClient, updateLearningApiResponse, HttpStatusCode.OK);
         var apiPutRequest = MockLearningPutRequestBuilder(command);
 
-        _updateEarningsOnProgrammeRequestBuilder.Setup(x => x.Build(command.UpdateLearnerRequest, updateLearningApiResponse, apiPutRequest.Data, false))
+        _updateEarningsOnProgrammeRequestBuilder.Setup(x => x.Build(command.Ukprn, command.UpdateLearnerRequest, updateLearningApiResponse, apiPutRequest.Data, false))
             .ReturnsAsync(updateOnProgPutRequest);
 
         _earningsApiClient.Setup(x => x.PutWithResponseCode<UpdateOnProgrammeRequest, UpdateOnProgrammeEarningsApiPutResponse>(It.IsAny<UpdateOnProgrammeApiPutRequest>()))
@@ -1003,7 +1003,7 @@ public class WhenHandlingUpdateLearnerCommand
         var apiPutRequest = MockLearningPutRequestBuilder(command);
 
         _updateEarningsOnProgrammeRequestBuilder
-            .Setup(x => x.Build(command.UpdateLearnerRequest, learningResponse, apiPutRequest.Data, It.IsAny<bool>()))
+            .Setup(x => x.Build(command.Ukprn, command.UpdateLearnerRequest, learningResponse, apiPutRequest.Data, It.IsAny<bool>()))
             .ReturnsAsync(_fixture.Create<UpdateOnProgrammeApiPutRequest>());
 
         _earningsApiClient
@@ -1015,7 +1015,7 @@ public class WhenHandlingUpdateLearnerCommand
 
     private void VerifyEarningsUpdated(UpdateLearnerCommand command, UpdateLearnerApiPutResponse learningResponse, bool furtherApprovalRequired)
     {
-        _updateEarningsOnProgrammeRequestBuilder.Verify(x => x.Build(command.UpdateLearnerRequest, learningResponse, It.IsAny<UpdateLearningRequestBody>(), furtherApprovalRequired), Times.Once);
+        _updateEarningsOnProgrammeRequestBuilder.Verify(x => x.Build(command.Ukprn, command.UpdateLearnerRequest, learningResponse, It.IsAny<UpdateLearningRequestBody>(), furtherApprovalRequired), Times.Once);
         _earningsApiClient.Verify(x => x.PutWithResponseCode<UpdateOnProgrammeRequest, UpdateOnProgrammeEarningsApiPutResponse>(It.IsAny<UpdateOnProgrammeApiPutRequest>()), Times.Once);
     }
 

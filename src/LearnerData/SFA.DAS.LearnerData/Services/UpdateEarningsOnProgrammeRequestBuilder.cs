@@ -11,25 +11,27 @@ namespace SFA.DAS.LearnerData.Services;
 
 public interface IUpdateEarningsOnProgrammeRequestBuilder
 {
-    Task<UpdateOnProgrammeApiPutRequest> Build(UpdateLearnerRequest updateLearnerRequest, BaseLearnerApiPutResponse learningApiPutResponse, UpdateLearningRequestBody requestBody, bool furtherApprovalRequired);
+    Task<UpdateOnProgrammeApiPutRequest> Build(long ukprn, UpdateLearnerRequest updateLearnerRequest, BaseLearnerApiPutResponse learningApiPutResponse, UpdateLearningRequestBody requestBody, bool furtherApprovalRequired);
     Task<UpdateOnProgrammeApiPutRequest> Build(Guid learningKey, CreateLearnerRequest createLearnerRequest, BaseLearnerApiPutResponse learningApiPutResponse, UpdateLearningRequestBody requestBody, bool furtherApprovalRequired);
 }
 
 public class UpdateEarningsOnProgrammeRequestBuilder(ICourseService courseService) : IUpdateEarningsOnProgrammeRequestBuilder
 {
-    public async Task<UpdateOnProgrammeApiPutRequest> Build(UpdateLearnerRequest updateLearnerRequest, BaseLearnerApiPutResponse learningApiPutResponse,
+    public async Task<UpdateOnProgrammeApiPutRequest> Build(long ukprn, UpdateLearnerRequest updateLearnerRequest, BaseLearnerApiPutResponse learningApiPutResponse,
         UpdateLearningRequestBody requestBody, bool furtherApprovalRequired)
     {
-        return await BuildInternal(learningApiPutResponse.LearningKey, updateLearnerRequest.Delivery.OnProgramme.Cast<OnProgrammeRequestDetails>().ToList(), learningApiPutResponse, requestBody, furtherApprovalRequired);
+        var approvedLearningDetails = BuildApprovedLearningDetails(ukprn, updateLearnerRequest, learningApiPutResponse, requestBody);
+
+        return await BuildInternal(learningApiPutResponse.LearningKey, updateLearnerRequest.Delivery.OnProgramme.Cast<OnProgrammeRequestDetails>().ToList(), learningApiPutResponse, requestBody, furtherApprovalRequired, approvedLearningDetails);
     }
 
     public async Task<UpdateOnProgrammeApiPutRequest> Build(Guid learningKey, CreateLearnerRequest createLearnerRequest, BaseLearnerApiPutResponse learningApiPutResponse,
         UpdateLearningRequestBody requestBody, bool furtherApprovalRequired)
     {
-        return await BuildInternal(learningKey, createLearnerRequest.Delivery.OnProgramme.Cast<OnProgrammeRequestDetails>().ToList(), learningApiPutResponse, requestBody, furtherApprovalRequired);
+        return await BuildInternal(learningKey, createLearnerRequest.Delivery.OnProgramme.Cast<OnProgrammeRequestDetails>().ToList(), learningApiPutResponse, requestBody, furtherApprovalRequired, approvedLearningDetails: null);
     }
 
-    private async Task<UpdateOnProgrammeApiPutRequest> BuildInternal(Guid learningKey, List<OnProgrammeRequestDetails> onProgramme, BaseLearnerApiPutResponse learningApiPutResponse, UpdateLearningRequestBody requestBody, bool furtherApprovalRequired)
+    private async Task<UpdateOnProgrammeApiPutRequest> BuildInternal(Guid learningKey, List<OnProgrammeRequestDetails> onProgramme, BaseLearnerApiPutResponse learningApiPutResponse, UpdateLearningRequestBody requestBody, bool furtherApprovalRequired, ApprovedLearningDetails? approvedLearningDetails)
     {
         var fundingBandMaximum = default(int?);
         var includesFundingBandMaximumUpdate = false;
@@ -68,10 +70,32 @@ public class UpdateEarningsOnProgrammeRequestBuilder(ICourseService courseServic
                 CareLeaverEmployerConsentGiven = requestBody.Learner.Care.CareLeaverEmployerConsentGiven
             },
             LearningSupport = requestBody.OnProgramme.LearningSupport,
-            FurtherApprovalRequired = furtherApprovalRequired
+            FurtherApprovalRequired = furtherApprovalRequired,
+            ApprovedLearningDetails = approvedLearningDetails
         };
 
         return new UpdateOnProgrammeApiPutRequest(learningKey, payload);
+    }
+
+    private static ApprovedLearningDetails? BuildApprovedLearningDetails(long ukprn, UpdateLearnerRequest updateLearnerRequest, BaseLearnerApiPutResponse learningApiPutResponse, UpdateLearningRequestBody requestBody)
+    {
+        if (!learningApiPutResponse.IsApproved
+            || learningApiPutResponse.EmployerAccountId is null
+            || learningApiPutResponse.FundingAccountId is null)
+        {
+            return null;
+        }
+
+        return new ApprovedLearningDetails
+        {
+            ApprovalsApprenticeshipId = learningApiPutResponse.ApprovalsApprenticeshipId,
+            Uln = updateLearnerRequest.Learner.Uln.ToString(),
+            Ukprn = ukprn,
+            TrainingCode = requestBody.OnProgramme.TrainingCode,
+            EmployerAccountId = learningApiPutResponse.EmployerAccountId.Value,
+            FundingAccountId = learningApiPutResponse.FundingAccountId.Value,
+            EmployerType = learningApiPutResponse.EmployerType
+        };
     }
 
     private async Task<int> GetFundingBandMaximum(List<OnProgrammeRequestDetails> onProgramme)
