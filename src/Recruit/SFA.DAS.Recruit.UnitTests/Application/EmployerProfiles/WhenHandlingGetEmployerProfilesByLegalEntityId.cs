@@ -2,8 +2,6 @@
 using SFA.DAS.Recruit.Application.EmployerProfile.Queries.GetEmployerProfileByLegalEntityId;
 using SFA.DAS.Recruit.Contracts.ApiRequests;
 using SFA.DAS.Recruit.Contracts.ApiResponses;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
 
 namespace SFA.DAS.Recruit.UnitTests.Application.EmployerProfiles;
 
@@ -14,7 +12,7 @@ internal class WhenHandlingGetEmployerProfilesByLegalEntityId
     public async Task Then_The_Vacancy_Is_Returned(
         GetEmployerProfileByLegalEntityIdQuery query,
         EmployerProfile response,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         [Greedy] GetEmployerProfileByLegalEntityIdQueryHandler sut)
     {
         // arrange

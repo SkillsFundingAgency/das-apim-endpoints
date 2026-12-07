@@ -4,13 +4,10 @@ using System.Threading.Tasks;
 using MediatR;
 using SFA.DAS.Recruit.InnerApi.Requests;
 using SFA.DAS.Recruit.InnerApi.Responses;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
 
 namespace SFA.DAS.Recruit.Application.User.Queries.GetUserByDfeUserId;
 
-public class GetUserByDfeUserIdQueryHandler(IRecruitApiClient<RecruitApiConfiguration> apiClient) : IRequestHandler<GetUserByDfeUserIdQuery, GetUserByDfeUserIdQueryResult>
+public class GetUserByDfeUserIdQueryHandler(IRecruitApiClient apiClient) : IRequestHandler<GetUserByDfeUserIdQuery, GetUserByDfeUserIdQueryResult>
 {
     public async Task<GetUserByDfeUserIdQueryResult> Handle(GetUserByDfeUserIdQuery request, CancellationToken cancellationToken)
     {

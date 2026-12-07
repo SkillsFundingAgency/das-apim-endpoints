@@ -1,10 +1,9 @@
 ﻿using SFA.DAS.Recruit.Application.Queries.GetDashboardVacanciesCountByUkprn;
 using SFA.DAS.Recruit.Contracts.ApiRequests;
 using SFA.DAS.Recruit.Contracts.ApiResponses;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
 
 namespace SFA.DAS.Recruit.UnitTests.Application.Queries.GetDashboardVacanciesCountByUkprn;
+
 [TestFixture]
 public class WhenHandlingGetDashboardVacanciesCountByUkprn
 {
@@ -12,7 +11,7 @@ public class WhenHandlingGetDashboardVacanciesCountByUkprn
     public async Task Then_The_Query_Is_Handled_And_Data_Returned(
         GetDashboardVacanciesCountByUkprnQuery query,
         VacancyDashboardResponse apiResponse,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         GetDashboardVacanciesCountByUkprnQueryHandler handler)
     {
         //Arrange
@@ -32,7 +31,7 @@ public class WhenHandlingGetDashboardVacanciesCountByUkprn
     public async Task Then_The_Query_Is_Handled_And_Null_Returned(
         GetDashboardVacanciesCountByUkprnQuery query,
         VacancyDashboardResponse apiResponse,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         GetDashboardVacanciesCountByUkprnQueryHandler handler)
     {
         //Arrange

@@ -6,8 +6,6 @@ using SFA.DAS.Recruit.Contracts.ApiRequests;
 using SFA.DAS.Recruit.Contracts.ApiResponses;
 using SFA.DAS.Recruit.Events;
 using SFA.DAS.Recruit.Handlers;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
 
 namespace SFA.DAS.Recruit.UnitTests.Handlers;
 
@@ -16,7 +14,7 @@ public class WhenHandlingSharedApplicationReviewedEventHandler
     [Test, MoqAutoData]
     public async Task Then_The_Call_Is_Made_To_Create_The_Notifications(
         SharedApplicationReviewedEvent @event,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> apiClient,
+        [Frozen] Mock<IRecruitApiClient> apiClient,
         [Greedy] SharedApplicationReviewedEventHandler sut)
     {
         // arrange

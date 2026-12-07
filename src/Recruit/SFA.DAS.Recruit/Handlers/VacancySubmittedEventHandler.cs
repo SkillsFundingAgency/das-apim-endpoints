@@ -10,14 +10,12 @@ using SFA.DAS.Notifications.Messages.Commands;
 using SFA.DAS.Recruit.Contracts.ApiRequests;
 using SFA.DAS.Recruit.Contracts.ApiResponses;
 using SFA.DAS.Recruit.Events;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
 
 namespace SFA.DAS.Recruit.Handlers;
 
 public class VacancySubmittedEventHandler(
     ILogger<VacancySubmittedEventHandler> logger,
-    IRecruitApiClient<RecruitApiConfiguration> apiClient,
+    IRecruitApiClient apiClient,
     INotificationService notificationService): INotificationHandler<VacancySubmittedEvent>
 {
     public async Task Handle(VacancySubmittedEvent @event, CancellationToken cancellationToken)

@@ -3,8 +3,6 @@ using SFA.DAS.Apim.Shared.Interfaces;
 using SFA.DAS.Recruit.Api.Controllers;
 using SFA.DAS.Recruit.Contracts.ApiRequests;
 using SFA.DAS.Recruit.Contracts.ApiResponses;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
 
 namespace SFA.DAS.Recruit.Api.UnitTests.Controllers.Vacancies;
 
@@ -15,7 +13,7 @@ internal class WhenGettingVacancyAnalytics
     public async Task Then_The_Request_Is_Sent_Correctly(
        long vacancyReference,
        VacancyAnalyticsResponse response,
-       Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+       Mock<IRecruitApiClient> recruitApiClient,
        [Greedy] VacanciesController sut)
     {
         // arrange
@@ -37,7 +35,7 @@ internal class WhenGettingVacancyAnalytics
     public async Task Then_The_Results_Are_Returned(
         long vacancyReference,
         VacancyAnalyticsResponse response,
-        Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+        Mock<IRecruitApiClient> recruitApiClient,
         [Greedy] VacanciesController sut)
     {
         // arrange
@@ -57,7 +55,7 @@ internal class WhenGettingVacancyAnalytics
     [Test, MoqAutoData]
     public async Task Then_If_Null_Response_Then_Null_Results_Are_Returned(
         long vacancyReference,
-        Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+        Mock<IRecruitApiClient> recruitApiClient,
         [Greedy] VacanciesController sut)
     {
         // arrange
@@ -76,7 +74,7 @@ internal class WhenGettingVacancyAnalytics
     public async Task Then_If_Empty_Response_Then_Empty_Results_Are_Returned(
         long vacancyReference,
         VacancyAnalyticsResponse response,
-        Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+        Mock<IRecruitApiClient> recruitApiClient,
         [Greedy] VacanciesController sut)
     {
         // arrange

@@ -4,8 +4,6 @@ using SFA.DAS.Apim.Shared.Models;
 using SFA.DAS.Recruit.Application.Report.Command.PostCreateReport;
 using SFA.DAS.Recruit.Contracts.ApiRequests;
 using SFA.DAS.Recruit.Contracts.ApiResponses;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
 
 namespace SFA.DAS.Recruit.UnitTests.Application.Reports;
 
@@ -16,7 +14,7 @@ internal class WhenHandlingPostCreateReportCommand
     public async Task Then_The_Vacancy_Is_Returned(
         PostCreateReportCommand command,
         Report response,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         [Greedy] PostCreateReportCommandHandler sut)
     {
         // arrange

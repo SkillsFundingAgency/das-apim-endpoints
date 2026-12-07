@@ -2,11 +2,7 @@
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-
 using SFA.DAS.SharedOuterApi.Types.InnerApi.Requests.Recruit;
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using SFA.DAS.Apim.Shared.Interfaces;
 
 namespace SFA.DAS.Recruit.Api.Controllers;
 
@@ -17,7 +13,7 @@ public class ReferenceDataController: ControllerBase
     [HttpGet]
     [Route("candidate-skills")]
     [ProducesResponseType(typeof(List<string>), StatusCodes.Status200OK)]
-    public async Task<IResult> GetCandidateSkills([FromServices] IRecruitApiClient<RecruitApiConfiguration> apiClient)
+    public async Task<IResult> GetCandidateSkills([FromServices] IRecruitApiClient apiClient)
     {
         var results = await apiClient.Get<List<string>>(new GetCandidateSkillsRequest());
         return TypedResults.Ok(results);
@@ -26,7 +22,7 @@ public class ReferenceDataController: ControllerBase
     [HttpGet]
     [Route("candidate-qualifications")]
     [ProducesResponseType(typeof(List<string>), StatusCodes.Status200OK)]
-    public async Task<IResult> GetCandidateQualifications([FromServices] IRecruitApiClient<RecruitApiConfiguration> apiClient)
+    public async Task<IResult> GetCandidateQualifications([FromServices] IRecruitApiClient apiClient)
     {
         var results = await apiClient.Get<List<string>>(new GetCandidateQualificationsRequest());
         return TypedResults.Ok(results);

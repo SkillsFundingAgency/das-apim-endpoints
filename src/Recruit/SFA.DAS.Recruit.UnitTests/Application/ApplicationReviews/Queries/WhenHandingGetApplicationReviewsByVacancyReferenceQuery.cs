@@ -1,13 +1,9 @@
-﻿using SFA.DAS.Recruit.Application.ApplicationReview.Queries.GetApplicationReviewsByVacancyReference;
-using SFA.DAS.Recruit.InnerApi.Requests;
-using SFA.DAS.Recruit.InnerApi.Responses;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using SFA.DAS.Apim.Shared.Interfaces;
-using System.Collections.Generic;
-using System.Threading;
+﻿using System.Collections.Generic;
+using SFA.DAS.Recruit.Application.ApplicationReview.Queries.GetApplicationReviewsByVacancyReference;
 using SFA.DAS.Recruit.InnerApi.Recruit.Responses;
+using SFA.DAS.Recruit.InnerApi.Requests;
+using SFA.DAS.SharedOuterApi.Types.Configuration;
+using SFA.DAS.SharedOuterApi.Types.Interfaces;
 using ApplicationReview = SFA.DAS.Recruit.Domain.ApplicationReview;
 
 namespace SFA.DAS.Recruit.UnitTests.Application.ApplicationReviews.Queries
@@ -20,7 +16,7 @@ namespace SFA.DAS.Recruit.UnitTests.Application.ApplicationReviews.Queries
             GetApplicationReviewsByVacancyReferenceQuery query,
             List<ApplicationReview> apiResponse,
             GetApplicationsByVacancyReferenceApiResponse candidateApiResponse,
-            [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+            [Frozen] Mock<IRecruitApiClient> recruitApiClient,
             [Frozen] Mock<ICandidateApiClient<CandidateApiConfiguration>> candidateApiClient,
             GetApplicationReviewsByVacancyReferenceQueryHandler handler)
         {
@@ -48,7 +44,7 @@ namespace SFA.DAS.Recruit.UnitTests.Application.ApplicationReviews.Queries
         [Test, MoqAutoData]
         public async Task Then_The_Query_Is_Handled_And_Null_Returned(
             GetApplicationReviewsByVacancyReferenceQuery query,
-            [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+            [Frozen] Mock<IRecruitApiClient> recruitApiClient,
             [Frozen] Mock<ICandidateApiClient<CandidateApiConfiguration>> candidateApiClient,
             GetApplicationReviewsByVacancyReferenceQueryHandler handler)
         {

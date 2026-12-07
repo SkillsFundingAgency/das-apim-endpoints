@@ -14,8 +14,6 @@ using SFA.DAS.Recruit.Data.Models;
 using SFA.DAS.Recruit.GraphQL;
 using SFA.DAS.Recruit.InnerApi.Requests;
 using SFA.DAS.Recruit.InnerApi.Responses;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
 using StrawberryShake;
 
 namespace SFA.DAS.Recruit.Api.UnitTests.Controllers.Vacancies;
@@ -29,7 +27,7 @@ public class WhenGettingProviderAllVacanciesList
         VacancyListFilterParams filterParams,
         SortParams<VacancySortColumn> sortParams,
         Mock<IRecruitGqlClient> gqlClient,
-        Mock<IRecruitApiClient<RecruitApiConfiguration>> apiClient,
+        Mock<IRecruitApiClient> apiClient,
         [Greedy] VacanciesController sut)
     {
         // arrange
@@ -77,7 +75,7 @@ public class WhenGettingProviderAllVacanciesList
         VacancyListFilterParams filterParams,
         SortParams<VacancySortColumn> sortParams,
         Mock<IRecruitGqlClient> gqlClient,
-        Mock<IRecruitApiClient<RecruitApiConfiguration>> apiClient,
+        Mock<IRecruitApiClient> apiClient,
         [Greedy] VacanciesController sut)
     {
         // arrange
@@ -116,7 +114,7 @@ public class WhenGettingProviderAllVacanciesList
         VacancyListFilterParams filterParams,
         SortParams<VacancySortColumn> sortParams,
         Mock<IRecruitGqlClient> gqlClient,
-        Mock<IRecruitApiClient<RecruitApiConfiguration>> apiClient,
+        Mock<IRecruitApiClient> apiClient,
         [Greedy] VacanciesController sut)
     {
         // arrange
@@ -170,7 +168,7 @@ public class WhenGettingProviderAllVacanciesList
         VacancyListFilterParams filterParams,
         SortParams<VacancySortColumn> sortParams,
         Mock<IRecruitGqlClient> gqlClient,
-        Mock<IRecruitApiClient<RecruitApiConfiguration>> apiClient,
+        Mock<IRecruitApiClient> apiClient,
         [Greedy] VacanciesController sut)
     {
         // arrange

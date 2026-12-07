@@ -21,8 +21,6 @@ using SFA.DAS.Recruit.GraphQL.RecruitInner.Mappers;
 using SFA.DAS.Recruit.InnerApi.Recruit.Responses;
 using SFA.DAS.Recruit.InnerApi.Requests;
 using SFA.DAS.Recruit.InnerApi.Responses;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
 using StrawberryShake;
 using PageInfo = SFA.DAS.Recruit.Api.Models.Responses.PageInfo;
 using PostVacancyRequest = SFA.DAS.Recruit.Api.Models.Vacancies.Requests.PostVacancyRequest;
@@ -44,7 +42,7 @@ public class VacanciesController(ILogger<VacanciesController> logger): Controlle
         [FromRoute] Guid vacancyId,
         [FromBody] PostVacancyRequest vacancy,
         [FromServices] VacancyMapper vacancyMapper,
-        [FromServices] IRecruitApiClient<RecruitApiConfiguration> recruitApiClient)
+        [FromServices] IRecruitApiClient recruitApiClient)
     {
         var response = await recruitApiClient.PutWithResponseCode<PutVacancyResponse>(new PutVacancyRequest(vacancyId, vacancyMapper.ToInnerDto(vacancy)));
         try
@@ -103,7 +101,7 @@ public class VacanciesController(ILogger<VacanciesController> logger): Controlle
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(VacancyAnalyticsResponse), StatusCodes.Status200OK)]
     public async Task<IResult> GetOne(
-        [FromServices] IRecruitApiClient<RecruitApiConfiguration> recruitApiClient,
+        [FromServices] IRecruitApiClient recruitApiClient,
         [FromRoute] long vacancyReference,
         CancellationToken token = default)
     {
@@ -133,7 +131,7 @@ public class VacanciesController(ILogger<VacanciesController> logger): Controlle
     [HttpGet, Route("employer/{accountId:int}/all")]
     public async Task<IResult> GetEmployerAllVacanciesList(
         [FromServices] IRecruitGqlClient recruitGqlClient,
-        [FromServices] IRecruitApiClient<RecruitApiConfiguration> recruitApiClient,
+        [FromServices] IRecruitApiClient recruitApiClient,
         [FromRoute] long accountId,
         VacancyListFilterParams vacancyListFilterParams,
         SortParams<VacancySortColumn> sortParams,
@@ -174,7 +172,7 @@ public class VacanciesController(ILogger<VacanciesController> logger): Controlle
     [HttpGet, Route("provider/{ukprn:int}/all")]
     public async Task<IResult> GetProviderAllVacanciesList(
         [FromServices] IRecruitGqlClient recruitGqlClient,
-        [FromServices] IRecruitApiClient<RecruitApiConfiguration> recruitApiClient,
+        [FromServices] IRecruitApiClient recruitApiClient,
         [FromRoute] int ukprn,
         VacancyListFilterParams vacancyListFilterParams,
         SortParams<VacancySortColumn> sortParams,
@@ -215,7 +213,7 @@ public class VacanciesController(ILogger<VacanciesController> logger): Controlle
     [HttpGet, Route("employer/{accountId:int}/{status:regex(^(draft|submitted|live|closed|referred|rejected|review|archived)$)}")]
     public async Task<IResult> GetEmployerVacanciesListByStatus(
         [FromServices] IRecruitGqlClient recruitGqlClient,
-        [FromServices] IRecruitApiClient<RecruitApiConfiguration> recruitApiClient,
+        [FromServices] IRecruitApiClient recruitApiClient,
         [FromRoute] long accountId,
         [FromRoute] Domain.Vacancy.VacancyStatus status,
         VacancyListFilterParams vacancyListFilterParams,
@@ -261,7 +259,7 @@ public class VacanciesController(ILogger<VacanciesController> logger): Controlle
     [HttpGet, Route("provider/{ukprn:int}/{status:regex(^(draft|submitted|live|closed|referred|rejected|review|archived)$)}")]
     public async Task<IResult> GetProviderVacanciesListByStatus(
         [FromServices] IRecruitGqlClient recruitGqlClient,
-        [FromServices] IRecruitApiClient<RecruitApiConfiguration> recruitApiClient,
+        [FromServices] IRecruitApiClient recruitApiClient,
         [FromRoute] int ukprn,
         [FromRoute] Domain.Vacancy.VacancyStatus status,
         VacancyListFilterParams vacancyListFilterParams,

@@ -3,8 +3,6 @@ using SFA.DAS.Apim.Shared.Interfaces;
 using SFA.DAS.Recruit.Application.Report.Query.GetReportsByUkprn;
 using SFA.DAS.Recruit.Contracts.ApiRequests;
 using SFA.DAS.Recruit.Contracts.ApiResponses;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
 
 namespace SFA.DAS.Recruit.UnitTests.Application.Reports;
 
@@ -15,7 +13,7 @@ internal class WhenHandlingGetReportsByUkprnQuery
     public async Task Then_The_Vacancy_Is_Returned(
         GetReportsByUkprnQuery query,
         List<Report> response,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         [Greedy] GetReportsByUkprnQueryHandler sut)
     {
         // arrange

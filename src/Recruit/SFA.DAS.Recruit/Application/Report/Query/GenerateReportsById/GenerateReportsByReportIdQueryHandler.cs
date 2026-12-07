@@ -19,8 +19,9 @@ using SFA.DAS.SharedOuterApi.Types.Extensions;
 using static SFA.DAS.Recruit.InnerApi.Recruit.Responses.Reports.GetGenerateReportResponse;
 
 namespace SFA.DAS.Recruit.Application.Report.Query.GenerateReportsById;
+
 public class GenerateReportsByReportIdQueryHandler(
-    IRecruitApiClient<RecruitApiConfiguration> recruitApiClient,
+    IRecruitApiClient recruitApiClient,
     ICandidateApiClient<CandidateApiConfiguration> candidateApiClient,
     ICoursesApiClient<CoursesApiConfiguration> coursesApiClient)
     : IRequestHandler<GenerateReportsByReportIdQuery, GenerateReportsByReportIdQueryResult>

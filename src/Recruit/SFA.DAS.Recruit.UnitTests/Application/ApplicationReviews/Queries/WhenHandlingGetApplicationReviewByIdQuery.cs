@@ -1,13 +1,12 @@
-﻿using SFA.DAS.Recruit.Application.ApplicationReview.Queries.GetApplicationReviewById;
+﻿using System;
+using SFA.DAS.Recruit.Application.ApplicationReview.Queries.GetApplicationReviewById;
+using SFA.DAS.Recruit.Domain;
 using SFA.DAS.Recruit.InnerApi.Requests;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
-
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using SFA.DAS.Apim.Shared.Interfaces;
-using System;
-using System.Threading;
 
 namespace SFA.DAS.Recruit.UnitTests.Application.ApplicationReviews.Queries;
+
 [TestFixture]
 public class WhenHandlingGetApplicationReviewByIdQuery
 {
@@ -16,9 +15,9 @@ public class WhenHandlingGetApplicationReviewByIdQuery
         Guid applicationId,
         Guid candidateId,
             GetApplicationReviewByIdQuery query,
-            Recruit.Domain.ApplicationReview apiResponse,
+            ApplicationReview apiResponse,
             Recruit.Domain.Application candidateApiResponse,
-            [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+            [Frozen] Mock<IRecruitApiClient> recruitApiClient,
             [Frozen] Mock<ICandidateApiClient<CandidateApiConfiguration>> candidateApiClient,
             GetApplicationReviewByIdQueryHandler handler)
     {
@@ -27,7 +26,7 @@ public class WhenHandlingGetApplicationReviewByIdQuery
         apiResponse.CandidateId = candidateId;
         var expectedGetUrl = new GetApplicationReviewByIdApiRequest(query.ApplicationReviewId);
         recruitApiClient
-            .Setup(x => x.Get<Recruit.Domain.ApplicationReview>(
+            .Setup(x => x.Get<ApplicationReview>(
                 It.Is<GetApplicationReviewByIdApiRequest>(r => r.GetUrl == expectedGetUrl.GetUrl)))
             .ReturnsAsync(apiResponse);
 
@@ -43,7 +42,7 @@ public class WhenHandlingGetApplicationReviewByIdQuery
 
         //Assert
         actual.ApplicationReview.Should().BeEquivalentTo(apiResponse, options => options.ExcludingMissingMembers());
-        recruitApiClient.Verify(x => x.Get<Recruit.Domain.ApplicationReview>(It.IsAny<GetApplicationReviewByIdApiRequest>()), Times.Once);
+        recruitApiClient.Verify(x => x.Get<ApplicationReview>(It.IsAny<GetApplicationReviewByIdApiRequest>()), Times.Once);
         candidateApiClient.Verify(x => x.Get<Recruit.Domain.Application>(It.IsAny<GetApplicationByIdApiRequest>()), Times.Once);
     }
 
@@ -52,9 +51,9 @@ public class WhenHandlingGetApplicationReviewByIdQuery
         Guid applicationId,
         Guid candidateId,
         GetApplicationReviewByIdQuery query,
-        Recruit.Domain.ApplicationReview apiResponse,
+        ApplicationReview apiResponse,
         Recruit.Domain.Application candidateApiResponse,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         [Frozen] Mock<ICandidateApiClient<CandidateApiConfiguration>> candidateApiClient,
         GetApplicationReviewByIdQueryHandler handler)
     {
@@ -63,7 +62,7 @@ public class WhenHandlingGetApplicationReviewByIdQuery
         apiResponse.CandidateId = candidateId;
         var expectedGetUrl = new GetApplicationReviewByIdApiRequest(query.ApplicationReviewId);
         recruitApiClient
-            .Setup(x => x.Get<Recruit.Domain.ApplicationReview>(
+            .Setup(x => x.Get<ApplicationReview>(
                 It.Is<GetApplicationReviewByIdApiRequest>(r => r.GetUrl == expectedGetUrl.GetUrl)))
             .ReturnsAsync(apiResponse);
 
@@ -72,7 +71,7 @@ public class WhenHandlingGetApplicationReviewByIdQuery
 
         //Assert
         actual.ApplicationReview.Should().BeEquivalentTo(apiResponse, options => options.ExcludingMissingMembers());
-        recruitApiClient.Verify(x => x.Get<Recruit.Domain.ApplicationReview>(It.IsAny<GetApplicationReviewByIdApiRequest>()), Times.Once);
+        recruitApiClient.Verify(x => x.Get<ApplicationReview>(It.IsAny<GetApplicationReviewByIdApiRequest>()), Times.Once);
         candidateApiClient.Verify(x => x.Get<Recruit.Domain.Application>(It.IsAny<GetApplicationByIdApiRequest>()), Times.Never);
     }
 
@@ -81,9 +80,9 @@ public class WhenHandlingGetApplicationReviewByIdQuery
         Guid applicationId,
         Guid candidateId,
         GetApplicationReviewByIdQuery query,
-        Recruit.Domain.ApplicationReview apiResponse,
+        ApplicationReview apiResponse,
         Recruit.Domain.Application candidateApiResponse,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         [Frozen] Mock<ICandidateApiClient<CandidateApiConfiguration>> candidateApiClient,
         GetApplicationReviewByIdQueryHandler handler)
     {
@@ -92,16 +91,16 @@ public class WhenHandlingGetApplicationReviewByIdQuery
         apiResponse.CandidateId = candidateId;
         var expectedGetUrl = new GetApplicationReviewByIdApiRequest(query.ApplicationReviewId);
         recruitApiClient
-            .Setup(x => x.Get<Recruit.Domain.ApplicationReview>(
+            .Setup(x => x.Get<ApplicationReview>(
                 It.Is<GetApplicationReviewByIdApiRequest>(r => r.GetUrl == expectedGetUrl.GetUrl)))
-            .ReturnsAsync((Recruit.Domain.ApplicationReview)null!);
+            .ReturnsAsync((ApplicationReview)null!);
 
         //Act
         var actual = await handler.Handle(query, CancellationToken.None);
 
         //Assert
         actual.Should().BeEquivalentTo(new GetApplicationReviewByIdQueryResult());
-        recruitApiClient.Verify(x => x.Get<Recruit.Domain.ApplicationReview>(It.IsAny<GetApplicationReviewByIdApiRequest>()), Times.Once);
+        recruitApiClient.Verify(x => x.Get<ApplicationReview>(It.IsAny<GetApplicationReviewByIdApiRequest>()), Times.Once);
         candidateApiClient.Verify(x => x.Get<Recruit.Domain.Application>(It.IsAny<GetApplicationByIdApiRequest>()), Times.Never);
     }
 }

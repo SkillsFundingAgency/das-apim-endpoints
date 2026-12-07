@@ -2,8 +2,6 @@
 using SFA.DAS.Recruit.Application.Report.Query.GetReportById;
 using SFA.DAS.Recruit.Contracts.ApiRequests;
 using SFA.DAS.Recruit.Contracts.ApiResponses;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
 
 namespace SFA.DAS.Recruit.UnitTests.Application.Reports;
 
@@ -14,7 +12,7 @@ internal class WhenHandlingGetReportByIdQuery
     public async Task Then_The_Vacancy_Is_Returned(
         GetReportByIdQuery query,
         Report response,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         [Greedy] GetReportByIdQueryHandler sut)
     {
         // arrange

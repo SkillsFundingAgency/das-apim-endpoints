@@ -1,13 +1,9 @@
 ﻿using SFA.DAS.Recruit.Application.Queries.GetAlertsByAccountId;
 using SFA.DAS.Recruit.InnerApi.Requests;
 using SFA.DAS.Recruit.InnerApi.Responses;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using SFA.DAS.Apim.Shared.Interfaces;
-using System.Threading;
 
 namespace SFA.DAS.Recruit.UnitTests.Application.Queries.GetAlertsByEmployerId;
+
 [TestFixture]
 internal class WhenHandlingGetAlertsByAccountId
 {
@@ -15,7 +11,7 @@ internal class WhenHandlingGetAlertsByAccountId
     public async Task Then_The_Query_Is_Handled_And_Data_Returned(
         GetAlertsByAccountIdQuery query,
         GetEmployerAlertsApiResponse alertsApiResponse,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         GetAlertsByAccountIdQueryHandler handler)
     {
         //Arrange

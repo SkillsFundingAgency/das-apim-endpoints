@@ -22,7 +22,7 @@ namespace SFA.DAS.Recruit.Application.Candidates.Commands.CandidateApplicationSt
 
 public class CandidateApplicationStatusCommandHandler(
     ICandidateApiClient<CandidateApiConfiguration> candidateApiClient,
-    IRecruitApiClient<RecruitApiConfiguration> recruitApiClient,
+    IRecruitApiClient recruitApiClient,
     INotificationService notificationService,
     EmailEnvironmentHelper emailEnvironmentHelper)
     : IRequestHandler<CandidateApplicationStatusCommand, Unit>

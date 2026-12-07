@@ -1,11 +1,10 @@
-﻿using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
-using SFA.DAS.Recruit.Application.EmployerProfile.Commands.PatchEmployerProfile;
-using SFA.DAS.Recruit.InnerApi.Recruit.Requests.EmployerProfiles;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using System.Net;
+﻿using System.Net;
+using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
 using SFA.DAS.Apim.Shared.Exceptions;
 using SFA.DAS.Apim.Shared.Models;
+using SFA.DAS.Recruit.Application.EmployerProfile.Commands.PatchEmployerProfile;
+using SFA.DAS.Recruit.InnerApi.Models;
+using SFA.DAS.Recruit.InnerApi.Recruit.Requests.EmployerProfiles;
 
 namespace SFA.DAS.Recruit.UnitTests.Application.EmployerProfiles;
 
@@ -15,11 +14,11 @@ internal class WhenHandlingPatchingEmployerProfilesCommand
     [Test, MoqAutoData]
     public async Task Then_The_Command_Is_Handled_And_The_Api_Called_And_Success(
         PatchEmployerProfileCommand command,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         [Greedy] PatchEmployerProfileCommandHandler handler)
     {
         // arrange
-        var expectedPatchRequest = new PatchEmployerProfileApiRequest(command.AccountLegalEntityId, new JsonPatchDocument<Recruit.InnerApi.Models.EmployerProfile>());
+        var expectedPatchRequest = new PatchEmployerProfileApiRequest(command.AccountLegalEntityId, new JsonPatchDocument<EmployerProfile>());
 
         recruitApiClient
             .Setup(client => client.PatchWithResponseCode(It.Is<PatchEmployerProfileApiRequest>(r => r.PatchUrl == expectedPatchRequest.PatchUrl)))
@@ -35,10 +34,10 @@ internal class WhenHandlingPatchingEmployerProfilesCommand
     [Test, MoqAutoData]
     public async Task Then_The_Api_Response_NotFound_CommandResult_Is_Returned_As_Expected(
         PatchEmployerProfileCommand command,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         [Greedy] PatchEmployerProfileCommandHandler handler)
     {
-        var expectedPatchRequest = new PatchEmployerProfileApiRequest(command.AccountLegalEntityId, new JsonPatchDocument<Recruit.InnerApi.Models.EmployerProfile>());
+        var expectedPatchRequest = new PatchEmployerProfileApiRequest(command.AccountLegalEntityId, new JsonPatchDocument<EmployerProfile>());
 
         recruitApiClient
             .Setup(client => client.PatchWithResponseCode(It.Is<PatchEmployerProfileApiRequest>(r => r.PatchUrl == expectedPatchRequest.PatchUrl)))
@@ -53,10 +52,10 @@ internal class WhenHandlingPatchingEmployerProfilesCommand
     [Test, MoqAutoData]
     public async Task Then_The_Api_Response_IsNotSuccess_CommandResult_Is_Returned_As_Expected(
         PatchEmployerProfileCommand command,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         [Greedy] PatchEmployerProfileCommandHandler handler)
     {
-        var expectedPatchRequest = new PatchEmployerProfileApiRequest(command.AccountLegalEntityId, new JsonPatchDocument<Recruit.InnerApi.Models.EmployerProfile>());
+        var expectedPatchRequest = new PatchEmployerProfileApiRequest(command.AccountLegalEntityId, new JsonPatchDocument<EmployerProfile>());
 
         recruitApiClient
             .Setup(client => client.PatchWithResponseCode(It.Is<PatchEmployerProfileApiRequest>(r => r.PatchUrl == expectedPatchRequest.PatchUrl)))

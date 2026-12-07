@@ -3,12 +3,10 @@ using System.Threading.Tasks;
 using MediatR;
 using SFA.DAS.Recruit.Contracts.ApiRequests;
 using SFA.DAS.Recruit.Contracts.ApiResponses;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
 
 namespace SFA.DAS.Recruit.Application.Queries.GetDashboardByUkprn;
 
-public class GetDashboardByUkprnQueryHandler(IRecruitApiClient<RecruitApiConfiguration> recruitApiClient) 
+public class GetDashboardByUkprnQueryHandler(IRecruitApiClient recruitApiClient) 
     : IRequestHandler<GetDashboardByUkprnQuery, GetDashboardByUkprnQueryResult>
 {
     public async Task<GetDashboardByUkprnQueryResult> Handle(GetDashboardByUkprnQuery request, CancellationToken cancellationToken)

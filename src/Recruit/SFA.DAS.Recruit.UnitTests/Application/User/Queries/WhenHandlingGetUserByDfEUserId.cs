@@ -1,10 +1,8 @@
+using System.Net;
+using SFA.DAS.Apim.Shared.Models;
 using SFA.DAS.Recruit.Application.User.Queries.GetUserByDfeUserId;
 using SFA.DAS.Recruit.InnerApi.Requests;
 using SFA.DAS.Recruit.InnerApi.Responses;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using System.Net;
-using SFA.DAS.Apim.Shared.Models;
 
 namespace SFA.DAS.Recruit.UnitTests.Application.User.Queries;
 
@@ -15,7 +13,7 @@ internal class WhenHandlingGetUserByDfEUserId
     public async Task Then_The_Query_Is_Handled_And_Data_Returned(
         GetUserByDfeUserIdQuery query,
         GetUserByDfeUserIdResponse apiResponse,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         GetUserByDfeUserIdQueryHandler handler)
     {
         //Arrange

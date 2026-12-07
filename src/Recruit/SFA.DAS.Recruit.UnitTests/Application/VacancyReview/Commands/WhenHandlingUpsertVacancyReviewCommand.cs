@@ -11,9 +11,6 @@ using SFA.DAS.Recruit.Application.VacancyReview.Commands.UpsertVacancyReview;
 using SFA.DAS.Recruit.Contracts.ApiRequests;
 using SFA.DAS.Recruit.Contracts.ApiResponses;
 using SFA.DAS.Recruit.GraphQL;
-using SFA.DAS.Recruit.InnerApi.Recruit.Requests;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
 using StrawberryShake;
 
 namespace SFA.DAS.Recruit.UnitTests.Application.VacancyReview.Commands;
@@ -29,7 +26,7 @@ public class WhenHandlingUpsertVacancyReviewCommand
         Mock<IGetVacancyByReference_Vacancies> vacancy,
         Mock<IOperationResult<IGetVacancyByReferenceResult>> queryResult,
         [Frozen] Mock<IRecruitGqlClient> recruitGqlClient,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> apiClient,
+        [Frozen] Mock<IRecruitApiClient> apiClient,
         [Frozen] Mock<INotificationService> notificationService,
         [Greedy] UpsertVacancyReviewCommandHandler sut)
     {
@@ -80,7 +77,7 @@ public class WhenHandlingUpsertVacancyReviewCommand
         Mock<IGetVacancyByReference_Vacancies> vacancy,
         Mock<IOperationResult<IGetVacancyByReferenceResult>> queryResult,
         [Frozen] Mock<IRecruitGqlClient> recruitGqlClient,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> apiClient,
+        [Frozen] Mock<IRecruitApiClient> apiClient,
         [Frozen] Mock<INotificationService> notificationService,
         [Frozen] Mock<ILogger<UpsertVacancyReviewCommandHandler>> logger,
         [Greedy] UpsertVacancyReviewCommandHandler sut)

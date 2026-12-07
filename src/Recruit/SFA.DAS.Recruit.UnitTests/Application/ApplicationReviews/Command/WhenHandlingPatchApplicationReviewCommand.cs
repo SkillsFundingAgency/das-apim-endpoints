@@ -6,8 +6,6 @@ using SFA.DAS.Apim.Shared.Models;
 using SFA.DAS.Recruit.Application.ApplicationReview.Command.PatchApplicationReview;
 using SFA.DAS.Recruit.Contracts.ApiRequests;
 using SFA.DAS.Recruit.Contracts.ApiResponses;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
 
 namespace SFA.DAS.Recruit.UnitTests.Application.ApplicationReviews.Command;
 
@@ -17,7 +15,7 @@ public class WhenHandlingPatchApplicationReviewCommand
     [Test, MoqAutoData]
     public async Task Then_The_Command_Is_Handled_And_The_Api_Called_And_Success(
         PatchApplicationReviewCommand command,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         PatchApplicationReviewCommandHandler handler)
     {
         // arrange
@@ -40,7 +38,7 @@ public class WhenHandlingPatchApplicationReviewCommand
     [Test, MoqAutoData]
     public async Task Then_The_Api_Response_NotFound_CommandResult_Is_Returned_As_Expected(
         PatchApplicationReviewCommand command,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         PatchApplicationReviewCommandHandler handler)
     {
         // arrange
@@ -69,7 +67,7 @@ public class WhenHandlingPatchApplicationReviewCommand
     [Test, MoqAutoData]
     public async Task Then_The_Api_Response_IsNotSuccess_CommandResult_Is_Returned_As_Expected(
         PatchApplicationReviewCommand command,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         PatchApplicationReviewCommandHandler handler)
     {
         // arrange
@@ -102,7 +100,7 @@ public class WhenHandlingPatchApplicationReviewCommand
     public async Task Then_The_Temporary_Status_Is_Set_To_Null(
         string? temporaryStatus,
         PatchApplicationReviewCommand command,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         PatchApplicationReviewCommandHandler handler)
     {
         // arrange

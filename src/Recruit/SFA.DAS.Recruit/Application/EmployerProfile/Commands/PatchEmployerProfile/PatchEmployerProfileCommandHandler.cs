@@ -1,15 +1,14 @@
-﻿using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
-using SFA.DAS.Recruit.InnerApi.Recruit.Requests.EmployerProfiles;
-using System.Net;
+﻿using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
+using MediatR;
+using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
 using SFA.DAS.Apim.Shared.Extensions;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
+using SFA.DAS.Recruit.InnerApi.Recruit.Requests.EmployerProfiles;
 
 namespace SFA.DAS.Recruit.Application.EmployerProfile.Commands.PatchEmployerProfile;
 
-public class PatchEmployerProfileCommandHandler(IRecruitApiClient<RecruitApiConfiguration> recruitApiClient) : MediatR.IRequestHandler<PatchEmployerProfileCommand>
+public class PatchEmployerProfileCommandHandler(IRecruitApiClient recruitApiClient) : IRequestHandler<PatchEmployerProfileCommand>
 {
     public async Task Handle(PatchEmployerProfileCommand command, CancellationToken cancellationToken)
     {

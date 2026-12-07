@@ -1,14 +1,12 @@
-﻿using MediatR;
+﻿using System.Threading;
+using System.Threading.Tasks;
+using MediatR;
 using SFA.DAS.Recruit.InnerApi.Requests;
 using SFA.DAS.Recruit.InnerApi.Responses;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace SFA.DAS.Recruit.Application.Queries.GetAlertsByAccountId;
-public class GetAlertsByAccountIdQueryHandler(IRecruitApiClient<RecruitApiConfiguration> recruitApiClient) :
+
+public class GetAlertsByAccountIdQueryHandler(IRecruitApiClient recruitApiClient) :
     IRequestHandler<GetAlertsByAccountIdQuery, GetAlertsByAccountIdQueryResult>
 {
     public async Task<GetAlertsByAccountIdQueryResult> Handle(GetAlertsByAccountIdQuery request, CancellationToken cancellationToken)

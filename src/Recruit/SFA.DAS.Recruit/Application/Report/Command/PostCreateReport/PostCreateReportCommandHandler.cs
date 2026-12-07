@@ -4,12 +4,11 @@ using MediatR;
 using SFA.DAS.Apim.Shared.Extensions;
 using SFA.DAS.Recruit.Contracts.ApiRequests;
 using SFA.DAS.Recruit.Contracts.ApiResponses;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
 
 namespace SFA.DAS.Recruit.Application.Report.Command.PostCreateReport;
+
 public class PostCreateReportCommandHandler(
-    IRecruitApiClient<RecruitApiConfiguration> recruitApiClient) : IRequestHandler<PostCreateReportCommand>
+    IRecruitApiClient recruitApiClient) : IRequestHandler<PostCreateReportCommand>
 {
     public async Task Handle(PostCreateReportCommand command, CancellationToken cancellationToken)
     {

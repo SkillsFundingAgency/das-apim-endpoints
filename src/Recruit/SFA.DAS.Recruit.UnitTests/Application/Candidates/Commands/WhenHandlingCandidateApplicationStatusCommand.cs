@@ -24,7 +24,7 @@ public class WhenHandlingCandidateApplicationStatusCommand
         CandidateApplicationStatusCommand request,
         GetCandidateApiResponse candidateResponse,
         [Frozen] Mock<ICandidateApiClient<CandidateApiConfiguration>> apiClient,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         [Frozen] Mock<INotificationService> notificationService,
         CandidateApplicationStatusCommandHandler handler)
     {
@@ -79,7 +79,7 @@ public class WhenHandlingCandidateApplicationStatusCommand
         EmailEnvironmentHelper emailEnvironmentHelper,
         GetCandidateApiResponse candidateResponse,
         [Frozen]Mock<ICandidateApiClient<CandidateApiConfiguration>> apiClient,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         [Frozen] Mock<INotificationService> notificationService,
         CandidateApplicationStatusCommandHandler handler)
     {
@@ -130,7 +130,7 @@ public class WhenHandlingCandidateApplicationStatusCommand
         CandidateApplicationStatusCommand request,
         GetCandidateApiResponse candidateResponse,
         [Frozen] Mock<ICandidateApiClient<CandidateApiConfiguration>> apiClient,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         [Frozen] Mock<INotificationService> notificationService,
         CandidateApplicationStatusCommandHandler handler)
     {
@@ -186,7 +186,7 @@ public class WhenHandlingCandidateApplicationStatusCommand
         EmailEnvironmentHelper emailEnvironmentHelper,
         GetCandidateApiResponse candidateResponse,
         [Frozen]Mock<ICandidateApiClient<CandidateApiConfiguration>> apiClient,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         [Frozen] Mock<INotificationService> notificationService,
         CandidateApplicationStatusCommandHandler handler)
     {
@@ -244,7 +244,7 @@ public class WhenHandlingCandidateApplicationStatusCommand
         GetApplicationByReferenceApiResponse apiResponse,
         CandidateApplicationStatusCommand request,
         [Frozen]Mock<ICandidateApiClient<CandidateApiConfiguration>> apiClient,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         CandidateApplicationStatusCommandHandler handler)
     {
         // arrange
@@ -295,7 +295,7 @@ public class WhenHandlingCandidateApplicationStatusCommand
         GetApplicationByReferenceApiResponse apiResponse,
         CandidateApplicationStatusCommand request,
         [Frozen]Mock<ICandidateApiClient<CandidateApiConfiguration>> apiClient,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         CandidateApplicationStatusCommandHandler handler)
     {
         request.ApplicationId = Guid.Empty;

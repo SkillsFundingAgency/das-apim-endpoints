@@ -4,8 +4,6 @@ using SFA.DAS.Notifications.Messages.Commands;
 using SFA.DAS.Recruit.Application.ApplicationReview.Events.ApplicationReviewShared;
 using SFA.DAS.Recruit.Contracts.ApiRequests;
 using SFA.DAS.Recruit.Contracts.ApiResponses;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
 using EmailEnvironmentHelper = SFA.DAS.Recruit.Domain.EmailEnvironmentHelper;
 
 namespace SFA.DAS.Recruit.UnitTests.Application.ApplicationReviews.Command;
@@ -20,7 +18,7 @@ internal class WhenHandlingApplicationReviewSharedCommand
         RecruitUser userApiResponse2,
         RecruitUser userApiResponse3,
         [Frozen] EmailEnvironmentHelper emailEnvironmentHelper,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         [Frozen] Mock<INotificationService> notificationService,
         ApplicationReviewSharedEventHandler handler)
     {

@@ -1,18 +1,16 @@
-﻿using SFA.DAS.Recruit.Application.Report.Query.GenerateReportsById;
+﻿using System;
+using System.Linq;
+using Newtonsoft.Json;
+using SFA.DAS.Recruit.Application.Report.Query.GenerateReportsById;
+using SFA.DAS.Recruit.Domain;
 using SFA.DAS.Recruit.InnerApi.Recruit.Requests.Reports;
 using SFA.DAS.Recruit.InnerApi.Recruit.Responses;
 using SFA.DAS.Recruit.InnerApi.Recruit.Responses.Reports;
 using SFA.DAS.Recruit.InnerApi.Requests;
 using SFA.DAS.Recruit.InnerApi.Responses;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
-
-using SFA.DAS.SharedOuterApi.Types.InnerApi.Requests;
 using SFA.DAS.SharedOuterApi.Types.InnerApi.Requests.Courses;
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using SFA.DAS.Apim.Shared.Interfaces;
-using System;
-using System.Linq;
-using SFA.DAS.Apim.Shared.Models;
 using SFA.DAS.SharedOuterApi.Types.Models;
 using static SFA.DAS.Recruit.InnerApi.Recruit.Responses.Reports.GetGenerateReportResponse;
 
@@ -24,7 +22,7 @@ internal class WhenHandlingGenerateReportByIdQuery
     [Test, MoqAutoData]
     public async Task Handle_WhenNoReportsExist_ReturnsEmptyList(
         Guid reportId,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         [Frozen] Mock<ICandidateApiClient<CandidateApiConfiguration>> candidateApiClient,
         GenerateReportsByReportIdQueryHandler handler)
     {
@@ -55,7 +53,7 @@ internal class WhenHandlingGenerateReportByIdQuery
         Recruit.Domain.Application application,
         GetStandardsListItemResponse courseResponse,
         Address address,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         [Frozen] Mock<ICandidateApiClient<CandidateApiConfiguration>> candidateApiClient,
         [Frozen] Mock<ICoursesApiClient<CoursesApiConfiguration>> coursesApiClientMock,
         GenerateReportsByReportIdQueryHandler handler)
@@ -66,19 +64,19 @@ internal class WhenHandlingGenerateReportByIdQuery
         application.Id = applicationId;
         reviewReport.CandidateId = candidateId;
         application.CandidateId = candidateId;
-        application.Candidate = new Recruit.Domain.Candidate
+        application.Candidate = new Candidate
         {
             FirstName = "John",
             LastName = "Doe"
         };
-        application.EmploymentLocation = new Recruit.Domain.Location
+        application.EmploymentLocation = new Location
         {
             Addresses =
             [
-                new Recruit.Domain.EmploymentAddress
+                new EmploymentAddress
                 {
                     IsSelected = true,
-                    FullAddress = Newtonsoft.Json.JsonConvert.SerializeObject(address)
+                    FullAddress = JsonConvert.SerializeObject(address)
                 }
             ]
         };
@@ -121,7 +119,7 @@ internal class WhenHandlingGenerateReportByIdQuery
         Recruit.Domain.Application application,
         GetStandardsListItemResponse courseResponse,
         Address address,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         [Frozen] Mock<ICandidateApiClient<CandidateApiConfiguration>> candidateApiClient,
         [Frozen] Mock<ICoursesApiClient<CoursesApiConfiguration>> coursesApiClientMock,
         GenerateReportsByReportIdQueryHandler handler)
@@ -132,19 +130,19 @@ internal class WhenHandlingGenerateReportByIdQuery
         application.Id = applicationId;
         reviewReport.CandidateId = candidateId;
         application.CandidateId = candidateId;
-        application.Candidate = new Recruit.Domain.Candidate
+        application.Candidate = new Candidate
         {
             FirstName = "John",
             LastName = "Doe"
         };
-        application.EmploymentLocation = new Recruit.Domain.Location
+        application.EmploymentLocation = new Location
         {
             Addresses =
             [
-                new Recruit.Domain.EmploymentAddress
+                new EmploymentAddress
                 {
                     IsSelected = true,
-                    FullAddress = Newtonsoft.Json.JsonConvert.SerializeObject(address)
+                    FullAddress = JsonConvert.SerializeObject(address)
                 }
             ]
         };

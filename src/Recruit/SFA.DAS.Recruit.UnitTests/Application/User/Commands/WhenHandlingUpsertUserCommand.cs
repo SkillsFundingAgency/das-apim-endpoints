@@ -5,8 +5,6 @@ using SFA.DAS.Apim.Shared.Interfaces;
 using SFA.DAS.Apim.Shared.Models;
 using SFA.DAS.Recruit.Application.User.Commands.UpsertUser;
 using SFA.DAS.Recruit.Contracts.ApiRequests;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
 
 namespace SFA.DAS.Recruit.UnitTests.Application.User.Commands;
 
@@ -15,7 +13,7 @@ public class WhenHandlingUpsertUserCommand
     [Test, MoqAutoData]
     public async Task Then_The_Command_Is_Handled_And_Api_Called(
         UpsertUserCommand command,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         UpsertUserCommandHandler handler)
     {
         // arrange
@@ -38,7 +36,7 @@ public class WhenHandlingUpsertUserCommand
     [Test, MoqAutoData]
     public async Task Then_An_Error_Is_Thrown_Is_The_Call_Is_Unsuccessful(
         UpsertUserCommand command,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         UpsertUserCommandHandler handler)
     {
         // arrange

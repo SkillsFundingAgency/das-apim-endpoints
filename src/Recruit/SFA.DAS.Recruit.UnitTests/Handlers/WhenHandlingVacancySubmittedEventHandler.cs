@@ -9,8 +9,6 @@ using SFA.DAS.Recruit.Contracts.ApiRequests;
 using SFA.DAS.Recruit.Contracts.ApiResponses;
 using SFA.DAS.Recruit.Events;
 using SFA.DAS.Recruit.Handlers;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
 
 namespace SFA.DAS.Recruit.UnitTests.Handlers;
 
@@ -20,7 +18,7 @@ public class WhenHandlingVacancySubmittedEventHandler
     public async Task Then_The_Emails_Are_Returned_And_Passed_To_The_Notification_Service(
         VacancySubmittedEvent @event,
         NotificationEmail email,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> apiClient,
+        [Frozen] Mock<IRecruitApiClient> apiClient,
         [Frozen] Mock<INotificationService> notificationService,
         [Greedy] VacancySubmittedEventHandler sut)
     {
@@ -54,7 +52,7 @@ public class WhenHandlingVacancySubmittedEventHandler
     [Test, MoqAutoData]
     public async Task Then_No_Emails_Are_Sent_When_The_Remote_Call_Fails(
         VacancySubmittedEvent @event,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> apiClient,
+        [Frozen] Mock<IRecruitApiClient> apiClient,
         [Frozen] Mock<INotificationService> notificationService,
         [Frozen] Mock<ILogger<VacancySubmittedEventHandler>> logger,
         [Greedy] VacancySubmittedEventHandler sut)

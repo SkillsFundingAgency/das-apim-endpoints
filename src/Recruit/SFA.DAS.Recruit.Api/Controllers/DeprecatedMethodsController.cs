@@ -13,10 +13,6 @@ using SFA.DAS.Recruit.Data.Models;
 using SFA.DAS.Recruit.Domain.Vacancy;
 using SFA.DAS.Recruit.GraphQL;
 using SFA.DAS.Recruit.GraphQL.RecruitInner.Mappers;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using SFA.DAS.Apim.Shared.Interfaces;
 using StrawberryShake;
 using VacancyStatus = SFA.DAS.Recruit.Domain.Vacancy.VacancyStatus;
 
@@ -199,7 +195,7 @@ public class DeprecatedMethodsController(ILogger<DeprecatedMethodsController> lo
     [ProducesResponseType(typeof(DataResponse<int>), StatusCodes.Status200OK)]
     public async Task<IResult> GetVacancyCountForUser(
         [FromQuery, Required] Guid userId,
-        [FromServices] IRecruitApiClient<RecruitApiConfiguration> recruitApiClient,
+        [FromServices] IRecruitApiClient recruitApiClient,
         CancellationToken cancellationToken)
     {
         var response = await recruitApiClient.Get<DataResponse<int>>(new GetRequest($"/api/vacancies/count/user/{userId}"));

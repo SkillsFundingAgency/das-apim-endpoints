@@ -1,13 +1,11 @@
-﻿using MediatR;
-using System.Threading;
+﻿using System.Threading;
 using System.Threading.Tasks;
+using MediatR;
 using SFA.DAS.Recruit.Contracts.ApiRequests;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
 
 namespace SFA.DAS.Recruit.Application.EmployerProfile.Queries.GetEmployerProfileByLegalEntityId;
 
-public class GetEmployerProfileByLegalEntityIdQueryHandler(IRecruitApiClient<RecruitApiConfiguration> recruitApiClient)
+public class GetEmployerProfileByLegalEntityIdQueryHandler(IRecruitApiClient recruitApiClient)
     : IRequestHandler<GetEmployerProfileByLegalEntityIdQuery, GetEmployerProfileByLegalEntityIdQueryResult>
 {
     public async Task<GetEmployerProfileByLegalEntityIdQueryResult> Handle(GetEmployerProfileByLegalEntityIdQuery request, CancellationToken cancellationToken)

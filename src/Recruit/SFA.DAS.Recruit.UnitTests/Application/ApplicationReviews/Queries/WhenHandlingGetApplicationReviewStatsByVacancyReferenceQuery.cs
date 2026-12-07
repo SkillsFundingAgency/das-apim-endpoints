@@ -1,13 +1,9 @@
 ﻿using SFA.DAS.Recruit.Application.ApplicationReview.Queries.GetApplicationReviewStatsByVacancyReference;
 using SFA.DAS.Recruit.InnerApi.Requests;
 using SFA.DAS.Recruit.InnerApi.Responses;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using SFA.DAS.Apim.Shared.Interfaces;
-using System.Threading;
 
 namespace SFA.DAS.Recruit.UnitTests.Application.ApplicationReviews.Queries;
+
 [TestFixture]
 internal class WhenHandlingGetApplicationReviewStatsByVacancyReferenceQuery
 {
@@ -15,7 +11,7 @@ internal class WhenHandlingGetApplicationReviewStatsByVacancyReferenceQuery
     public async Task Then_The_Query_Is_Handled_And_Data_Returned(
             GetApplicationReviewStatsByVacancyReferenceQuery query,
             GetApplicationReviewsCountApiResponse apiResponse,
-            [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+            [Frozen] Mock<IRecruitApiClient> recruitApiClient,
             GetApplicationReviewStatsByVacancyReferenceQueryHandler handler)
     {
         //Arrange
@@ -36,7 +32,7 @@ internal class WhenHandlingGetApplicationReviewStatsByVacancyReferenceQuery
     public async Task Then_The_Query_Is_Handled_And_Null_Returned(
         GetApplicationReviewStatsByVacancyReferenceQuery query,
         GetApplicationReviewsCountApiResponse apiResponse,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         GetApplicationReviewStatsByVacancyReferenceQueryHandler handler)
     {
         //Arrange

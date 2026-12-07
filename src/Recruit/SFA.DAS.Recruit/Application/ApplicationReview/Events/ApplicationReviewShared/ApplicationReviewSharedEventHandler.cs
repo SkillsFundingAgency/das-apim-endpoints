@@ -1,28 +1,26 @@
 ﻿using System.Collections.Generic;
-using MediatR;
-using SFA.DAS.Notifications.Messages.Commands;
-using SFA.DAS.Recruit.Domain.EmailTemplates;
-using SFA.DAS.Recruit.InnerApi.Recruit.Requests;
-using SFA.DAS.Recruit.InnerApi.Recruit.Responses;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using SFA.DAS.Apim.Shared.Interfaces;
-using SFA.DAS.SharedOuterApi.Types.Models.Messages;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using MediatR;
+using SFA.DAS.Apim.Shared.Interfaces;
+using SFA.DAS.Notifications.Messages.Commands;
 using SFA.DAS.Recruit.Contracts.ApiRequests;
 using SFA.DAS.Recruit.Contracts.ApiResponses;
+using SFA.DAS.Recruit.Domain;
+using SFA.DAS.Recruit.Domain.EmailTemplates;
+using SFA.DAS.SharedOuterApi.Types.Models.Messages;
+using RecruitUser = SFA.DAS.Recruit.Contracts.ApiResponses.RecruitUser;
 
 namespace SFA.DAS.Recruit.Application.ApplicationReview.Events.ApplicationReviewShared;
+
 // <summary>
 // Handles the command to share an application review via email.
 // </summary>
 public class ApplicationReviewSharedEventHandler(
-    IRecruitApiClient<RecruitApiConfiguration> apiClient,
+    IRecruitApiClient apiClient,
     INotificationService notificationService,
-    Domain.EmailEnvironmentHelper helper) : INotificationHandler<ApplicationReviewSharedEvent>
+    EmailEnvironmentHelper helper) : INotificationHandler<ApplicationReviewSharedEvent>
 {
     public async Task Handle(ApplicationReviewSharedEvent request, CancellationToken cancellationToken)
     {

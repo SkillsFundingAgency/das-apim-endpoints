@@ -1,18 +1,13 @@
-﻿using SFA.DAS.Recruit.Application.ApplicationReview.Queries.GetApplicationReviewsByIds;
-using SFA.DAS.Recruit.InnerApi.Requests;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using SFA.DAS.Apim.Shared.Interfaces;
-using SFA.DAS.Apim.Shared.Models;
-using SFA.DAS.SharedOuterApi.Types.Models;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Net;
-using System.Threading;
+using SFA.DAS.Apim.Shared.Models;
+using SFA.DAS.Recruit.Application.ApplicationReview.Queries.GetApplicationReviewsByIds;
+using SFA.DAS.Recruit.InnerApi.Requests;
 using ApplicationReview = SFA.DAS.Recruit.Domain.ApplicationReview;
 
 namespace SFA.DAS.Recruit.UnitTests.Application.ApplicationReviews.Queries;
+
 [TestFixture]
 internal class WhenHandlingGetApplicationReviewsByIdsQuery
 {
@@ -21,7 +16,7 @@ internal class WhenHandlingGetApplicationReviewsByIdsQuery
         Guid applicationId,
         GetApplicationReviewsByIdsQuery query,
             List<ApplicationReview> apiResponse,
-            [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+            [Frozen] Mock<IRecruitApiClient> recruitApiClient,
             GetApplicationReviewsByIdsQueryHandler handler)
     {
         //Arrange
@@ -49,7 +44,7 @@ internal class WhenHandlingGetApplicationReviewsByIdsQuery
         Guid applicationId,
         GetApplicationReviewsByIdsQuery query,
         List<ApplicationReview> apiResponse,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         GetApplicationReviewsByIdsQueryHandler handler)
     {
         //Arrange

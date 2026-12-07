@@ -11,9 +11,7 @@ using SFA.DAS.Recruit.Contracts.ApiRequests;
 using SFA.DAS.Recruit.Contracts.ApiResponses;
 using SFA.DAS.Recruit.Domain.EmailTemplates;
 using SFA.DAS.Recruit.Events;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
 using SFA.DAS.SharedOuterApi.Types.Extensions;
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
 using AvailableWhere = SFA.DAS.SharedOuterApi.Types.Domain.AvailableWhere;
 
 namespace SFA.DAS.Recruit.Handlers;
@@ -21,7 +19,7 @@ namespace SFA.DAS.Recruit.Handlers;
 public class ApplicationSubmittedEventHandler(
     IMediator mediator,
     ILogger<ApplicationSubmittedEventHandler> logger,
-    IRecruitApiClient<RecruitApiConfiguration> apiClient,
+    IRecruitApiClient apiClient,
     Domain.EmailEnvironmentHelper emailHelper,
     INotificationService notificationService) : INotificationHandler<ApplicationSubmittedEvent>
 {

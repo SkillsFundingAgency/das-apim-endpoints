@@ -8,8 +8,6 @@ using SFA.DAS.Recruit.Contracts.ApiRequests;
 using SFA.DAS.Recruit.Contracts.ApiResponses;
 using SFA.DAS.Recruit.Events;
 using SFA.DAS.Recruit.Handlers;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
 using EmailEnvironmentHelper = SFA.DAS.Recruit.Domain.EmailEnvironmentHelper;
 
 namespace SFA.DAS.Recruit.UnitTests.Handlers;
@@ -20,7 +18,7 @@ public class WhenHandlingApplicationSubmittedEventHandler
     public async Task Nothing_Happens_When_The_Vacancy_Is_Not_Found(
         ApplicationSubmittedEvent @event,
         [Frozen] Mock<IMediator> mediator,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> apiClient,
+        [Frozen] Mock<IRecruitApiClient> apiClient,
         [Frozen] Mock<INotificationService> notificationService,
         [Greedy] ApplicationSubmittedEventHandler sut)
     {
@@ -46,7 +44,7 @@ public class WhenHandlingApplicationSubmittedEventHandler
         ApplicationSubmittedEvent @event,
         GetVacancyByIdQueryResult vacancyResponse,
         [Frozen] Mock<IMediator> mediator,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> apiClient,
+        [Frozen] Mock<IRecruitApiClient> apiClient,
         [Frozen] Mock<INotificationService> notificationService,
         [Greedy] ApplicationSubmittedEventHandler sut)
     {
@@ -69,7 +67,7 @@ public class WhenHandlingApplicationSubmittedEventHandler
         ApplicationSubmittedEvent @event,
         GetVacancyByIdQueryResult vacancyResponse,
         [Frozen] Mock<IMediator> mediator,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> apiClient,
+        [Frozen] Mock<IRecruitApiClient> apiClient,
         [Frozen] Mock<INotificationService> notificationService,
         [Greedy] ApplicationSubmittedEventHandler sut)
     {
@@ -116,7 +114,7 @@ public class WhenHandlingApplicationSubmittedEventHandler
         ApplicationSubmittedEvent @event,
         GetVacancyByIdQueryResult vacancyResponse,
         [Frozen] Mock<IMediator> mediator,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> apiClient,
+        [Frozen] Mock<IRecruitApiClient> apiClient,
         [Frozen] Mock<INotificationService> notificationService,
         [Frozen] EmailEnvironmentHelper emailHelper,
         [Greedy] ApplicationSubmittedEventHandler sut)
@@ -180,7 +178,7 @@ public class WhenHandlingApplicationSubmittedEventHandler
         ApplicationSubmittedEvent @event,
         GetVacancyByIdQueryResult vacancyResponse,
         [Frozen] Mock<IMediator> mediator,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> apiClient,
+        [Frozen] Mock<IRecruitApiClient> apiClient,
         [Frozen] Mock<INotificationService> notificationService,
         [Frozen] EmailEnvironmentHelper emailHelper,
         [Greedy] ApplicationSubmittedEventHandler sut)

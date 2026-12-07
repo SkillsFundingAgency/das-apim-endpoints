@@ -1,15 +1,13 @@
-using MediatR;
-using SFA.DAS.Recruit.InnerApi.Requests;
-using SFA.DAS.Recruit.InnerApi.Responses;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
+using MediatR;
+using SFA.DAS.Recruit.InnerApi.Requests;
+using SFA.DAS.Recruit.InnerApi.Responses;
 
 namespace SFA.DAS.Recruit.Application.User.Queries.GetUserByEmail;
 
-public class GetUserByEmailQueryHandler(IRecruitApiClient<RecruitApiConfiguration> apiClient) : IRequestHandler<GetUserByEmailQuery, GetUserByEmailQueryResult>
+public class GetUserByEmailQueryHandler(IRecruitApiClient apiClient) : IRequestHandler<GetUserByEmailQuery, GetUserByEmailQueryResult>
 {
     public async Task<GetUserByEmailQueryResult> Handle(GetUserByEmailQuery request, CancellationToken cancellationToken)
     {

@@ -1,14 +1,14 @@
-﻿using MediatR;
+﻿using System.Threading;
+using System.Threading.Tasks;
+using MediatR;
 using SFA.DAS.Recruit.InnerApi.Requests;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
-
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace SFA.DAS.Recruit.Application.ApplicationReview.Queries.GetApplicationReviewById;
+
 public class GetApplicationReviewByIdQueryHandler(
-    IRecruitApiClient<RecruitApiConfiguration> recruitApiClient,
+    IRecruitApiClient recruitApiClient,
     ICandidateApiClient<CandidateApiConfiguration> candidateApiClient) : IRequestHandler<GetApplicationReviewByIdQuery, GetApplicationReviewByIdQueryResult>
 {
     public async Task<GetApplicationReviewByIdQueryResult> Handle(GetApplicationReviewByIdQuery request, CancellationToken cancellationToken)

@@ -13,15 +13,13 @@ using SFA.DAS.Recruit.Contracts.ApiRequests;
 using SFA.DAS.Recruit.Contracts.ApiResponses;
 using SFA.DAS.Recruit.GraphQL;
 using SFA.DAS.Recruit.GraphQL.RecruitInner.Mappers;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
 using StrawberryShake;
 
 namespace SFA.DAS.Recruit.Application.VacancyReview.Commands.UpsertVacancyReview;
 
 public class UpsertVacancyReviewCommandHandler(
     ILogger<UpsertVacancyReviewCommandHandler> logger,
-    IRecruitApiClient<RecruitApiConfiguration> apiClient,
+    IRecruitApiClient apiClient,
     IRecruitGqlClient recruitGqlClient,
     INotificationService notificationService) : IRequestHandler<UpsertVacancyReviewCommand>
 {

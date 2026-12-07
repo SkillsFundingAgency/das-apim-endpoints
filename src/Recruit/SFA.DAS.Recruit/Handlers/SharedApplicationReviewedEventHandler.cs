@@ -7,14 +7,12 @@ using SFA.DAS.Apim.Shared.Extensions;
 using SFA.DAS.Recruit.Contracts.ApiRequests;
 using SFA.DAS.Recruit.Contracts.ApiResponses;
 using SFA.DAS.Recruit.Events;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
 
 namespace SFA.DAS.Recruit.Handlers;
 
 public class SharedApplicationReviewedEventHandler(
     ILogger<SharedApplicationReviewedEventHandler> logger,
-    IRecruitApiClient<RecruitApiConfiguration> apiClient) : INotificationHandler<SharedApplicationReviewedEvent>
+    IRecruitApiClient apiClient) : INotificationHandler<SharedApplicationReviewedEvent>
 {
     public async Task Handle(SharedApplicationReviewedEvent @event, CancellationToken cancellationToken)
     {
