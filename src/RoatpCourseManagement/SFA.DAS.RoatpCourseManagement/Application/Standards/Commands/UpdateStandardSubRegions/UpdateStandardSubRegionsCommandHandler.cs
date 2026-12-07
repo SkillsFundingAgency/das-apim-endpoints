@@ -11,15 +11,19 @@ using System.Threading.Tasks;
 using SFA.DAS.RoatpCourseManagement.InnerApi.Requests;
 using SFA.DAS.RoatpCourseManagement.InnerApi.Models.DeleteProviderCourseLocations;
 using SFA.DAS.RoatpCourseManagement.Application.Locations.Queries.GetAllProviderLocations;
+using SFA.DAS.RoatpCourseManagement.Infrastructure;
 
 namespace SFA.DAS.Roatp.CourseManagement.Application.Standards.Commands.UpdateStandardSubRegions
 {
     public class UpdateStandardSubRegionsCommandHandler : IRequestHandler<UpdateStandardSubRegionsCommand, HttpStatusCode>
     {
         private readonly IRoatpCourseManagementApiClient<RoatpV2ApiConfiguration> _innerApiClient;
-        public UpdateStandardSubRegionsCommandHandler(IRoatpCourseManagementApiClient<RoatpV2ApiConfiguration> innerApiClient)
+        private readonly IRoatpCMApiRestClient _roatpCmApiRestClient;
+
+        public UpdateStandardSubRegionsCommandHandler(IRoatpCourseManagementApiClient<RoatpV2ApiConfiguration> innerApiClient, IRoatpCMApiRestClient roatpCmApiRestClient)
         {
             _innerApiClient = innerApiClient;
+            _roatpCmApiRestClient = roatpCmApiRestClient;
         }
         public async Task<HttpStatusCode> Handle(UpdateStandardSubRegionsCommand command, CancellationToken cancellationToken)
         {
@@ -30,7 +34,7 @@ namespace SFA.DAS.Roatp.CourseManagement.Application.Standards.Commands.UpdateSt
             {
                 await CreateProviderLocations(command, newSubregionIdsToAdd);
             }
-            await DeleteExistingProviderCourseLocationRegions(command);
+            await DeleteExistingProviderCourseLocationRegions(command, cancellationToken);
             await CreateProviderCourseLocationRegions(command);
             await CleanUpUnusedProviderLocations(command);
 
@@ -66,17 +70,17 @@ namespace SFA.DAS.Roatp.CourseManagement.Application.Standards.Commands.UpdateSt
             await _innerApiClient.PostWithResponseCode<ProviderCourseLocationBulkInsertRequest>(providerCourseLocationBulkInsertRequest, false);
         }
 
-        private async Task DeleteExistingProviderCourseLocationRegions(UpdateStandardSubRegionsCommand command)
+        private async Task DeleteExistingProviderCourseLocationRegions(UpdateStandardSubRegionsCommand command, CancellationToken cancellationToken)
         {
-            var providerCourseLocationsBulkDeleteRequest = new ProviderCourseLocationsBulkDeleteRequest
-            {
-                Ukprn = command.Ukprn,
-                LarsCode = command.LarsCode,
-                UserId = command.UserId,
-                UserDisplayName = command.UserDisplayName,
-                DeleteProviderCourseLocationOption = DeleteProviderCourseLocationOption.DeleteEmployerLocations
-            };
-            await _innerApiClient.Delete(providerCourseLocationsBulkDeleteRequest);
+            var response = await _roatpCmApiRestClient.BulkDeleteProviderCourseLocations(
+                command.Ukprn,
+                command.LarsCode,
+                DeleteProviderCourseLocationOption.DeleteEmployerLocations,
+                command.UserId,
+                command.UserDisplayName,
+                cancellationToken);
+
+            response.EnsureSuccessStatusCode();
         }
 
         private async Task CreateProviderLocations(UpdateStandardSubRegionsCommand command, List<int> newSubregionIdsToAdd)

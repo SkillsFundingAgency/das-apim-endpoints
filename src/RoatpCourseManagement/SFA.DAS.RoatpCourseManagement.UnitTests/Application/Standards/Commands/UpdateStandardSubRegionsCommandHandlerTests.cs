@@ -3,12 +3,16 @@ using System.Threading;
 using System.Threading.Tasks;
 using AutoFixture.NUnit3;
 using FluentAssertions;
+using FluentAssertions.Execution;
 using Moq;
+using IApiResponse = Refit.IApiResponse;
 using NUnit.Framework;
 using SFA.DAS.Roatp.CourseManagement.Application.Standards.Commands.UpdateStandardSubRegions;
 using SFA.DAS.Roatp.CourseManagement.InnerApi.Requests;
 using SFA.DAS.RoatpCourseManagement.Application.Locations.Queries.GetAllProviderLocations;
+using SFA.DAS.RoatpCourseManagement.Infrastructure;
 using SFA.DAS.RoatpCourseManagement.InnerApi.Models;
+using SFA.DAS.RoatpCourseManagement.InnerApi.Models.DeleteProviderCourseLocations;
 using SFA.DAS.RoatpCourseManagement.InnerApi.Requests;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
 
@@ -23,8 +27,9 @@ namespace SFA.DAS.RoatpCourseManagement.UnitTests.Application.Standards.Commands
     public class UpdateStandardSubRegionsCommandHandlerTests
     {
         [Test, MoqAutoData]
-        public async Task Handle_CallsApiClient(
+        public async Task WhenUpdatingStandardSubRegions_ThenUpdatesLocations(
             [Frozen] Mock<IRoatpCourseManagementApiClient<RoatpV2ApiConfiguration>> apiClientMock,
+            [Frozen] Mock<IRoatpCMApiRestClient> roatpCmApiRestClientMock,
             UpdateStandardSubRegionsCommandHandler sut,
             UpdateStandardSubRegionsCommand command,
             CancellationToken cancellationToken,
@@ -33,20 +38,31 @@ namespace SFA.DAS.RoatpCourseManagement.UnitTests.Application.Standards.Commands
             apiClientMock.Setup(a => a.Get<List<ProviderLocationModel>>(It.IsAny<GetAllProviderLocationsQuery>())).ReturnsAsync(apiResponse);
             apiClientMock.Setup(a => a.PostWithResponseCode<ProviderLocationsBulkInsertRequest>(It.IsAny<ProviderLocationsBulkInsertRequest>(), false)).ReturnsAsync(new ApiResponse<ProviderLocationsBulkInsertRequest>(null, System.Net.HttpStatusCode.OK, null));
             apiClientMock.Setup(a => a.PostWithResponseCode<ProviderCourseLocationBulkInsertRequest>(It.IsAny<ProviderCourseLocationBulkInsertRequest>(), false)).ReturnsAsync(new ApiResponse<ProviderCourseLocationBulkInsertRequest>(null, System.Net.HttpStatusCode.OK, null));
+            roatpCmApiRestClientMock
+                .Setup(client => client.BulkDeleteProviderCourseLocations(command.Ukprn, command.LarsCode, DeleteProviderCourseLocationOption.DeleteEmployerLocations, command.UserId, command.UserDisplayName, cancellationToken))
+                .ReturnsAsync(CreateApiResponse());
 
             var result = await sut.Handle(command, cancellationToken);
 
-            apiClientMock.Verify(a => a.Get<List<ProviderLocationModel>>(It.IsAny<GetAllProviderLocationsQuery>()), Times.Once);
-            apiClientMock.Verify(a => a.PostWithResponseCode<ProviderLocationsBulkInsertRequest>(It.IsAny<ProviderLocationsBulkInsertRequest>(), false), Times.Once);
-            apiClientMock.Verify(a => a.Delete(It.IsAny<ProviderCourseLocationsBulkDeleteRequest>()), Times.Once);
-            apiClientMock.Verify(a => a.PostWithResponseCode<ProviderCourseLocationBulkInsertRequest>(It.IsAny<ProviderCourseLocationBulkInsertRequest>(), false), Times.Once);
-            apiClientMock.Verify(a => a.Delete(It.IsAny<ProviderLocationBulkDeleteRequest>()), Times.Once);
-
-            Assert.That(result, Is.Not.Null);
+            using (new AssertionScope())
+            {
+                apiClientMock.Verify(a => a.Get<List<ProviderLocationModel>>(It.IsAny<GetAllProviderLocationsQuery>()), Times.Once);
+                apiClientMock.Verify(a => a.PostWithResponseCode<ProviderLocationsBulkInsertRequest>(It.IsAny<ProviderLocationsBulkInsertRequest>(), false), Times.Once);
+                roatpCmApiRestClientMock.Verify(client => client.BulkDeleteProviderCourseLocations(
+                    command.Ukprn,
+                    command.LarsCode,
+                    DeleteProviderCourseLocationOption.DeleteEmployerLocations,
+                    command.UserId,
+                    command.UserDisplayName,
+                    cancellationToken), Times.Once);
+                apiClientMock.Verify(a => a.PostWithResponseCode<ProviderCourseLocationBulkInsertRequest>(It.IsAny<ProviderCourseLocationBulkInsertRequest>(), false), Times.Once);
+                apiClientMock.Verify(a => a.Delete(It.IsAny<ProviderLocationBulkDeleteRequest>()), Times.Once);
+                result.Should().Be(System.Net.HttpStatusCode.NoContent);
+            }
         }
 
         [Test, MoqAutoData]
-        public void Handle_CallsApiClient_ReturnException(
+        public void WhenUpdatingStandardSubRegions_AndProviderLocationsCannotBeLoaded_ThenThrows(
            [Frozen] Mock<IRoatpCourseManagementApiClient<RoatpV2ApiConfiguration>> apiClientMock,
            UpdateStandardSubRegionsCommandHandler sut,
            UpdateStandardSubRegionsCommand command,
@@ -55,9 +71,19 @@ namespace SFA.DAS.RoatpCourseManagement.UnitTests.Application.Standards.Commands
         {
             apiClientMock.Setup(a => a.Get<List<ProviderLocationModel>>(It.IsAny<GetAllProviderLocationsQuery>())).Throws(expectedException);
 
-            var actualException = Assert.ThrowsAsync<HttpRequestContentException>(() => sut.Handle(command, cancellationToken));
+            using (new AssertionScope())
+            {
+                var actualException = Assert.ThrowsAsync<HttpRequestContentException>(() => sut.Handle(command, cancellationToken));
+                actualException.Should().Be(expectedException);
+            }
+        }
 
-            actualException.Should().Be(expectedException);
+        private static IApiResponse CreateApiResponse()
+        {
+            Mock<IApiResponse> response = new();
+            response.Setup(apiResponse => apiResponse.IsSuccessStatusCode).Returns(true);
+            response.Setup(apiResponse => apiResponse.StatusCode).Returns(System.Net.HttpStatusCode.NoContent);
+            return response.Object;
         }
     }
 }
