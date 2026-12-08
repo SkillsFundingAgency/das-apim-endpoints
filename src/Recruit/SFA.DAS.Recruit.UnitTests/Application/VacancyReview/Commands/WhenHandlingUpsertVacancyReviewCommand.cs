@@ -31,7 +31,7 @@ public class WhenHandlingUpsertVacancyReviewCommand
         [Greedy] UpsertVacancyReviewCommandHandler sut)
     {
         // arrange
-        command.VacancyReview.VacancyReference = vacancyReference.ToString();
+        command.VacancyReview.VacancyReference = vacancyReference;
         command.VacancyReview.Status = ReviewStatus.New;
         
         vacancy.Setup(x => x.Id).Returns(vacancyId);
@@ -83,7 +83,7 @@ public class WhenHandlingUpsertVacancyReviewCommand
         [Greedy] UpsertVacancyReviewCommandHandler sut)
     {
         // arrange
-        command.VacancyReview.VacancyReference = vacancyReference.ToString();
+        command.VacancyReview.VacancyReference = vacancyReference;
         command.VacancyReview.Status = ReviewStatus.New;
         
         vacancy.Setup(x => x.Id).Returns(vacancyId);

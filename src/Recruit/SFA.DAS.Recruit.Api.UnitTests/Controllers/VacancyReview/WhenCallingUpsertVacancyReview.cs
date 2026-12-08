@@ -19,6 +19,7 @@ public class WhenCallingUpsertVacancyReview
     {
         // arrange
         sut.AddControllerContext();
+        vacancyReview.ManualOutcome = null;
         
         // act
         var actual = await sut.UpsertVacancyReview(id, vacancyReview) as CreatedResult;

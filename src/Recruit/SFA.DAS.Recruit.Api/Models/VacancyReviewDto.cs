@@ -75,7 +75,7 @@ public class VacancyReviewDto
             CreatedDate = source.CreatedDate,
             DismissedAutomatedQaOutcomeIndicators = [.. source.DismissedAutomatedQaOutcomeIndicators],
             Id = source.Id,
-            ManualOutcome = source.ManualOutcome,
+            ManualOutcome = source.ManualOutcome?.ToString(),
             ManualQaComment = source.ManualQaComment,
             ManualQaFieldIndicators = [.. source.ManualQaFieldIndicators],
             OwnerType = source.OwnerType.ToString().ToEnum<OwnerType>(),
@@ -88,7 +88,7 @@ public class VacancyReviewDto
             SubmittedByUserId = source.SubmittedByUserId.ToString(),
             Ukprn = (int)source.Ukprn,
             UpdatedFieldIdentifiers = [.. source.UpdatedFieldIdentifiers],
-            VacancyReference = ParseVacancyReference(source.VacancyReference),
+            VacancyReference = source.VacancyReference,
             VacancySnapshot = source.VacancySnapshot,
             VacancyTitle =  source.VacancyTitle,
         };
@@ -126,7 +126,7 @@ public class VacancyReviewDto
             CreatedDate = source.CreatedDate,
             DismissedAutomatedQaOutcomeIndicators = [.. source.DismissedAutomatedQaOutcomeIndicators],
             Id = source.Id,
-            ManualOutcome = source.ManualOutcome,
+            ManualOutcome = source.ManualOutcome?.ToEnum<ManualQaOutcome>(),
             ManualQaComment = source.ManualQaComment,
             ManualQaFieldIndicators = [.. source.ManualQaFieldIndicators],
             OwnerType = source.OwnerType.ToString().ToEnum<Contracts.ApiResponses.OwnerType>(),
@@ -139,22 +139,9 @@ public class VacancyReviewDto
             SubmittedByUserId = Guid.TryParse(source.SubmittedByUserId, out var submittedByUserId) ? submittedByUserId : Guid.Empty,
             Ukprn = source.Ukprn,
             UpdatedFieldIdentifiers = [.. source.UpdatedFieldIdentifiers],
-            VacancyReference = source.VacancyReference.ToString(),
+            VacancyReference = source.VacancyReference,
             VacancySnapshot = source.VacancySnapshot,
             VacancyTitle =  source.VacancyTitle,
         };
-    }
-
-    private static long ParseVacancyReference(string? reference)
-    {
-        if (string.IsNullOrWhiteSpace(reference))
-            return 0;
-
-        reference = reference.ToUpperInvariant();
-
-        return reference.StartsWith("VAC") &&
-               long.TryParse(reference.AsSpan(3), out var result)
-            ? result
-            : 0;
     }
 }

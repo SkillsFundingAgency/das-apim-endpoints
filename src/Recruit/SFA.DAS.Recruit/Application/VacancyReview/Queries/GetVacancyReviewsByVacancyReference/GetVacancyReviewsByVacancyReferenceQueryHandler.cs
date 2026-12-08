@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
@@ -12,11 +13,15 @@ namespace SFA.DAS.Recruit.Application.VacancyReview.Queries.GetVacancyReviewsByV
 public class GetVacancyReviewsByVacancyReferenceQueryHandler(IRecruitApiClient recruitApiClient)
     : IRequestHandler<GetVacancyReviewsByVacancyReferenceQuery, GetVacancyReviewsByVacancyReferenceQueryResult>
 {
-    public async Task<GetVacancyReviewsByVacancyReferenceQueryResult> Handle(GetVacancyReviewsByVacancyReferenceQuery request, CancellationToken cancellationToken)
+    public async Task<GetVacancyReviewsByVacancyReferenceQueryResult> Handle(GetVacancyReviewsByVacancyReferenceQuery query, CancellationToken cancellationToken)
     {
-        var status = request.Status is null ? null : new List<ReviewStatus> { request.Status.ToEnum<ReviewStatus>() };
-        var response = await recruitApiClient.GetWithResponseCode<List<Contracts.ApiResponses.VacancyReview>>(
-            new GetVacanciesByVacancyReferenceReviewsApiRequest($"{request.VacancyReference}", status, request.ManualOutcome, request.IncludeNoStatus));
+        var status = query.Status is null ? null : new List<ReviewStatus> { query.Status.ToEnum<ReviewStatus>() };
+        var request = new GetVacanciesByVacancyReferenceReviewsApiRequest(
+            $"{query.VacancyReference}",
+            status,
+            query.ManualOutcome?.Select(x => x.ToEnum<ManualQaOutcome>()).ToList(),
+            query.IncludeNoStatus);
+        var response = await recruitApiClient.GetWithResponseCode<List<Contracts.ApiResponses.VacancyReview>>(request);
 
         return new GetVacancyReviewsByVacancyReferenceQueryResult
         {

@@ -22,7 +22,7 @@ public class WhenCallingGetVacancyReviewById
         // arrange
         var fixture = new Fixture();
         var vacancyReference = fixture.Create<long>();
-        queryResult.VacancyReview!.VacancyReference = $"VAC{vacancyReference}";
+        queryResult.VacancyReview!.VacancyReference = vacancyReference;
         mediator
             .Setup(x => x.Send(It.Is<GetVacancyReviewQuery>(c => c.Id == id), It.IsAny<CancellationToken>()))
             .ReturnsAsync(queryResult);

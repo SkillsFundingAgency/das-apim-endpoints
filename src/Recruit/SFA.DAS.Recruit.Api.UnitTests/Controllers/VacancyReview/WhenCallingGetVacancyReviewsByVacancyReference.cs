@@ -26,7 +26,7 @@ public class WhenCallingGetVacancyReviewsByVacancyReference
     {
         // arrange
         var fixture = new Fixture();
-        innerResponses.ForEach(r => r.VacancyReference = $"VAC{fixture.Create<long>()}");
+        innerResponses.ForEach(r => r.VacancyReference = fixture.Create<long>());
         
         mediator
             .Setup(x => x.Send(It.Is<GetVacancyReviewsByVacancyReferenceQuery>(c => 
