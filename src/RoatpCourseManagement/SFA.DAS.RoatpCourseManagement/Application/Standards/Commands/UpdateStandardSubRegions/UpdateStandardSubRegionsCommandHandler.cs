@@ -72,7 +72,7 @@ namespace SFA.DAS.Roatp.CourseManagement.Application.Standards.Commands.UpdateSt
 
         private async Task DeleteExistingProviderCourseLocationRegions(UpdateStandardSubRegionsCommand command, CancellationToken cancellationToken)
         {
-            var response = await _roatpCmApiRestClient.BulkDeleteProviderCourseLocations(
+            Refit.ApiResponse<object> response = await _roatpCmApiRestClient.BulkDeleteProviderCourseLocations(
                 command.Ukprn,
                 command.LarsCode,
                 DeleteProviderCourseLocationOption.DeleteEmployerLocations,
@@ -80,7 +80,7 @@ namespace SFA.DAS.Roatp.CourseManagement.Application.Standards.Commands.UpdateSt
                 command.UserDisplayName,
                 cancellationToken);
 
-            response.EnsureSuccessStatusCode();
+            await response.EnsureSuccessStatusCodeAsync();
         }
 
         private async Task CreateProviderLocations(UpdateStandardSubRegionsCommand command, List<int> newSubregionIdsToAdd)

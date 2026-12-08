@@ -1,11 +1,11 @@
 using System.Collections.Generic;
+using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using AutoFixture.NUnit4;
 using FluentAssertions;
 using FluentAssertions.Execution;
 using Moq;
-using IApiResponse = Refit.IApiResponse;
 using NUnit.Framework;
 using SFA.DAS.Roatp.CourseManagement.Application.Standards.Commands.UpdateStandardSubRegions;
 using SFA.DAS.Roatp.CourseManagement.InnerApi.Requests;
@@ -78,12 +78,15 @@ namespace SFA.DAS.RoatpCourseManagement.UnitTests.Application.Standards.Commands
             }
         }
 
-        private static IApiResponse CreateApiResponse()
+        private static Refit.ApiResponse<object> CreateApiResponse()
         {
-            Mock<IApiResponse> response = new();
-            response.Setup(apiResponse => apiResponse.IsSuccessStatusCode).Returns(true);
-            response.Setup(apiResponse => apiResponse.StatusCode).Returns(System.Net.HttpStatusCode.NoContent);
-            return response.Object;
+            HttpRequestMessage request = new(HttpMethod.Delete, "https://localhost/");
+            HttpResponseMessage httpResponse = new(System.Net.HttpStatusCode.NoContent)
+            {
+                RequestMessage = request
+            };
+
+            return new Refit.ApiResponse<object>(request, httpResponse, content: null, new Refit.RefitSettings());
         }
     }
 }

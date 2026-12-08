@@ -1,5 +1,6 @@
 using System;
 using System.Net;
+using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using AutoFixture.NUnit4;
@@ -7,11 +8,9 @@ using FluentAssertions;
 using FluentAssertions.Execution;
 using Moq;
 using NUnit.Framework;
-using SFA.DAS.Apim.Shared.Exceptions;
 using SFA.DAS.RoatpCourseManagement.Application.Standards.Commands.BulkDeleteProviderCourseLocations;
 using SFA.DAS.RoatpCourseManagement.Infrastructure;
 using SFA.DAS.Testing.AutoFixture;
-using IApiResponse = Refit.IApiResponse;
 
 namespace SFA.DAS.RoatpCourseManagement.UnitTests.Application.Standards.Commands
 {
@@ -40,7 +39,7 @@ namespace SFA.DAS.RoatpCourseManagement.UnitTests.Application.Standards.Commands
         }
 
         [Test, MoqAutoData]
-        public async Task WhenBulkDeletingProviderCourseLocations_AndApiReturnsError_ThenThrowsApiResponseException(
+        public async Task WhenBulkDeletingProviderCourseLocations_AndApiReturnsError_ThenThrowsApiException(
             [Frozen] Mock<IRoatpCMApiRestClient> apiClientMock,
             BulkDeleteProviderCourseLocationsCommandHandler sut,
             BulkDeleteProviderCourseLocationsCommand command)
@@ -53,7 +52,7 @@ namespace SFA.DAS.RoatpCourseManagement.UnitTests.Application.Standards.Commands
 
             using (new AssertionScope())
             {
-                await action.Should().ThrowAsync<ApiResponseException>();
+                await action.Should().ThrowAsync<Refit.ApiException>();
                 apiClientMock.Verify(client => client.BulkDeleteProviderCourseLocations(
                     command.Ukprn,
                     command.LarsCode,
@@ -64,13 +63,15 @@ namespace SFA.DAS.RoatpCourseManagement.UnitTests.Application.Standards.Commands
             }
         }
 
-        private static IApiResponse CreateApiResponse(bool isSuccess, HttpStatusCode statusCode = HttpStatusCode.NoContent)
+        private static Refit.ApiResponse<object> CreateApiResponse(bool isSuccess, HttpStatusCode statusCode = HttpStatusCode.NoContent)
         {
-            Mock<IApiResponse> response = new();
-            response.Setup(apiResponse => apiResponse.IsSuccessStatusCode).Returns(isSuccess);
-            response.Setup(apiResponse => apiResponse.StatusCode).Returns(statusCode);
-            response.Setup(apiResponse => apiResponse.ReasonPhrase).Returns(statusCode.ToString());
-            return response.Object;
+            HttpRequestMessage request = new(HttpMethod.Delete, "https://localhost/");
+            HttpResponseMessage httpResponse = new(isSuccess ? HttpStatusCode.NoContent : statusCode)
+            {
+                RequestMessage = request
+            };
+
+            return new Refit.ApiResponse<object>(request, httpResponse, content: null, new Refit.RefitSettings());
         }
     }
 }

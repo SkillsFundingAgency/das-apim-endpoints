@@ -16,7 +16,7 @@ namespace SFA.DAS.RoatpCourseManagement.Application.Standards.Commands.BulkDelet
 
         public async Task<Unit> Handle(BulkDeleteProviderCourseLocationsCommand request, CancellationToken cancellationToken)
         {
-            var response = await _roatpCmApiRestClient.BulkDeleteProviderCourseLocations(
+            Refit.ApiResponse<object> response = await _roatpCmApiRestClient.BulkDeleteProviderCourseLocations(
                 request.Ukprn,
                 request.LarsCode,
                 request.DeleteProviderCourseLocationOption,
@@ -24,7 +24,7 @@ namespace SFA.DAS.RoatpCourseManagement.Application.Standards.Commands.BulkDelet
                 request.UserDisplayName,
                 cancellationToken);
 
-            response.EnsureSuccessStatusCode();
+            await response.EnsureSuccessStatusCodeAsync();
 
             return Unit.Value;
         }

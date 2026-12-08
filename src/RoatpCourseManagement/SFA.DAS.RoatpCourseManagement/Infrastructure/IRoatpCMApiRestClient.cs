@@ -8,7 +8,7 @@ namespace SFA.DAS.RoatpCourseManagement.Infrastructure;
 public interface IRoatpCMApiRestClient
 {
     [Delete("/providers/{ukprn}/courses/{larsCode}/locations")]
-    Task<IApiResponse> BulkDeleteProviderCourseLocations(
+    Task<ApiResponse<object>> BulkDeleteProviderCourseLocations(
         int ukprn,
         string larsCode,
         [Query] DeleteProviderCourseLocationOption options,
