@@ -5,7 +5,6 @@ using FluentAssertions.Execution;
 using MediatR;
 using Moq;
 using SFA.DAS.AdminRoatp.Application.Commands.RemoveProviderRestrictedApprenticeship;
-using IApiResponse = Refit.IApiResponse;
 using SFA.DAS.AdminRoatp.Infrastructure;
 using SFA.DAS.AdminRoatp.InnerApi.Models;
 using SFA.DAS.AdminRoatp.InnerApi.Requests;
@@ -143,7 +142,7 @@ public class RemoveProviderRestrictedApprenticeshipCommandHandlerTests
     }
 
     [Test, MoqAutoData]
-    public async Task WhenDeletingProviderAllowedCourse_AndApiReturnsError_ThenThrowsApiResponseException(
+    public async Task WhenDeletingProviderAllowedCourse_AndApiReturnsError_ThenThrowsApiException(
         [Frozen] Mock<IRoatpCourseManagementApiClient<RoatpV2ApiConfiguration>> apiClientMock,
         [Frozen] Mock<IRoatpCMApiRestClient> roatpCmApiRestClientMock,
         [Greedy] RemoveProviderRestrictedApprenticeshipCommandHandler sut,
@@ -167,7 +166,7 @@ public class RemoveProviderRestrictedApprenticeshipCommandHandlerTests
         // Assert
         using (new AssertionScope())
         {
-            await action.Should().ThrowAsync<ApiResponseException>();
+            await action.Should().ThrowAsync<Refit.ApiException>();
             roatpCmApiRestClientMock.Verify(x => x.DeleteProviderAllowedCourse(
                 command.Ukprn,
                 command.LarsCode,
@@ -178,12 +177,14 @@ public class RemoveProviderRestrictedApprenticeshipCommandHandlerTests
         }
     }
 
-    private static IApiResponse CreateApiResponse(bool isSuccess, HttpStatusCode statusCode = HttpStatusCode.NoContent)
+    private static Refit.ApiResponse<object> CreateApiResponse(bool isSuccess, HttpStatusCode statusCode = HttpStatusCode.NoContent)
     {
-        Mock<IApiResponse> response = new();
-        response.Setup(x => x.IsSuccessStatusCode).Returns(isSuccess);
-        response.Setup(x => x.StatusCode).Returns(statusCode);
-        response.Setup(x => x.ReasonPhrase).Returns(statusCode.ToString());
-        return response.Object;
+        HttpRequestMessage request = new(HttpMethod.Delete, "https://localhost/");
+        HttpResponseMessage httpResponse = new(isSuccess ? HttpStatusCode.NoContent : statusCode)
+        {
+            RequestMessage = request
+        };
+
+        return new Refit.ApiResponse<object>(request, httpResponse, content: null!, new Refit.RefitSettings());
     }
 }
