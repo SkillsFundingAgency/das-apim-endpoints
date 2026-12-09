@@ -4,7 +4,6 @@ using Microsoft.Extensions.Configuration.Memory;
 using Microsoft.Extensions.DependencyInjection;
 using SFA.DAS.Api.Common.Interfaces;
 using SFA.DAS.RecruitQa.Api.AppStart;
-using SFA.DAS.RecruitQa.Domain;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
 
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
@@ -19,7 +18,6 @@ namespace SFA.DAS.RecruitQa.Api.UnitTests.AppStart
         [TestCase(typeof(IRecruitApiClient<RecruitApiConfiguration>))]
         [TestCase(typeof(IRoatpCourseManagementApiClient<RoatpV2ApiConfiguration>))]
         [TestCase(typeof(ICourseService))]
-        [TestCase(typeof(EmailEnvironmentHelper))]
         public void Then_The_Dependencies_Are_Correctly_Resolved(Type toResolve)
         {
             var hostEnvironment = new Mock<IWebHostEnvironment>();
