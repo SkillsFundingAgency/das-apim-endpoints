@@ -18,13 +18,11 @@ using SFA.DAS.Recruit.Contracts.ApiResponses;
 using SFA.DAS.Recruit.Data.Models;
 using SFA.DAS.Recruit.GraphQL;
 using SFA.DAS.Recruit.GraphQL.RecruitInner.Mappers;
-using SFA.DAS.Recruit.InnerApi.Recruit.Responses;
 using SFA.DAS.Recruit.InnerApi.Requests;
 using SFA.DAS.Recruit.InnerApi.Responses;
 using StrawberryShake;
 using PageInfo = SFA.DAS.Recruit.Api.Models.Responses.PageInfo;
 using PostVacancyRequest = SFA.DAS.Recruit.Api.Models.Vacancies.Requests.PostVacancyRequest;
-using PutVacancyRequest = SFA.DAS.Recruit.InnerApi.Recruit.Requests.PutVacancyRequest;
 using Vacancy = SFA.DAS.Recruit.Domain.Vacancy.Vacancy;
 using VacancySortColumn = SFA.DAS.Recruit.Api.Models.Requests.VacancySortColumn;
 using VacancyStatus = SFA.DAS.Recruit.GraphQL.VacancyStatus;
@@ -44,7 +42,11 @@ public class VacanciesController(ILogger<VacanciesController> logger): Controlle
         [FromServices] VacancyMapper vacancyMapper,
         [FromServices] IRecruitApiClient recruitApiClient)
     {
-        var response = await recruitApiClient.PutWithResponseCode<PutVacancyResponse>(new PutVacancyRequest(vacancyId, vacancyMapper.ToInnerDto(vacancy)));
+        var response = await recruitApiClient.PutWithResponseCode<Contracts.ApiResponses.Vacancy>(new PutVacanciesByVacancyIdApiRequest
+        {
+            VacancyId = vacancyId,
+            Data = vacancyMapper.ToContract(vacancy)
+        });
         try
         {
             response.EnsureSuccessStatusCode();

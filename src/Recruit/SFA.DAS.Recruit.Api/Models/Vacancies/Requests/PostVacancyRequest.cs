@@ -1,22 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using SFA.DAS.SharedOuterApi.Types.Domain;
-using SFA.DAS.SharedOuterApi.Types.Domain.Recruit;
-using SFA.DAS.SharedOuterApi.Types.Models;
-using ApplicationMethod = SFA.DAS.Recruit.Domain.Vacancy.ApplicationMethod;
-using ClosureReason = SFA.DAS.Recruit.Domain.Vacancy.ClosureReason;
-using ContactDetail = SFA.DAS.Recruit.Domain.Vacancy.ContactDetail;
-using EmployerNameOption = SFA.DAS.Recruit.Domain.Vacancy.EmployerNameOption;
-using GeoCodeMethod = SFA.DAS.Recruit.Domain.Vacancy.GeoCodeMethod;
-using OwnerType = SFA.DAS.Recruit.Domain.Vacancy.OwnerType;
-using Qualification = SFA.DAS.Recruit.Domain.Vacancy.Qualification;
-using ReviewFieldIndicator = SFA.DAS.Recruit.Domain.Vacancy.ReviewFieldIndicator;
-using SourceOrigin = SFA.DAS.Recruit.Domain.Vacancy.SourceOrigin;
-using SourceType = SFA.DAS.Recruit.Domain.Vacancy.SourceType;
-using TrainingProvider = SFA.DAS.Recruit.Domain.Vacancy.TrainingProvider;
-using TransferInfo = SFA.DAS.Recruit.Domain.Vacancy.TransferInfo;
-using VacancyStatus = SFA.DAS.Recruit.Domain.Vacancy.VacancyStatus;
-using Wage = SFA.DAS.Recruit.Domain.Vacancy.Wage;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 
 namespace SFA.DAS.Recruit.Api.Models.Vacancies.Requests;
 
