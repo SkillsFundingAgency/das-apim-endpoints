@@ -78,13 +78,13 @@ public class AddProviderRestrictedApprenticeshipCommandHandler(
 
     private async Task DeleteProviderAllowedCourse(AddProviderRestrictedApprenticeshipCommand command, CancellationToken cancellationToken)
     {
-        Refit.ApiResponse<object> response = await _roatpCmApiRestClient.DeleteProviderAllowedCourse(
+        using HttpResponseMessage response = await _roatpCmApiRestClient.DeleteProviderAllowedCourse(
             command.Ukprn,
             command.LarsCode,
             command.UserId,
             command.UserDisplayName,
             cancellationToken);
 
-        await response.EnsureSuccessStatusCodeAsync();
+        response.EnsureSuccessStatusCode();
     }
 }

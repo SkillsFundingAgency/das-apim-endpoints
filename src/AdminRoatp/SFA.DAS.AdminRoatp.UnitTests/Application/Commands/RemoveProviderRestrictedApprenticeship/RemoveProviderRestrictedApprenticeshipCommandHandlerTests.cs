@@ -86,7 +86,7 @@ public class RemoveProviderRestrictedApprenticeshipCommandHandlerTests
 
         roatpCmApiRestClientMock
             .Setup(x => x.DeleteProviderAllowedCourse(command.Ukprn, command.LarsCode, command.UserId, command.UserDisplayName, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(CreateApiResponse(true));
+            .ReturnsAsync(CreateResponse(true));
 
         // Act
         await sut.Handle(command, CancellationToken.None);
@@ -142,7 +142,7 @@ public class RemoveProviderRestrictedApprenticeshipCommandHandlerTests
     }
 
     [Test, MoqAutoData]
-    public async Task WhenDeletingProviderAllowedCourse_AndApiReturnsError_ThenThrowsApiException(
+    public async Task WhenDeletingProviderAllowedCourse_AndApiReturnsError_ThenThrowsHttpRequestException(
         [Frozen] Mock<IRoatpCourseManagementApiClient<RoatpV2ApiConfiguration>> apiClientMock,
         [Frozen] Mock<IRoatpCMApiRestClient> roatpCmApiRestClientMock,
         [Greedy] RemoveProviderRestrictedApprenticeshipCommandHandler sut,
@@ -158,7 +158,7 @@ public class RemoveProviderRestrictedApprenticeshipCommandHandlerTests
 
         roatpCmApiRestClientMock
             .Setup(x => x.DeleteProviderAllowedCourse(command.Ukprn, command.LarsCode, command.UserId, command.UserDisplayName, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(CreateApiResponse(false, HttpStatusCode.InternalServerError));
+            .ReturnsAsync(CreateResponse(false, HttpStatusCode.InternalServerError));
 
         // Act
         Func<Task> action = () => sut.Handle(command, CancellationToken.None);
@@ -166,7 +166,7 @@ public class RemoveProviderRestrictedApprenticeshipCommandHandlerTests
         // Assert
         using (new AssertionScope())
         {
-            await action.Should().ThrowAsync<Refit.ApiException>();
+            await action.Should().ThrowAsync<HttpRequestException>();
             roatpCmApiRestClientMock.Verify(x => x.DeleteProviderAllowedCourse(
                 command.Ukprn,
                 command.LarsCode,
@@ -177,14 +177,8 @@ public class RemoveProviderRestrictedApprenticeshipCommandHandlerTests
         }
     }
 
-    private static Refit.ApiResponse<object> CreateApiResponse(bool isSuccess, HttpStatusCode statusCode = HttpStatusCode.NoContent)
+    private static HttpResponseMessage CreateResponse(bool isSuccess, HttpStatusCode statusCode = HttpStatusCode.NoContent)
     {
-        HttpRequestMessage request = new(HttpMethod.Delete, "https://localhost/");
-        HttpResponseMessage httpResponse = new(isSuccess ? HttpStatusCode.NoContent : statusCode)
-        {
-            RequestMessage = request
-        };
-
-        return new Refit.ApiResponse<object>(request, httpResponse, content: null!, new Refit.RefitSettings());
+        return new HttpResponseMessage(isSuccess ? HttpStatusCode.NoContent : statusCode);
     }
 }

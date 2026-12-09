@@ -5,7 +5,7 @@ namespace SFA.DAS.AdminRoatp.Infrastructure;
 public interface IRoatpCMApiRestClient
 {
     [Delete("/providers/{ukprn}/allowed-courses/{larsCode}")]
-    Task<ApiResponse<object>> DeleteProviderAllowedCourse(
+    Task<HttpResponseMessage> DeleteProviderAllowedCourse(
         int ukprn,
         string larsCode,
         [Header(Constants.UserIdHeader)] string userId,
