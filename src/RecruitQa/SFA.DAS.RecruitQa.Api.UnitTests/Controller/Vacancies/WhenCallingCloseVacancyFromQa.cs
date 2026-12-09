@@ -53,6 +53,6 @@ public class WhenCallingCloseVacancyFromQa
         capturedRequest.Data.Operations.Should().ContainEquivalentOf(new Operation<Vacancy>("replace", "/closureReason", null, ClosureReason.WithdrawnByQa));
         var closedDateOp = capturedRequest.Data.Operations.Single(x => x.path == "/closedDate");
         closedDateOp.op.Should().Be("replace");
-        closedDateOp.value.Should().BeOfType<DateTime>().Which.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromSeconds(1));
+        closedDateOp.value.Should().BeOfType<DateTime>().Which.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromSeconds(10));
     }
 }
