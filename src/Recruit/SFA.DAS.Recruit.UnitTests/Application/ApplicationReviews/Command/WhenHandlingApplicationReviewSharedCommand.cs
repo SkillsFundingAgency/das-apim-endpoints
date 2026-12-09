@@ -4,6 +4,7 @@ using SFA.DAS.Notifications.Messages.Commands;
 using SFA.DAS.Recruit.Application.ApplicationReview.Events.ApplicationReviewShared;
 using SFA.DAS.Recruit.Contracts.ApiRequests;
 using SFA.DAS.Recruit.Contracts.ApiResponses;
+using SFA.DAS.Recruit.Domain.Constants;
 using EmailEnvironmentHelper = SFA.DAS.Recruit.Domain.EmailEnvironmentHelper;
 
 namespace SFA.DAS.Recruit.UnitTests.Application.ApplicationReviews.Command;
@@ -54,7 +55,7 @@ internal class WhenHandlingApplicationReviewSharedCommand
 
         notificationService.Verify(x => x.Send(
             It.Is<SendEmailCommand>(c =>
-                c.TemplateId == emailEnvironmentHelper.ApplicationReviewSharedEmailTemplatedId
+                c.TemplateId == EmailTemplate.ApplicationReviewSharedEmailTemplatedId.ToString()
                 && c.RecipientsAddress == userApiResponse1.Email
                 && c.Tokens["firstName"] == "firstName"
                 && c.Tokens["trainingProvider"] == command.TrainingProvider

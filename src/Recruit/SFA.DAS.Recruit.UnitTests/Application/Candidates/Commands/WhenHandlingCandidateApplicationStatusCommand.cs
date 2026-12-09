@@ -7,7 +7,7 @@ using SFA.DAS.Recruit.Application.Candidates.Commands.CandidateApplicationStatus
 using SFA.DAS.Recruit.Contracts.ApiRequests;
 using SFA.DAS.Recruit.Contracts.ApiResponses;
 using SFA.DAS.Recruit.Domain;
-using SFA.DAS.Recruit.InnerApi.Recruit.Responses;
+using SFA.DAS.Recruit.Domain.Constants;
 using SFA.DAS.Recruit.InnerApi.Requests;
 using SFA.DAS.Recruit.InnerApi.Responses;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
@@ -64,7 +64,7 @@ public class WhenHandlingCandidateApplicationStatusCommand
         notificationService.Verify(x=>x.Send(
             It.Is<SendEmailCommand>(c=>
                 c.RecipientsAddress == candidateResponse.Email
-                && c.TemplateId == emailEnvironmentHelper.SuccessfulApplicationEmailTemplateId
+                && c.TemplateId == EmailTemplate.SuccessfulApplicationEmailTemplateId.ToString()
                 && c.Tokens["firstName"] == candidateResponse.FirstName
                 && c.Tokens["vacancy"] == request.VacancyTitle
                 && c.Tokens["employer"] == request.VacancyEmployerName
@@ -115,7 +115,7 @@ public class WhenHandlingCandidateApplicationStatusCommand
         notificationService.Verify(x=>x.Send(
             It.Is<SendEmailCommand>(c=>
                 c.RecipientsAddress == candidateResponse.Email
-                && c.TemplateId == emailEnvironmentHelper.UnsuccessfulApplicationEmailTemplateId
+                && c.TemplateId == EmailTemplate.UnsuccessfulApplicationEmailTemplateId.ToString()
                 && c.Tokens["firstName"] == candidateResponse.FirstName
                 && c.Tokens["vacancy"] == request.VacancyTitle
                 && c.Tokens["employer"] == request.VacancyEmployerName
@@ -171,7 +171,7 @@ public class WhenHandlingCandidateApplicationStatusCommand
         notificationService.Verify(x=>x.Send(
             It.Is<SendEmailCommand>(c=>
                 c.RecipientsAddress == candidateResponse.Email
-                && c.TemplateId == emailEnvironmentHelper.SuccessfulApplicationEmailTemplateId
+                && c.TemplateId == EmailTemplate.SuccessfulApplicationEmailTemplateId.ToString()
                 && c.Tokens["firstName"] == candidateResponse.FirstName
                 && c.Tokens["vacancy"] == request.VacancyTitle
                 && c.Tokens["employer"] == request.VacancyEmployerName
@@ -229,7 +229,7 @@ public class WhenHandlingCandidateApplicationStatusCommand
         notificationService.Verify(x=>x.Send(
             It.Is<SendEmailCommand>(c=>
                 c.RecipientsAddress == candidateResponse.Email
-                && c.TemplateId == emailEnvironmentHelper.UnsuccessfulApplicationEmailTemplateId
+                && c.TemplateId == EmailTemplate.UnsuccessfulApplicationEmailTemplateId.ToString()
                 && c.Tokens["firstName"] == candidateResponse.FirstName
                 && c.Tokens["vacancy"] == request.VacancyTitle
                 && c.Tokens["employer"] == request.VacancyEmployerName

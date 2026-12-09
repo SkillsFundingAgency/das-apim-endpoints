@@ -10,8 +10,8 @@ using SFA.DAS.Notifications.Messages.Commands;
 using SFA.DAS.Recruit.Contracts.ApiRequests;
 using SFA.DAS.Recruit.Contracts.ApiResponses;
 using SFA.DAS.Recruit.Domain;
+using SFA.DAS.Recruit.Domain.Constants;
 using SFA.DAS.Recruit.Domain.EmailTemplates;
-using SFA.DAS.Recruit.InnerApi.Recruit.Responses;
 using SFA.DAS.Recruit.InnerApi.Requests;
 using SFA.DAS.Recruit.InnerApi.Responses;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
@@ -77,7 +77,7 @@ public class CandidateApplicationStatusCommandHandler(
         if (applicationStatus == ApplicationStatus.Successful)
         {
             var email = new ApplicationResponseSuccessEmailTemplate(
-                emailEnvironmentHelper.SuccessfulApplicationEmailTemplateId, 
+                EmailTemplate.SuccessfulApplicationEmailTemplateId.ToString(), 
                 candidate.Body.Email,
                 candidate.Body.FirstName, request.VacancyTitle, request.VacancyEmployerName,
                 GetLocation(request.VacancyLocation));
@@ -86,7 +86,7 @@ public class CandidateApplicationStatusCommandHandler(
         else
         {
             var unsuccessfulEmail = new ApplicationResponseUnsuccessfulEmailTemplate(
-                emailEnvironmentHelper.UnsuccessfulApplicationEmailTemplateId,
+                EmailTemplate.UnsuccessfulApplicationEmailTemplateId.ToString(),
                 candidate.Body.Email,
                 candidate.Body.FirstName, request.VacancyTitle, request.VacancyEmployerName,
                 GetLocation(request.VacancyLocation),

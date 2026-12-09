@@ -8,6 +8,7 @@ using SFA.DAS.Notifications.Messages.Commands;
 using SFA.DAS.Recruit.Contracts.ApiRequests;
 using SFA.DAS.Recruit.Contracts.ApiResponses;
 using SFA.DAS.Recruit.Domain;
+using SFA.DAS.Recruit.Domain.Constants;
 using SFA.DAS.Recruit.Domain.EmailTemplates;
 using SFA.DAS.SharedOuterApi.Types.Models.Messages;
 using RecruitUser = SFA.DAS.Recruit.Contracts.ApiResponses.RecruitUser;
@@ -39,7 +40,7 @@ public class ApplicationReviewSharedEventHandler(
     }
 
     private EmailTemplateArguments ApplicationReviewSharedEmailTemplate(ApplicationReviewSharedEvent request, RecruitUser apiResponse, string employerReviewUrl) =>
-        new ApplicationReviewSharedEmailTemplate(helper.ApplicationReviewSharedEmailTemplatedId,
+        new ApplicationReviewSharedEmailTemplate(EmailTemplate.ApplicationReviewSharedEmailTemplatedId.ToString(),
             apiResponse.Email,
             apiResponse.Name?.Split(' ')[0],
             request.TrainingProvider,

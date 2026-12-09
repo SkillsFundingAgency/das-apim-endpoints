@@ -6,6 +6,7 @@ using SFA.DAS.Notifications.Messages.Commands;
 using SFA.DAS.Recruit.Application.Vacancies.Queries.GetVacancyById;
 using SFA.DAS.Recruit.Contracts.ApiRequests;
 using SFA.DAS.Recruit.Contracts.ApiResponses;
+using SFA.DAS.Recruit.Domain.Constants;
 using SFA.DAS.Recruit.Events;
 using SFA.DAS.Recruit.Handlers;
 using EmailEnvironmentHelper = SFA.DAS.Recruit.Domain.EmailEnvironmentHelper;
@@ -158,7 +159,7 @@ public class WhenHandlingApplicationSubmittedEventHandler
 
         // assert
         capturedEmail.Should().NotBeNull();
-        capturedEmail!.TemplateId.Should().Be(emailHelper.ApplicationSubmittedTemplateId);
+        capturedEmail!.TemplateId.Should().Be(EmailTemplate.ApplicationSubmittedTemplateId.ToString());
         capturedEmail.RecipientsAddress.Should().Be(user.Email);
 
         var keys = capturedEmail.Tokens.Keys.ToList();
@@ -226,7 +227,7 @@ public class WhenHandlingApplicationSubmittedEventHandler
 
         // assert
         capturedEmail.Should().NotBeNull();
-        capturedEmail!.TemplateId.Should().Be(emailHelper.ApplicationSubmittedTemplateId);
+        capturedEmail!.TemplateId.Should().Be(EmailTemplate.ApplicationSubmittedTemplateId.ToString());
         capturedEmail.RecipientsAddress.Should().Be(user.Email);
 
         var keys = capturedEmail.Tokens.Keys.ToList();
