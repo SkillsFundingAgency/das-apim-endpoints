@@ -1,6 +1,5 @@
-﻿using SFA.DAS.Recruit.Enums;
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using SFA.DAS.Apim.Shared.Interfaces;
+﻿using SFA.DAS.Apim.Shared.Interfaces;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 
 namespace SFA.DAS.Recruit.InnerApi.Requests;
 public record GetApplicationReviewsByVacancyReferenceAndTempStatusApiRequest(
