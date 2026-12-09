@@ -1,6 +1,9 @@
 ﻿using System.Threading;
 using System.Threading.Tasks;
 using MediatR;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
+using SFA.DAS.Recruit.Extensions;
 using SFA.DAS.Recruit.InnerApi.Requests;
 using SFA.DAS.Recruit.InnerApi.Responses;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
@@ -15,29 +18,21 @@ public class GetApplicationReviewByVacancyReferenceAndCandidateIdQueryHandler(
 {
     public async Task<GetApplicationReviewByVacancyReferenceAndCandidateIdQueryResult> Handle(GetApplicationReviewByVacancyReferenceAndCandidateIdQuery request, CancellationToken cancellationToken)
     {
-        var recruitApiTask = recruitApiClient.Get<Domain.ApplicationReview>(
-            new GetApplicationReviewByVacancyReferenceAndCandidateIdApiRequest(request.VacancyReference, request.CandidateId));
-
-        var candidateApiTask = candidateApiClient.Get<GetApplicationsByVacancyReferenceApiResponse>(
-            new GetApplicationsByVacancyReferenceApiRequest(request.VacancyReference));
-
-        await Task.WhenAll(recruitApiTask, candidateApiTask);
-
-        var recruitResponse = recruitApiTask.Result;
-        var candidateResponse = candidateApiTask.Result;
-
-        if (recruitResponse != null)
+        var recruitRequest = new GetApplicationreviewsByVacancyReferenceCandidateByCandidateIdApiRequest(request.VacancyReference, request.CandidateId);
+        var recruitResponse = await recruitApiClient.Get<GetApplicationReviewResponse>(recruitRequest);
+        
+        if (recruitResponse == null)
         {
-                var application =
-                    candidateResponse?.Applications?.Find(a => a.Id == recruitResponse.ApplicationId);
-                recruitResponse.Application = application;
-
-            return new GetApplicationReviewByVacancyReferenceAndCandidateIdQueryResult
-            {
-                ApplicationReview = recruitResponse
-            };
+            return new GetApplicationReviewByVacancyReferenceAndCandidateIdQueryResult();
         }
+        
+        var candidateResponse = await candidateApiClient.Get<GetApplicationsByVacancyReferenceApiResponse>(new GetApplicationsByVacancyReferenceApiRequest(request.VacancyReference));
+        var applicationReview = Domain.ApplicationReview.From(recruitResponse);
+        applicationReview.Application = candidateResponse?.Applications?.Find(a => a.Id == recruitResponse.ApplicationId);
 
-        return new GetApplicationReviewByVacancyReferenceAndCandidateIdQueryResult();
+        return new GetApplicationReviewByVacancyReferenceAndCandidateIdQueryResult
+        {
+            ApplicationReview = applicationReview
+        };
     }
 }
