@@ -41,6 +41,7 @@ public class GetManageApprenticeshipDetailsQueryHandlerTests
     private GetChangeOfProviderChainResponse _changeOfProviderChainResponse;
     private GetChangeOfEmployerChainResponse _changeOfEmployerChainResponse;
     private GetOverlappingTrainingDateResponse _overlappingTrainingDateResponse;
+    private GetEditApprenticeshipFieldAndFeatureLocksResponse _fieldLocksResponse;
 
     [SetUp]
     public void Setup()
@@ -61,6 +62,7 @@ public class GetManageApprenticeshipDetailsQueryHandlerTests
         _changeOfProviderChainResponse = fixture.Create<GetChangeOfProviderChainResponse>();
         _changeOfEmployerChainResponse = fixture.Create<GetChangeOfEmployerChainResponse>();
         _overlappingTrainingDateResponse = fixture.Create<GetOverlappingTrainingDateResponse>();
+        _fieldLocksResponse = fixture.Create<GetEditApprenticeshipFieldAndFeatureLocksResponse>();
         _deliveryModels = fixture.Create<List<string>>();
 
         _apiClient = new Mock<ICommitmentsV2ApiClient<CommitmentsV2ApiConfiguration>>();
@@ -96,6 +98,10 @@ public class GetManageApprenticeshipDetailsQueryHandlerTests
         _apiClient.Setup(x =>
                 x.GetWithResponseCode<GetOverlappingTrainingDateResponse>(It.Is<GetOverlappingTrainingDateRequest>(r => r.ApprenticeshipId == _query.ApprenticeshipId)))
             .ReturnsAsync(new ApiResponse<GetOverlappingTrainingDateResponse>(_overlappingTrainingDateResponse, HttpStatusCode.OK, string.Empty));
+
+        _apiClient.Setup(x =>
+                x.GetWithResponseCode<GetEditApprenticeshipFieldAndFeatureLocksResponse>(It.Is<GetEditApprenticeshipFieldAndFeatureLocksRequest>(r => r.ApprenticeshipId == _query.ApprenticeshipId)))
+            .ReturnsAsync(new ApiResponse<GetEditApprenticeshipFieldAndFeatureLocksResponse>(_fieldLocksResponse, HttpStatusCode.OK, string.Empty));
 
         _deliveryModelService = new Mock<IDeliveryModelService>();
 
@@ -462,5 +468,18 @@ public class GetManageApprenticeshipDetailsQueryHandlerTests
         result.PaymentsStatus.FreezeStatus.Should().BeFalse();
         result.PaymentsStatus.PaymentFreezeDate.Should().BeNull();
         result.PaymentsStatus.ReasonFrozen.Should().BeNull();
+    }
+
+    [TestCase(HttpStatusCode.OK, true)]
+    [TestCase(HttpStatusCode.NotFound, false)]
+    public async Task Handle_MapsWithdrawnalFeatureIsLocked_FromFieldLocksResponseStatusCode(HttpStatusCode statusCode, bool expectedIsLocked)
+    {
+        _apiClient.Setup(x =>
+                x.GetWithResponseCode<GetEditApprenticeshipFieldAndFeatureLocksResponse>(It.Is<GetEditApprenticeshipFieldAndFeatureLocksRequest>(r => r.ApprenticeshipId == _query.ApprenticeshipId)))
+            .ReturnsAsync(new ApiResponse<GetEditApprenticeshipFieldAndFeatureLocksResponse>(null, statusCode, string.Empty));
+
+        var result = await _handler.Handle(_query, CancellationToken.None);
+
+        result.WithdrawnalFeatureIsLocked.Should().Be(expectedIsLocked);
     }
 }

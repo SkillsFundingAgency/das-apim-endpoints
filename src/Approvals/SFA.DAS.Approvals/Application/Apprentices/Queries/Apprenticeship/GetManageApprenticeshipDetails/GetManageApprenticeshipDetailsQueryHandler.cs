@@ -1,10 +1,5 @@
-﻿using System;
-using System.Net;
-using System.Threading;
-using System.Threading.Tasks;
-using MediatR;
-using SFA.DAS.Apim.Shared.Common;
-using SFA.DAS.Apprenticeships.Types;
+﻿using MediatR;
+using SFA.DAS.Apim.Shared.Extensions;
 using SFA.DAS.Approvals.Enums;
 using SFA.DAS.Approvals.Exceptions;
 using SFA.DAS.Approvals.Extensions;
@@ -12,13 +7,16 @@ using SFA.DAS.Approvals.InnerApi.CommitmentsV2Api.Requests;
 using SFA.DAS.Approvals.InnerApi.CommitmentsV2Api.Responses;
 using SFA.DAS.Approvals.Services;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
-using SFA.DAS.Apim.Shared.Extensions;
+using SFA.DAS.SharedOuterApi.Types.Constants;
 using SFA.DAS.SharedOuterApi.Types.InnerApi.Requests.CollectionCalendar;
 using SFA.DAS.SharedOuterApi.Types.InnerApi.Requests.Commitments;
 using SFA.DAS.SharedOuterApi.Types.InnerApi.Responses.CollectionCalendar;
 using SFA.DAS.SharedOuterApi.Types.InnerApi.Responses.Commitments;
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using SFA.DAS.SharedOuterApi.Types.Constants;
+using System;
+using System.Net;
+using System.Threading;
+using System.Threading.Tasks;
 using GetApprenticeshipUpdatesResponse = SFA.DAS.Approvals.InnerApi.CommitmentsV2Api.Responses.GetApprenticeshipUpdatesResponse;
 
 namespace SFA.DAS.Approvals.Application.Apprentices.Queries.Apprenticeship.GetManageApprenticeshipDetails;
@@ -62,6 +60,7 @@ public class GetManageApprenticeshipDetailsQueryHandler(
         var overlappingTrainingDateResponseTask = apiClient.GetWithResponseCode<GetOverlappingTrainingDateResponse>(new GetOverlappingTrainingDateRequest(apprenticeship.Id));
         var deliveryModelTask = deliveryModelService.GetDeliveryModels(apprenticeship.ProviderId, apprenticeship.CourseCode, apprenticeship.AccountLegalEntityId, apprenticeship.ContinuationOfId);
         var canActualStartDateBeChangedTask = CanActualStartDateBeChanged(apprenticeship.ActualStartDate);
+        var fieldLocksTask = apiClient.GetWithResponseCode<GetEditApprenticeshipFieldAndFeatureLocksResponse>(new GetEditApprenticeshipFieldAndFeatureLocksRequest(request.ApprenticeshipId));
 
         await Task.WhenAll(
             priceEpisodesResponseTask,
@@ -72,7 +71,8 @@ public class GetManageApprenticeshipDetailsQueryHandler(
             changeOfEmployerChainResponseTask,
             overlappingTrainingDateResponseTask,
             deliveryModelTask,
-            canActualStartDateBeChangedTask
+            canActualStartDateBeChangedTask,
+            fieldLocksTask
         );
 
         var priceEpisodesResponse = priceEpisodesResponseTask.Result;
@@ -84,7 +84,7 @@ public class GetManageApprenticeshipDetailsQueryHandler(
         var overlappingTrainingDateResponse = overlappingTrainingDateResponseTask.Result;
         var deliveryModel = deliveryModelTask.Result;
         var canActualStartDateBeChanged = canActualStartDateBeChangedTask.Result;
-
+        var fieldLocksResponse = fieldLocksTask.Result;
         var result = new GetManageApprenticeshipDetailsQueryResult();
 
         result.Apprenticeship = apprenticeship;
@@ -105,6 +105,8 @@ public class GetManageApprenticeshipDetailsQueryHandler(
             PaymentFreezeDate = apprenticeship.PaymentFreezeDate,
             ReasonFrozen = GetReasonFrozenDisplayText(apprenticeship.FreezePaymentsReason)
         };
+        result.WithdrawnalFeatureIsLocked = fieldLocksResponse.StatusCode == HttpStatusCode.OK;
+
         return result;
     }
 
