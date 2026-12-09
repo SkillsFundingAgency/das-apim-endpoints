@@ -2,17 +2,16 @@
 using System.Linq;
 using Newtonsoft.Json;
 using SFA.DAS.Recruit.Application.Report.Query.GenerateReportsById;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 using SFA.DAS.Recruit.Domain;
-using SFA.DAS.Recruit.InnerApi.Recruit.Requests.Reports;
 using SFA.DAS.Recruit.InnerApi.Recruit.Responses;
-using SFA.DAS.Recruit.InnerApi.Recruit.Responses.Reports;
 using SFA.DAS.Recruit.InnerApi.Requests;
 using SFA.DAS.Recruit.InnerApi.Responses;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
 using SFA.DAS.SharedOuterApi.Types.InnerApi.Requests.Courses;
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using SFA.DAS.SharedOuterApi.Types.Models;
-using static SFA.DAS.Recruit.InnerApi.Recruit.Responses.Reports.GetGenerateReportResponse;
+using Address = SFA.DAS.SharedOuterApi.Types.Models.Address;
 
 namespace SFA.DAS.Recruit.UnitTests.Application.ApplicationReviews.Queries;
 
@@ -28,14 +27,9 @@ internal class WhenHandlingGenerateReportByIdQuery
     {
         // Arrange
         var query = new GenerateReportsByReportIdQuery(reportId);
-        var recruitResponse = new GetGenerateReportResponse
-        {
-            ApplicationReviewReports = []
-        };
-
         recruitApiClient
-            .Setup(x => x.Get<GetGenerateReportResponse>(It.IsAny<GetGenerateReportRequest>()))
-            .ReturnsAsync(recruitResponse);
+            .Setup(x => x.Get<GetApplicationReviewReportResponse>(It.IsAny<GetReportsApplicationReviewByReportIdDataApiRequest>()))
+            .ReturnsAsync(new GetApplicationReviewReportResponse { ApplicationReviewReports = [] });
 
         // Act
         var result = await handler.Handle(query, CancellationToken.None);
@@ -82,19 +76,12 @@ internal class WhenHandlingGenerateReportByIdQuery
         };
 
         recruitApiClient
-            .Setup(x => x.Get<GetGenerateReportResponse>(It.IsAny<GetGenerateReportRequest>()))
-            .ReturnsAsync(new GetGenerateReportResponse
-            {
-                ApplicationReviewReports = [reviewReport]
-            });
+            .Setup(x => x.Get<GetApplicationReviewReportResponse>(It.IsAny<GetReportsApplicationReviewByReportIdDataApiRequest>()))
+            .ReturnsAsync(new GetApplicationReviewReportResponse { ApplicationReviewReports = [reviewReport] });
 
-        candidateApiClient.Setup(x =>
-            x.Get<GetApplicationsByVacancyReferenceApiResponse>(
-                It.IsAny<GetApplicationsByVacancyReferenceApiRequest>()))
-            .ReturnsAsync(new GetApplicationsByVacancyReferenceApiResponse
-                {
-                 Applications = [application]
-                });
+        candidateApiClient
+            .Setup(x => x.Get<GetApplicationsByVacancyReferenceApiResponse>(It.IsAny<GetApplicationsByVacancyReferenceApiRequest>()))
+            .ReturnsAsync(new GetApplicationsByVacancyReferenceApiResponse { Applications = [application] });
 
         coursesApiClientMock
             .Setup(x => x.Get<GetStandardsListItemResponse>(It.IsAny<GetStandardRequest>()))
@@ -148,19 +135,12 @@ internal class WhenHandlingGenerateReportByIdQuery
         };
 
         recruitApiClient
-            .Setup(x => x.Get<GetGenerateReportResponse>(It.IsAny<GetGenerateReportRequest>()))
-            .ReturnsAsync(new GetGenerateReportResponse
-            {
-                ApplicationReviewReports = [reviewReport]
-            });
+            .Setup(x => x.Get<GetApplicationReviewReportResponse>(It.IsAny<GetReportsApplicationReviewByReportIdDataApiRequest>()))
+            .ReturnsAsync(new GetApplicationReviewReportResponse { ApplicationReviewReports = [reviewReport] });
 
-        candidateApiClient.Setup(x =>
-                x.Get<GetApplicationsByVacancyReferenceApiResponse>(
-                    It.IsAny<GetApplicationsByVacancyReferenceApiRequest>()))
-            .ReturnsAsync(new GetApplicationsByVacancyReferenceApiResponse
-            {
-                Applications = [application]
-            });
+        candidateApiClient
+            .Setup(x => x.Get<GetApplicationsByVacancyReferenceApiResponse>(It.IsAny<GetApplicationsByVacancyReferenceApiRequest>()))
+            .ReturnsAsync(new GetApplicationsByVacancyReferenceApiResponse { Applications = [application] });
 
         coursesApiClientMock
             .Setup(x => x.Get<GetStandardsListItemResponse>(It.IsAny<GetStandardRequest>()))
