@@ -80,7 +80,7 @@ public class WhenHandlingProcessApplicationReminder
             notificationService.Verify(x=>x.Send(
                 It.Is<SendEmailCommand>(c=>
                     c.RecipientsAddress == candidate.Candidate.Email
-                    && c.TemplateId == emailEnvironmentHelper.ApplicationReminderEmailTemplateId
+                    && c.TemplateId == EmailTemplate.ApplicationReminderEmailTemplateId.ToString()
                     && c.Tokens["firstName"] == candidate.Candidate.FirstName
                     && c.Tokens["daysRemaining"] == command.DaysUntilClosing.ToString()
                     && c.Tokens["vacancy"] == recruitApiResponse.Title
@@ -141,7 +141,7 @@ public class WhenHandlingProcessApplicationReminder
             notificationService.Verify(x => x.Send(
                 It.Is<SendEmailCommand>(c =>
                     c.RecipientsAddress == candidate.Candidate.Email
-                    && c.TemplateId == emailEnvironmentHelper.ApplicationReminderEmailTemplateId
+                    && c.TemplateId == EmailTemplate.ApplicationReminderEmailTemplateId.ToString()
                     && c.Tokens["firstName"] == candidate.Candidate.FirstName
                     && c.Tokens["daysRemaining"] == command.DaysUntilClosing.ToString()
                     && c.Tokens["vacancy"] == recruitApiResponse.Title
@@ -213,7 +213,7 @@ public class WhenHandlingProcessApplicationReminder
             notificationService.Verify(x => x.Send(
                 It.Is<SendEmailCommand>(c =>
                     c.RecipientsAddress == candidate.Candidate.Email
-                    && c.TemplateId == emailEnvironmentHelper.ApplicationReminderEmailTemplateId
+                    && c.TemplateId == EmailTemplate.ApplicationReminderEmailTemplateId.ToString()
                     && c.Tokens["firstName"] == candidate.Candidate.FirstName
                     && c.Tokens["daysRemaining"] == command.DaysUntilClosing.ToString()
                     && c.Tokens["vacancy"] == recruitApiResponse.Title
@@ -285,7 +285,7 @@ public class WhenHandlingProcessApplicationReminder
             notificationService.Verify(x => x.Send(
                 It.Is<SendEmailCommand>(c =>
                     c.RecipientsAddress == candidate.Candidate.Email
-                    && c.TemplateId == emailEnvironmentHelper.ApplicationReminderEmailTemplateId
+                    && c.TemplateId == EmailTemplate.ApplicationReminderEmailTemplateId.ToString()
                     && c.Tokens["firstName"] == candidate.Candidate.FirstName
                     && c.Tokens["daysRemaining"] == command.DaysUntilClosing.ToString()
                     && c.Tokens["vacancy"] == recruitApiResponse.Title

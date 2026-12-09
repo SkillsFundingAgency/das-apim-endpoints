@@ -6,13 +6,13 @@ using SFA.DAS.Recruit.Enums;
 using SFA.DAS.Recruit.InnerApi.Recruit.Requests;
 using SFA.DAS.Recruit.InnerApi.Recruit.Responses;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
-
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
 using SFA.DAS.Apim.Shared.Interfaces;
 using SFA.DAS.SharedOuterApi.Types.Models.Messages;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using SFA.DAS.Recruit.Domain.Constants;
 
 namespace SFA.DAS.Recruit.Application.ApplicationReview.Events.ApplicationReviewShared;
 // <summary>
@@ -42,7 +42,7 @@ public class ApplicationReviewSharedEventHandler(
     }
 
     private EmailTemplateArguments ApplicationReviewSharedEmailTemplate(ApplicationReviewSharedEvent request, RecruitUserApiResponse apiResponse, string employerReviewUrl) =>
-        new ApplicationReviewSharedEmailTemplate(helper.ApplicationReviewSharedEmailTemplatedId,
+        new ApplicationReviewSharedEmailTemplate(EmailTemplate.ApplicationReviewSharedEmailTemplatedId.ToString(),
             apiResponse.Email,
             apiResponse.FirstName,
             request.TrainingProvider,
