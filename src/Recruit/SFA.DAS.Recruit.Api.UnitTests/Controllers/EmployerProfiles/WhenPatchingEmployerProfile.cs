@@ -1,11 +1,11 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using System;
+using System.Net;
+using System.Threading;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using SFA.DAS.Recruit.Api.Controllers;
 using SFA.DAS.Recruit.Application.EmployerProfile.Commands.PatchEmployerProfile;
-using SFA.DAS.Recruit.InnerApi.Models;
-using System;
-using System.Net;
-using System.Threading;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 
 namespace SFA.DAS.Recruit.Api.UnitTests.Controllers.EmployerProfiles;
 

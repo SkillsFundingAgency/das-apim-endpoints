@@ -3,8 +3,8 @@ using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
 using SFA.DAS.Apim.Shared.Exceptions;
 using SFA.DAS.Apim.Shared.Models;
 using SFA.DAS.Recruit.Application.EmployerProfile.Commands.PatchEmployerProfile;
-using SFA.DAS.Recruit.InnerApi.Models;
-using SFA.DAS.Recruit.InnerApi.Recruit.Requests.EmployerProfiles;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 
 namespace SFA.DAS.Recruit.UnitTests.Application.EmployerProfiles;
 
@@ -18,17 +18,21 @@ internal class WhenHandlingPatchingEmployerProfilesCommand
         [Greedy] PatchEmployerProfileCommandHandler handler)
     {
         // arrange
-        var expectedPatchRequest = new PatchEmployerProfileApiRequest(command.AccountLegalEntityId, new JsonPatchDocument<EmployerProfile>());
+        var expectedPatchRequest = new PatchEmployerProfilesByAccountLegalEntityIdApiRequest
+        {
+            AccountLegalEntityId = command.AccountLegalEntityId,
+            Data = new JsonPatchDocument<EmployerProfile>()
+        };
 
         recruitApiClient
-            .Setup(client => client.PatchWithResponseCode(It.Is<PatchEmployerProfileApiRequest>(r => r.PatchUrl == expectedPatchRequest.PatchUrl)))
+            .Setup(client => client.PatchWithResponseCode(It.Is<PatchEmployerProfilesByAccountLegalEntityIdApiRequest>(r => r.PatchUrl == expectedPatchRequest.PatchUrl)))
             .ReturnsAsync(new ApiResponse<string>("", HttpStatusCode.NoContent, string.Empty));
 
         // act
         await handler.Handle(command, CancellationToken.None);
 
         // assert
-        recruitApiClient.Verify(x => x.PatchWithResponseCode(It.IsAny<PatchEmployerProfileApiRequest>()), Times.Once);
+        recruitApiClient.Verify(x => x.PatchWithResponseCode(It.IsAny<PatchEmployerProfilesByAccountLegalEntityIdApiRequest>()), Times.Once);
     }
 
     [Test, MoqAutoData]
@@ -37,16 +41,20 @@ internal class WhenHandlingPatchingEmployerProfilesCommand
         [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         [Greedy] PatchEmployerProfileCommandHandler handler)
     {
-        var expectedPatchRequest = new PatchEmployerProfileApiRequest(command.AccountLegalEntityId, new JsonPatchDocument<EmployerProfile>());
+        var expectedPatchRequest = new PatchEmployerProfilesByAccountLegalEntityIdApiRequest
+        {
+            AccountLegalEntityId = command.AccountLegalEntityId,
+            Data = new JsonPatchDocument<EmployerProfile>()
+        };
 
         recruitApiClient
-            .Setup(client => client.PatchWithResponseCode(It.Is<PatchEmployerProfileApiRequest>(r => r.PatchUrl == expectedPatchRequest.PatchUrl)))
+            .Setup(client => client.PatchWithResponseCode(It.Is<PatchEmployerProfilesByAccountLegalEntityIdApiRequest>(r => r.PatchUrl == expectedPatchRequest.PatchUrl)))
             .ReturnsAsync(new ApiResponse<string>("", HttpStatusCode.NotFound, string.Empty));
 
         await handler.Handle(command, CancellationToken.None);
 
         // assert
-        recruitApiClient.Verify(x => x.PatchWithResponseCode(It.IsAny<PatchEmployerProfileApiRequest>()), Times.Once);
+        recruitApiClient.Verify(x => x.PatchWithResponseCode(It.IsAny<PatchEmployerProfilesByAccountLegalEntityIdApiRequest>()), Times.Once);
     }
 
     [Test, MoqAutoData]
@@ -55,10 +63,14 @@ internal class WhenHandlingPatchingEmployerProfilesCommand
         [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         [Greedy] PatchEmployerProfileCommandHandler handler)
     {
-        var expectedPatchRequest = new PatchEmployerProfileApiRequest(command.AccountLegalEntityId, new JsonPatchDocument<EmployerProfile>());
+        var expectedPatchRequest = new PatchEmployerProfilesByAccountLegalEntityIdApiRequest
+        {
+            AccountLegalEntityId = command.AccountLegalEntityId,
+            Data = new JsonPatchDocument<EmployerProfile>()
+        };
 
         recruitApiClient
-            .Setup(client => client.PatchWithResponseCode(It.Is<PatchEmployerProfileApiRequest>(r => r.PatchUrl == expectedPatchRequest.PatchUrl)))
+            .Setup(client => client.PatchWithResponseCode(It.Is<PatchEmployerProfilesByAccountLegalEntityIdApiRequest>(r => r.PatchUrl == expectedPatchRequest.PatchUrl)))
             .ReturnsAsync(new ApiResponse<string>("", HttpStatusCode.InternalServerError, string.Empty));
 
         var act = async () => { await handler.Handle(command, CancellationToken.None); };

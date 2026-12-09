@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using MediatR;
 using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
 using SFA.DAS.Apim.Shared.Extensions;
-using SFA.DAS.Recruit.InnerApi.Recruit.Requests.EmployerProfiles;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
 
 namespace SFA.DAS.Recruit.Application.EmployerProfile.Commands.PatchEmployerProfile;
 
@@ -12,7 +12,7 @@ public class PatchEmployerProfileCommandHandler(IRecruitApiClient recruitApiClie
 {
     public async Task Handle(PatchEmployerProfileCommand command, CancellationToken cancellationToken)
     {
-        var patch = new JsonPatchDocument<InnerApi.Models.EmployerProfile>();
+        var patch = new JsonPatchDocument<Contracts.ApiResponses.EmployerProfile>();
 
         if (command.EmployerProfile.TradingName != null)
             patch.Replace(x => x.TradingName, command.EmployerProfile.TradingName);
@@ -23,7 +23,11 @@ public class PatchEmployerProfileCommandHandler(IRecruitApiClient recruitApiClie
         if (command.EmployerProfile.Addresses != null)
             patch.Replace(x => x.Addresses, command.EmployerProfile.Addresses);
 
-        var patchResponse = await recruitApiClient.PatchWithResponseCode(new PatchEmployerProfileApiRequest(command.AccountLegalEntityId, patch));
+        var patchResponse = await recruitApiClient.PatchWithResponseCode(new PatchEmployerProfilesByAccountLegalEntityIdApiRequest
+        {
+            AccountLegalEntityId = command.AccountLegalEntityId,
+            Data = patch
+        });
 
         if (patchResponse.StatusCode == HttpStatusCode.NotFound)
         {

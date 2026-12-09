@@ -45,26 +45,6 @@ public class VacancyReviewDto
 
     public static VacancyReviewDto From(VacancyReview source)
     {
-        RuleOutcome MapRuleOutcome(Contracts.ApiResponses.RuleOutcome ruleOutcome)
-        {
-            return new RuleOutcome
-            {
-                Data = ruleOutcome.Data,
-                Id = ruleOutcome.Id,
-                Narrative = ruleOutcome.Narrative,
-                RuleId = ruleOutcome.RuleId switch
-                {
-                    RuleId.ProfanityChecks => SharedOuterApi.Types.Domain.Recruit.RuleId.ProfanityChecks,
-                    RuleId.BannedPhraseChecks => SharedOuterApi.Types.Domain.Recruit.RuleId.BannedPhraseChecks,
-                    RuleId.VacancyAnonymous => SharedOuterApi.Types.Domain.Recruit.RuleId.VacancyAnonymous,
-                    _ => throw new ArgumentOutOfRangeException()
-                },
-                Score = ruleOutcome.Score,
-                Target = ruleOutcome.Target,
-                Details = ruleOutcome.Details?.Select(MapRuleOutcome)
-            };
-        }
-        
         return new VacancyReviewDto
         {
             AccountId = source.AccountId,
@@ -92,30 +72,30 @@ public class VacancyReviewDto
             VacancySnapshot = source.VacancySnapshot,
             VacancyTitle =  source.VacancyTitle,
         };
-    }
-    
-    public static VacancyReview ToContract(VacancyReviewDto source)
-    {
-        Contracts.ApiResponses.RuleOutcome MapRuleOutcome(RuleOutcome ruleOutcome)
+
+        static RuleOutcome MapRuleOutcome(Contracts.ApiResponses.RuleOutcome ruleOutcome)
         {
-            return new Contracts.ApiResponses.RuleOutcome
+            return new RuleOutcome
             {
                 Data = ruleOutcome.Data,
                 Id = ruleOutcome.Id,
                 Narrative = ruleOutcome.Narrative,
                 RuleId = ruleOutcome.RuleId switch
                 {
-                    SharedOuterApi.Types.Domain.Recruit.RuleId.ProfanityChecks => RuleId.ProfanityChecks,
-                    SharedOuterApi.Types.Domain.Recruit.RuleId.BannedPhraseChecks => RuleId.BannedPhraseChecks,
-                    SharedOuterApi.Types.Domain.Recruit.RuleId.VacancyAnonymous => RuleId.VacancyAnonymous,
-                    _ => throw new ArgumentOutOfRangeException()
+                    RuleId.ProfanityChecks => SharedOuterApi.Types.Domain.Recruit.RuleId.ProfanityChecks,
+                    RuleId.BannedPhraseChecks => SharedOuterApi.Types.Domain.Recruit.RuleId.BannedPhraseChecks,
+                    RuleId.VacancyAnonymous => SharedOuterApi.Types.Domain.Recruit.RuleId.VacancyAnonymous,
+                    _ => throw new ArgumentOutOfRangeException($"Cannot map RuleId, unknown value '{ruleOutcome.RuleId}'")
                 },
                 Score = ruleOutcome.Score,
                 Target = ruleOutcome.Target,
-                Details = ruleOutcome.Details?.Select(MapRuleOutcome).ToList()
+                Details = ruleOutcome.Details?.Select(MapRuleOutcome)
             };
         }
-        
+    }
+    
+    public static VacancyReview ToContract(VacancyReviewDto source)
+    {
         return new VacancyReview
         {
             AccountId = source.AccountId,
@@ -143,5 +123,25 @@ public class VacancyReviewDto
             VacancySnapshot = source.VacancySnapshot,
             VacancyTitle =  source.VacancyTitle,
         };
+
+        static Contracts.ApiResponses.RuleOutcome MapRuleOutcome(RuleOutcome ruleOutcome)
+        {
+            return new Contracts.ApiResponses.RuleOutcome
+            {
+                Data = ruleOutcome.Data,
+                Id = ruleOutcome.Id,
+                Narrative = ruleOutcome.Narrative,
+                RuleId = ruleOutcome.RuleId switch
+                {
+                    SharedOuterApi.Types.Domain.Recruit.RuleId.ProfanityChecks => RuleId.ProfanityChecks,
+                    SharedOuterApi.Types.Domain.Recruit.RuleId.BannedPhraseChecks => RuleId.BannedPhraseChecks,
+                    SharedOuterApi.Types.Domain.Recruit.RuleId.VacancyAnonymous => RuleId.VacancyAnonymous,
+                    _ => throw new ArgumentOutOfRangeException($"Cannot map RuleId, unknown value '{ruleOutcome.RuleId}'")
+                },
+                Score = ruleOutcome.Score,
+                Target = ruleOutcome.Target,
+                Details = ruleOutcome.Details?.Select(MapRuleOutcome).ToList()
+            };
+        }
     }
 }
