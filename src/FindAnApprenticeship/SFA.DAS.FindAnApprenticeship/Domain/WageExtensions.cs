@@ -1,7 +1,7 @@
 using System;
-using SFA.DAS.FindAnApprenticeship.InnerApi.RecruitApi.Responses;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 using SFA.DAS.VacancyServices.Wage;
-using WageType = SFA.DAS.FindAnApprenticeship.Domain.Models.WageType;
+using WageType = SFA.DAS.Recruit.Contracts.ApiResponses.WageType;
 
 namespace SFA.DAS.FindAnApprenticeship.Domain;
 
@@ -11,12 +11,12 @@ public static class WageExtensions
         {
             var wageDetails = new WageDetails
             {
-                Amount = wage.FixedWageYearlyAmount,
-                HoursPerWeek = wage.WeeklyHours,
+                Amount = (decimal?) wage.FixedWageYearlyAmount,
+                HoursPerWeek = (decimal?) wage.WeeklyHours,
                 StartDate = expectedStartDate.GetValueOrDefault()
             };
 
-            return (WageType)wage.WageType switch
+            return wage.WageType switch
             {
                 WageType.FixedWage => WagePresenter
                     .GetDisplayText(SFA.DAS.VacancyServices.Wage.WageType.Custom, WageUnit.Annually, wageDetails)

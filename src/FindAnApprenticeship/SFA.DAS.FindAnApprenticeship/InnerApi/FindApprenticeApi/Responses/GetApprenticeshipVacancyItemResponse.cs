@@ -1,11 +1,11 @@
 using Newtonsoft.Json;
-using SFA.DAS.FindAnApprenticeship.Services;
+using SFA.DAS.FindAnApprenticeship.Interfaces;
+using SFA.DAS.SharedOuterApi.Types.Extensions;
 using System;
 using System.Collections.Generic;
-using SFA.DAS.FindAnApprenticeship.Domain.Models;
-using SFA.DAS.SharedOuterApi.Types.Extensions;
+using DurationUnit = SFA.DAS.Recruit.Contracts.ApiResponses.DurationUnit;
 
-namespace SFA.DAS.FindAnApprenticeship.InnerApi.Responses
+namespace SFA.DAS.FindAnApprenticeship.InnerApi.FindApprenticeApi.Responses
 {
     public class GetApprenticeshipVacancyItemResponse : GetVacanciesListItem, IVacancy
     {

@@ -1,20 +1,9 @@
 ﻿using System;
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
 using SFA.DAS.Apim.Shared.Interfaces;
 
 namespace SFA.DAS.FindAnApprenticeship.InnerApi.CandidateApi.Requests;
-public class GetTrainingCourseApiRequest : IGetApiRequest
+public class GetTrainingCourseApiRequest(Guid applicationId, Guid candidateId, Guid trainingCourseId)
+    : IGetApiRequest
 {
-    private readonly Guid _applicationId;
-    private readonly Guid _candidateId;
-    private readonly Guid _trainingCourseId;
-
-    public GetTrainingCourseApiRequest(Guid applicationId, Guid candidateId, Guid trainingCourseId)
-    {
-        _applicationId = applicationId;
-        _candidateId = candidateId;
-        _trainingCourseId = trainingCourseId;
-    }
-
-    public string GetUrl => $"api/candidates/{_candidateId}/applications/{_applicationId}/trainingcourses/{_trainingCourseId}";
+    public string GetUrl => $"api/candidates/{candidateId}/applications/{applicationId}/trainingcourses/{trainingCourseId}";
 }

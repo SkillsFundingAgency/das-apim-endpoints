@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using SFA.DAS.FindAnApprenticeship.InnerApi.CandidateApi.Shared;
-using SFA.DAS.SharedOuterApi.Types.Domain;
+using ApprenticeshipTypes = SFA.DAS.Recruit.Contracts.ApiResponses.ApprenticeshipTypes;
 
 
 namespace SFA.DAS.FindAnApprenticeship.Api.Models.Applications;

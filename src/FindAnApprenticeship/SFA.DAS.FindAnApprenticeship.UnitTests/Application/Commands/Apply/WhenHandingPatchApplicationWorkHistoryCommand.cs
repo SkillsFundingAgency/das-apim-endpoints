@@ -1,16 +1,13 @@
 ﻿using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
-using SFA.DAS.FindAnApprenticeship.Application.Commands.Apply.PatchApplication;
 using SFA.DAS.FindAnApprenticeship.InnerApi.CandidateApi.Requests;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
-
 using SFA.DAS.Apim.Shared.Infrastructure;
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using SFA.DAS.Apim.Shared.Interfaces;
 using SFA.DAS.Apim.Shared.Models;
-using SFA.DAS.SharedOuterApi.Types.Models;
 using System.Net;
+using SFA.DAS.FindAnApprenticeship.Application.Commands.Apply.PatchApplicationWorkHistory;
 
 namespace SFA.DAS.FindAnApprenticeship.UnitTests.Application.Commands.Apply
 {
@@ -50,7 +47,7 @@ namespace SFA.DAS.FindAnApprenticeship.UnitTests.Application.Commands.Apply
                 .Setup(client => client.PatchWithResponseCode(It.Is<PatchApplicationApiRequest>(r => r.PatchUrl == expectedPatchRequest.PatchUrl)))
                 .ReturnsAsync(new ApiResponse<string>("", HttpStatusCode.BadRequest, string.Empty));
 
-            Func<Task> act = async () => { await handler.Handle(command, CancellationToken.None); };
+            var act = async () => { await handler.Handle(command, CancellationToken.None); };
             await act.Should().ThrowAsync<HttpRequestContentException>();
         }
     }

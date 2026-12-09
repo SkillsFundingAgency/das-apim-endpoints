@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using SFA.DAS.Apim.Shared.Interfaces;
 
-namespace SFA.DAS.FindAnApprenticeship.InnerApi.Requests
+namespace SFA.DAS.FindAnApprenticeship.InnerApi.FindApprenticeApi.Requests
 {
     public class PostGetVacanciesByReferenceApiRequest(PostGetVacanciesByReferenceApiRequestBody body) : IPostApiRequest
     {

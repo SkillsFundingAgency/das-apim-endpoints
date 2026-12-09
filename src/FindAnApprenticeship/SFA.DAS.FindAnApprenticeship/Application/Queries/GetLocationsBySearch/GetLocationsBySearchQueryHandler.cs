@@ -8,15 +8,12 @@ using SFA.DAS.SharedOuterApi.Types.InnerApi.Responses.Location;
 
 namespace SFA.DAS.FindAnApprenticeship.Application.Queries.GetLocationsBySearch
 {
-    public class GetLocationsBySearchQueryHandler : IRequestHandler<GetLocationsBySearchQuery, GetLocationsBySearchQueryResult>
+    public class GetLocationsBySearchQueryHandler(ILocationApiClient<LocationApiConfiguration> apiClient)
+        : IRequestHandler<GetLocationsBySearchQuery, GetLocationsBySearchQueryResult>
     {
-        private readonly ILocationApiClient<LocationApiConfiguration> _apiClient;
-
-        public GetLocationsBySearchQueryHandler(ILocationApiClient<LocationApiConfiguration> apiClient) => _apiClient = apiClient;
-
         public async Task<GetLocationsBySearchQueryResult> Handle(GetLocationsBySearchQuery request, CancellationToken cancellationToken)
         {
-            var result = await _apiClient.Get<GetLocationsListResponse>(new GetLocationsQueryRequest(request.SearchTerm));
+            var result = await apiClient.Get<GetLocationsListResponse>(new GetLocationsQueryRequest(request.SearchTerm));
 
             if (result == null)
             {

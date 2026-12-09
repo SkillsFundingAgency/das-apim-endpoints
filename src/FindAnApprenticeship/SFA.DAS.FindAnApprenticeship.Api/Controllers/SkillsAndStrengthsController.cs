@@ -11,24 +11,16 @@ using SFA.DAS.FindAnApprenticeship.Application.Queries.Apply.GetExpectedSkillsAn
 namespace SFA.DAS.FindAnApprenticeship.Api.Controllers;
 
 [ApiController]
-[Route("applications/{applicationId}/[controller]")]
-public class SkillsAndStrengthsController : Controller
+[Route("applications/{applicationId:guid}/[controller]")]
+public class SkillsAndStrengthsController(IMediator mediator, ILogger<SkillsAndStrengthsController> logger)
+    : Controller
 {
-    private readonly IMediator _mediator;
-    private readonly ILogger<SkillsAndStrengthsController> _logger;
-
-    public SkillsAndStrengthsController(IMediator mediator, ILogger<SkillsAndStrengthsController> logger)
-    {
-        _mediator = mediator;
-        _logger = logger;
-    }
-
     [HttpGet("expected")]
     public async Task<IActionResult> GetExpectedSkillsAndStrengths([FromRoute] Guid applicationId, [FromQuery] Guid candidateId)
     {
         try
         {
-            var result = await _mediator.Send(new GetExpectedSkillsAndStrengthsQuery
+            var result = await mediator.Send(new GetExpectedSkillsAndStrengthsQuery
             {
                 ApplicationId = applicationId,
                 CandidateId = candidateId
@@ -40,7 +32,7 @@ public class SkillsAndStrengthsController : Controller
         }
         catch (Exception e)
         {
-            _logger.LogError(e, "Get Expected Skills and Strengths : An error occurred");
+            logger.LogError(e, "Get Expected Skills and Strengths : An error occurred");
             return new StatusCodeResult((int)HttpStatusCode.InternalServerError);
         }
     }
@@ -51,7 +43,7 @@ public class SkillsAndStrengthsController : Controller
     {
         try
         {
-            var result = await _mediator.Send(new UpsertSkillsAndStrengthsCommand
+            var result = await mediator.Send(new UpsertSkillsAndStrengthsCommand
             {
                 ApplicationId = applicationId,
                 CandidateId = request.CandidateId,
@@ -68,7 +60,7 @@ public class SkillsAndStrengthsController : Controller
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, $"Error posting skills and strengths for application {applicationId}", applicationId);
+            logger.LogError(ex, "Error posting skills and strengths for application {applicationId}", applicationId);
             return new StatusCodeResult((int)HttpStatusCode.InternalServerError);
         }
     }

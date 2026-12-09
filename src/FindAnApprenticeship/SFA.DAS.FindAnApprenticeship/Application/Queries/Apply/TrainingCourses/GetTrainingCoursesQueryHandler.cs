@@ -10,18 +10,13 @@ using SFA.DAS.SharedOuterApi.Types.Configuration;
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
 
 namespace SFA.DAS.FindAnApprenticeship.Application.Queries.Apply.TrainingCourses;
-public class GetTrainingCoursesQueryHandler : IRequestHandler<GetTrainingCoursesQuery, GetTrainingCoursesQueryResult>
+public class GetTrainingCoursesQueryHandler(ICandidateApiClient<CandidateApiConfiguration> candidateApiClient)
+    : IRequestHandler<GetTrainingCoursesQuery, GetTrainingCoursesQueryResult>
 {
-    private readonly ICandidateApiClient<CandidateApiConfiguration> _candidateApiClient;
-
-    public GetTrainingCoursesQueryHandler(ICandidateApiClient<CandidateApiConfiguration> candidateApiClient)
-    {
-        _candidateApiClient = candidateApiClient;
-    }
     public async Task<GetTrainingCoursesQueryResult> Handle(GetTrainingCoursesQuery request, CancellationToken cancellationToken)
     {
-        var applicationTask = _candidateApiClient.Get<GetApplicationApiResponse>(new GetApplicationApiRequest(request.CandidateId, request.ApplicationId, false));
-        var trainingCoursesTask = _candidateApiClient.Get<GetTrainingCoursesApiResponse>(new GetTrainingCoursesApiRequest(request.ApplicationId, request.CandidateId));
+        var applicationTask = candidateApiClient.Get<GetApplicationApiResponse>(new GetApplicationApiRequest(request.CandidateId, request.ApplicationId, false));
+        var trainingCoursesTask = candidateApiClient.Get<GetTrainingCoursesApiResponse>(new GetTrainingCoursesApiRequest(request.ApplicationId, request.CandidateId));
 
         await Task.WhenAll(applicationTask, trainingCoursesTask);
 

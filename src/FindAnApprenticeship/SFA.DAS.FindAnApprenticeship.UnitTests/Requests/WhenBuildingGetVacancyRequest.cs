@@ -1,4 +1,4 @@
-﻿using SFA.DAS.FindAnApprenticeship.InnerApi.Requests;
+﻿using SFA.DAS.FindAnApprenticeship.InnerApi.FindApprenticeApi.Requests;
 
 namespace SFA.DAS.FindAnApprenticeship.UnitTests.Requests;
 

@@ -1,6 +1,7 @@
 using SFA.DAS.FindAnApprenticeship.Domain.Models;
-using SFA.DAS.FindAnApprenticeship.InnerApi.Requests;
-using SFA.DAS.SharedOuterApi.Types.Domain;
+using SFA.DAS.FindAnApprenticeship.InnerApi.FindApprenticeApi.Requests;
+using WageType = SFA.DAS.Recruit.Contracts.ApiResponses.WageType;
+using ApprenticeshipTypes = SFA.DAS.Recruit.Contracts.ApiResponses.ApprenticeshipTypes;
 
 
 namespace SFA.DAS.FindAnApprenticeship.UnitTests.Requests;

@@ -8,18 +8,11 @@ using SFA.DAS.SharedOuterApi.Types.Configuration;
 
 using SFA.DAS.Apim.Shared.Extensions;
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using SFA.DAS.Apim.Shared.Interfaces;
 
 namespace SFA.DAS.FindAnApprenticeship.Application.Commands.Apply.CreateTrainingCourse;
-public class CreateTrainingCourseCommandHandler : IRequestHandler<CreateTrainingCourseCommand, CreateTrainingCourseCommandResult>
+public class CreateTrainingCourseCommandHandler(ICandidateApiClient<CandidateApiConfiguration> apiClient)
+    : IRequestHandler<CreateTrainingCourseCommand, CreateTrainingCourseCommandResult>
 {
-    private readonly ICandidateApiClient<CandidateApiConfiguration> _apiClient;
-
-    public CreateTrainingCourseCommandHandler(ICandidateApiClient<CandidateApiConfiguration> apiClient)
-    {
-        _apiClient = apiClient;
-    }
-
     public async Task<CreateTrainingCourseCommandResult?> Handle(CreateTrainingCourseCommand command, CancellationToken cancellationToken)
     {
         var requestBody = new PutUpsertTrainingCourseApiRequest.PutUpdateTrainingCourseApiRequestData
@@ -29,7 +22,7 @@ public class CreateTrainingCourseCommandHandler : IRequestHandler<CreateTraining
         };
         var request = new PutUpsertTrainingCourseApiRequest(command.ApplicationId, command.CandidateId, Guid.NewGuid(), requestBody);
 
-        var result = await _apiClient.PutWithResponseCode<PutUpsertTrainingCourseApiResponse>(request);
+        var result = await apiClient.PutWithResponseCode<PutUpsertTrainingCourseApiResponse>(request);
         result.EnsureSuccessStatusCode();
 
         if (result is null) return null;

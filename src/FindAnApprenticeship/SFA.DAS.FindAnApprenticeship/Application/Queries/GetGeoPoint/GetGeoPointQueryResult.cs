@@ -1,14 +1,9 @@
-﻿using SFA.DAS.FindAnApprenticeship.InnerApi.Responses;
+﻿using SFA.DAS.FindAnApprenticeship.InnerApi.FindApprenticeApi.Responses;
 
 namespace SFA.DAS.FindAnApprenticeship.Application.Queries.GetGeoPoint
 {
-    public class GetGeoPointQueryResult
+    public class GetGeoPointQueryResult(GetGeoPointResponse response)
     {
-        public GetGeoPointResponse GetPointResponse { get; }
-
-        public GetGeoPointQueryResult(GetGeoPointResponse response)
-        {
-            GetPointResponse = response;
-        }
+        public GetGeoPointResponse GetPointResponse { get; } = response;
     }
 }

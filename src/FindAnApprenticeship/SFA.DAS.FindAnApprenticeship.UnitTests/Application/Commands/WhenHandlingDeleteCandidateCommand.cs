@@ -1,24 +1,24 @@
 ﻿using MediatR;
+using SFA.DAS.Apim.Shared.Infrastructure;
+using SFA.DAS.Apim.Shared.Interfaces;
+using SFA.DAS.Apim.Shared.Models;
 using SFA.DAS.FindAnApprenticeship.Application.Commands.Users.DeleteCandidate;
+using SFA.DAS.FindAnApprenticeship.Domain;
 using SFA.DAS.FindAnApprenticeship.Domain.Models;
 using SFA.DAS.FindAnApprenticeship.InnerApi.CandidateApi.Requests;
 using SFA.DAS.FindAnApprenticeship.InnerApi.CandidateApi.Responses;
 using SFA.DAS.FindAnApprenticeship.InnerApi.FindApprenticeApi.Requests;
+using SFA.DAS.FindAnApprenticeship.InnerApi.FindApprenticeApi.Responses;
 using SFA.DAS.FindAnApprenticeship.InnerApi.RecruitApi.Responses;
-using SFA.DAS.FindAnApprenticeship.InnerApi.RecruitV2Api.Requests;
-using SFA.DAS.FindAnApprenticeship.InnerApi.Responses;
-using SFA.DAS.FindAnApprenticeship.Services;
+using SFA.DAS.FindAnApprenticeship.Interfaces;
 using SFA.DAS.Notifications.Messages.Commands;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
-using SFA.DAS.Apim.Shared.Infrastructure;
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using SFA.DAS.Apim.Shared.Interfaces;
-using SFA.DAS.Apim.Shared.Models;
 using SFA.DAS.SharedOuterApi.Types.Models;
 using System.Net;
-using SFA.DAS.FindAnApprenticeship.Domain;
-using SFA.DAS.SharedOuterApi.Types.Domain;
-using SFA.DAS.SharedOuterApi.Types.Models;
+using AvailableWhere = SFA.DAS.Recruit.Contracts.ApiResponses.AvailableWhere;
+using IRecruitApiClient = SFA.DAS.Recruit.Contracts.Client.IRecruitApiClient<SFA.DAS.Recruit.Contracts.Client.RecruitApiConfiguration>;
 
 namespace SFA.DAS.FindAnApprenticeship.UnitTests.Application.Commands
 {
@@ -48,7 +48,7 @@ namespace SFA.DAS.FindAnApprenticeship.UnitTests.Application.Commands
                 GetCandidateApiResponse candidateApiResponse,
                 EmailEnvironmentHelper emailEnvironmentHelper,
                 GetApprenticeshipVacancyItemResponse vacancyResponse,
-                [Frozen] Mock<IRecruitApiClient<RecruitApiV2Configuration>> recruitApiV2Client,
+                [Frozen] Mock<IRecruitApiClient> recruitApiClient,
                 [Frozen] Mock<ICandidateApiClient<CandidateApiConfiguration>> candidateApiClient,
                 [Frozen] Mock<INotificationService> notificationService,
                 [Frozen] Mock<IVacancyService> vacancyService,
@@ -89,7 +89,7 @@ namespace SFA.DAS.FindAnApprenticeship.UnitTests.Application.Commands
                 .ReturnsAsync(candidateApiResponse);
 
             candidateApiClient.Setup(x => x.PatchWithResponseCode(It.IsAny<PatchApplicationApiRequest>())).ReturnsAsync(new ApiResponse<string>("", HttpStatusCode.Accepted, ""));
-            recruitApiV2Client.Setup(x => x.PatchWithResponseCode(It.IsAny<PatchRecruitApplicationReviewApiRequest>()))
+            recruitApiClient.Setup(x => x.PatchWithResponseCode(It.IsAny<PatchApplicationreviewsByApplicationIdApiRequest>()))
                 .ReturnsAsync(new ApiResponse<string>("", HttpStatusCode.OK, null));
 
             vacancyService.Setup(x => x.GetVacancy($"VAC{vacancyRef}")).ReturnsAsync(vacancyResponse);
@@ -108,9 +108,9 @@ namespace SFA.DAS.FindAnApprenticeship.UnitTests.Application.Commands
                     (ApplicationStatus)c.Data.Operations[0].value == ApplicationStatus.Withdrawn
                 )), Times.AtLeastOnce);
 
-                recruitApiV2Client.Verify(x => x.PatchWithResponseCode(It.Is<PatchRecruitApplicationReviewApiRequest>(c =>
+                recruitApiClient.Verify(x => x.PatchWithResponseCode(It.Is<PatchApplicationreviewsByApplicationIdApiRequest>(c =>
                     c.PatchUrl.Contains(application.Id.ToString(), StringComparison.CurrentCultureIgnoreCase) &&
-                    c.Data.Operations[0].path == "/WithdrawnDate" &&
+                    c.Data.Operations[0].path == "/withdrawnDate" &&
                     DateTime.Parse(c.Data.Operations[0].value.ToString()!).Date == DateTime.UtcNow.Date
                 )), Times.Once);
 
@@ -145,7 +145,7 @@ namespace SFA.DAS.FindAnApprenticeship.UnitTests.Application.Commands
                 GetCandidateApiResponse candidateApiResponse,
                 EmailEnvironmentHelper emailEnvironmentHelper,
                 GetApprenticeshipVacancyItemResponse vacancyResponse,
-                [Frozen] Mock<IRecruitApiClient<RecruitApiV2Configuration>> recruitApiV2Client,
+                [Frozen] Mock<IRecruitApiClient> recruitApiClient,
                 [Frozen] Mock<ICandidateApiClient<CandidateApiConfiguration>> candidateApiClient,
                 [Frozen] Mock<INotificationService> notificationService,
                 [Frozen] Mock<IVacancyService> vacancyService,
@@ -171,7 +171,6 @@ namespace SFA.DAS.FindAnApprenticeship.UnitTests.Application.Commands
                     )))
                 .ReturnsAsync(applicationsApiResponse);
 
-
             var expectedGetCandidateRequest =
                 new GetCandidateApiRequest(command.CandidateId.ToString());
             candidateApiClient
@@ -182,7 +181,7 @@ namespace SFA.DAS.FindAnApprenticeship.UnitTests.Application.Commands
                 .ReturnsAsync(candidateApiResponse);
 
             candidateApiClient.Setup(x => x.PatchWithResponseCode(It.IsAny<PatchApplicationApiRequest>())).ReturnsAsync(new ApiResponse<string>("", HttpStatusCode.Accepted, ""));
-            recruitApiV2Client.Setup(x => x.PatchWithResponseCode(It.IsAny<PatchRecruitApplicationReviewApiRequest>()))
+            recruitApiClient.Setup(x => x.PatchWithResponseCode(It.IsAny<PatchApplicationreviewsByApplicationIdApiRequest>()))
                 .ReturnsAsync(new ApiResponse<string>("", HttpStatusCode.OK, null));
             vacancyService.Setup(x => x.GetVacancy($"VAC{vacancyRef}")).ReturnsAsync(vacancyResponse);
             vacancyService.Setup(x => x.GetVacancyWorkLocation(vacancyResponse, false)).Returns(expectedAddress);
@@ -200,9 +199,9 @@ namespace SFA.DAS.FindAnApprenticeship.UnitTests.Application.Commands
                     (ApplicationStatus)c.Data.Operations[0].value == ApplicationStatus.Withdrawn
                 )), Times.AtLeastOnce);
 
-                recruitApiV2Client.Verify(x => x.PatchWithResponseCode(It.Is<PatchRecruitApplicationReviewApiRequest>(c =>
+                recruitApiClient.Verify(x => x.PatchWithResponseCode(It.Is<PatchApplicationreviewsByApplicationIdApiRequest>(c =>
                     c.PatchUrl.Contains(application.Id.ToString(), StringComparison.CurrentCultureIgnoreCase) &&
-                    c.Data.Operations[0].path == "/WithdrawnDate" &&
+                    c.Data.Operations[0].path == "/withdrawnDate" &&
                     DateTime.Parse(c.Data.Operations[0].value.ToString()!).Date == DateTime.UtcNow.Date
                 )), Times.Once());
 
@@ -232,7 +231,7 @@ namespace SFA.DAS.FindAnApprenticeship.UnitTests.Application.Commands
             long vacancyRef,
             DeleteCandidateCommand command,
             GetApplicationsApiResponse applicationsApiResponse,
-            [Frozen] Mock<IRecruitApiClient<RecruitApiV2Configuration>> recruitApiV2Client,
+            [Frozen] Mock<IRecruitApiClient> recruitApiClient,
             [Frozen] Mock<ICandidateApiClient<CandidateApiConfiguration>> candidateApiClient,
             [Frozen] Mock<INotificationService> notificationService,
             [Frozen] Mock<IFindApprenticeshipApiClient<FindApprenticeshipApiConfiguration>> findApprenticeshipApiClient,
@@ -270,7 +269,7 @@ namespace SFA.DAS.FindAnApprenticeship.UnitTests.Application.Commands
             long vacancyRef,
             DeleteCandidateCommand command,
             GetApplicationsApiResponse applicationsApiResponse,
-            [Frozen] Mock<IRecruitApiClient<RecruitApiV2Configuration>> recruitApiV2Client,
+            [Frozen] Mock<IRecruitApiClient> recruitApiClient,
             [Frozen] Mock<ICandidateApiClient<CandidateApiConfiguration>> candidateApiClient,
             [Frozen] Mock<INotificationService> notificationService,
             [Frozen] Mock<IFindApprenticeshipApiClient<FindApprenticeshipApiConfiguration>> findApprenticeshipApiClient,
@@ -302,7 +301,7 @@ namespace SFA.DAS.FindAnApprenticeship.UnitTests.Application.Commands
             long vacancyRef,
             DeleteCandidateCommand command,
             GetApplicationsApiResponse applicationsApiResponse,
-            [Frozen] Mock<IRecruitApiClient<RecruitApiV2Configuration>> recruitApiV2Client,
+            [Frozen] Mock<IRecruitApiClient> recruitApiClient,
             [Frozen] Mock<ICandidateApiClient<CandidateApiConfiguration>> candidateApiClient,
             [Frozen] Mock<INotificationService> notificationService,
             [Frozen] Mock<IFindApprenticeshipApiClient<FindApprenticeshipApiConfiguration>> findApprenticeshipApiClient,
@@ -324,7 +323,7 @@ namespace SFA.DAS.FindAnApprenticeship.UnitTests.Application.Commands
                     )))
                 .ReturnsAsync(applicationsApiResponse);
 
-            recruitApiV2Client.Setup(x => x.PatchWithResponseCode(It.IsAny<PatchRecruitApplicationReviewApiRequest>()))
+            recruitApiClient.Setup(x => x.PatchWithResponseCode(It.IsAny<PatchApplicationreviewsByApplicationIdApiRequest>()))
                 .ReturnsAsync(new ApiResponse<string>("", HttpStatusCode.InternalServerError, null));
 
             var act = async () => { await handler.Handle(command, CancellationToken.None); };
@@ -342,7 +341,6 @@ namespace SFA.DAS.FindAnApprenticeship.UnitTests.Application.Commands
         [MoqInlineAutoData("address1", "address2", "address3", null, "postcode", "address3 (postcode)", AvailableWhere.OneLocation)]
         [MoqInlineAutoData("address1", "address2", null, null, "postcode", "address2 (postcode)", AvailableWhere.OneLocation)]
         [MoqInlineAutoData("address1", null, null, null, "postcode", "address1 (postcode)", AvailableWhere.OneLocation)]
-
         [MoqInlineAutoData("address1", "address2", "address3", "address4", "postcode", "Recruiting nationally", AvailableWhere.AcrossEngland)]
         [MoqInlineAutoData("address1", "address2", "address3", null, "postcode", "Recruiting nationally", AvailableWhere.AcrossEngland)]
         [MoqInlineAutoData("address1", "address2", null, null, "postcode", "Recruiting nationally", AvailableWhere.AcrossEngland)]
@@ -361,7 +359,7 @@ namespace SFA.DAS.FindAnApprenticeship.UnitTests.Application.Commands
                GetCandidateApiResponse candidateApiResponse,
                EmailEnvironmentHelper emailEnvironmentHelper,
                GetClosedVacancyResponse closedVacancyResponse,
-               [Frozen] Mock<IRecruitApiClient<RecruitApiV2Configuration>> recruitApiV2Client,
+               [Frozen] Mock<IRecruitApiClient> recruitApiClient,
                [Frozen] Mock<ICandidateApiClient<CandidateApiConfiguration>> candidateApiClient,
                [Frozen] Mock<INotificationService> notificationService,
                [Frozen] Mock<IVacancyService> vacancyService,
@@ -402,7 +400,7 @@ namespace SFA.DAS.FindAnApprenticeship.UnitTests.Application.Commands
                 .ReturnsAsync(candidateApiResponse);
 
             candidateApiClient.Setup(x => x.PatchWithResponseCode(It.IsAny<PatchApplicationApiRequest>())).ReturnsAsync(new ApiResponse<string>("", HttpStatusCode.Accepted, ""));
-            recruitApiV2Client.Setup(x => x.PatchWithResponseCode(It.IsAny<PatchRecruitApplicationReviewApiRequest>()))
+            recruitApiClient.Setup(x => x.PatchWithResponseCode(It.IsAny<PatchApplicationreviewsByApplicationIdApiRequest>()))
                 .ReturnsAsync(new ApiResponse<string>("", HttpStatusCode.OK, null));
 
             vacancyService.Setup(x => x.GetVacancy($"VAC{vacancyRef}")).ReturnsAsync((GetApprenticeshipVacancyItemResponse)null!);
@@ -422,9 +420,9 @@ namespace SFA.DAS.FindAnApprenticeship.UnitTests.Application.Commands
                     (ApplicationStatus)c.Data.Operations[0].value == ApplicationStatus.Withdrawn
                 )), Times.AtLeastOnce);
 
-                recruitApiV2Client.Verify(x => x.PatchWithResponseCode(It.Is<PatchRecruitApplicationReviewApiRequest>(c =>
+                recruitApiClient.Verify(x => x.PatchWithResponseCode(It.Is<PatchApplicationreviewsByApplicationIdApiRequest>(c =>
                     c.PatchUrl.Contains(application.Id.ToString(), StringComparison.CurrentCultureIgnoreCase) &&
-                    c.Data.Operations[0].path == "/WithdrawnDate" &&
+                    c.Data.Operations[0].path == "/withdrawnDate" &&
                     DateTime.Parse(c.Data.Operations[0].value.ToString()!).Date == DateTime.UtcNow.Date
                 )), Times.Once);
 
@@ -459,7 +457,7 @@ namespace SFA.DAS.FindAnApprenticeship.UnitTests.Application.Commands
                GetCandidateApiResponse candidateApiResponse,
                EmailEnvironmentHelper emailEnvironmentHelper,
                GetClosedVacancyResponse closedVacancyResponse,
-               [Frozen] Mock<IRecruitApiClient<RecruitApiV2Configuration>> recruitApiV2Client,
+               [Frozen] Mock<IRecruitApiClient> recruitApiClient,
                [Frozen] Mock<ICandidateApiClient<CandidateApiConfiguration>> candidateApiClient,
                [Frozen] Mock<INotificationService> notificationService,
                [Frozen] Mock<IVacancyService> vacancyService,
@@ -496,7 +494,7 @@ namespace SFA.DAS.FindAnApprenticeship.UnitTests.Application.Commands
                 .ReturnsAsync(candidateApiResponse);
 
             candidateApiClient.Setup(x => x.PatchWithResponseCode(It.IsAny<PatchApplicationApiRequest>())).ReturnsAsync(new ApiResponse<string>("", HttpStatusCode.Accepted, ""));
-            recruitApiV2Client.Setup(x => x.PatchWithResponseCode(It.IsAny<PatchRecruitApplicationReviewApiRequest>()))
+            recruitApiClient.Setup(x => x.PatchWithResponseCode(It.IsAny<PatchApplicationreviewsByApplicationIdApiRequest>()))
                 .ReturnsAsync(new ApiResponse<string>("", HttpStatusCode.OK, null));
 
             vacancyService.Setup(x => x.GetVacancy($"VAC{vacancyRef}")).ReturnsAsync((GetApprenticeshipVacancyItemResponse)null!);
@@ -516,9 +514,9 @@ namespace SFA.DAS.FindAnApprenticeship.UnitTests.Application.Commands
                     (ApplicationStatus)c.Data.Operations[0].value == ApplicationStatus.Withdrawn
                 )), Times.AtLeastOnce);
 
-                recruitApiV2Client.Verify(x => x.PatchWithResponseCode(It.Is<PatchRecruitApplicationReviewApiRequest>(c =>
+                recruitApiClient.Verify(x => x.PatchWithResponseCode(It.Is<PatchApplicationreviewsByApplicationIdApiRequest>(c =>
                     c.PatchUrl.Contains(application.Id.ToString(), StringComparison.CurrentCultureIgnoreCase) &&
-                    c.Data.Operations[0].path == "/WithdrawnDate" &&
+                    c.Data.Operations[0].path == "/withdrawnDate" &&
                     DateTime.Parse(c.Data.Operations[0].value.ToString()!).Date == DateTime.UtcNow.Date
                 )), Times.Once);
 
@@ -553,7 +551,7 @@ namespace SFA.DAS.FindAnApprenticeship.UnitTests.Application.Commands
                GetCandidateApiResponse candidateApiResponse,
                EmailEnvironmentHelper emailEnvironmentHelper,
                GetClosedVacancyResponse closedVacancyResponse,
-               [Frozen] Mock<IRecruitApiClient<RecruitApiV2Configuration>> recruitApiV2Client,
+               [Frozen] Mock<IRecruitApiClient> recruitApiClient,
                [Frozen] Mock<ICandidateApiClient<CandidateApiConfiguration>> candidateApiClient,
                [Frozen] Mock<INotificationService> notificationService,
                [Frozen] Mock<IVacancyService> vacancyService,
@@ -597,7 +595,7 @@ namespace SFA.DAS.FindAnApprenticeship.UnitTests.Application.Commands
                 .ReturnsAsync(candidateApiResponse);
 
             candidateApiClient.Setup(x => x.PatchWithResponseCode(It.IsAny<PatchApplicationApiRequest>())).ReturnsAsync(new ApiResponse<string>("", HttpStatusCode.Accepted, ""));
-            recruitApiV2Client.Setup(x => x.PatchWithResponseCode(It.IsAny<PatchRecruitApplicationReviewApiRequest>()))
+            recruitApiClient.Setup(x => x.PatchWithResponseCode(It.IsAny<PatchApplicationreviewsByApplicationIdApiRequest>()))
                 .ReturnsAsync(new ApiResponse<string>("", HttpStatusCode.OK, null));
 
             vacancyService.Setup(x => x.GetVacancy($"VAC{vacancyRef}")).ReturnsAsync((GetApprenticeshipVacancyItemResponse)null!);
@@ -617,9 +615,9 @@ namespace SFA.DAS.FindAnApprenticeship.UnitTests.Application.Commands
                     (ApplicationStatus)c.Data.Operations[0].value == ApplicationStatus.Withdrawn
                 )), Times.AtLeastOnce);
 
-                recruitApiV2Client.Verify(x => x.PatchWithResponseCode(It.Is<PatchRecruitApplicationReviewApiRequest>(c =>
+                recruitApiClient.Verify(x => x.PatchWithResponseCode(It.Is<PatchApplicationreviewsByApplicationIdApiRequest>(c =>
                     c.PatchUrl.Contains(application.Id.ToString(), StringComparison.CurrentCultureIgnoreCase) &&
-                    c.Data.Operations[0].path == "/WithdrawnDate" &&
+                    c.Data.Operations[0].path == "/withdrawnDate" &&
                     DateTime.Parse(c.Data.Operations[0].value.ToString()!).Date == DateTime.UtcNow.Date
                 )), Times.Once);
 

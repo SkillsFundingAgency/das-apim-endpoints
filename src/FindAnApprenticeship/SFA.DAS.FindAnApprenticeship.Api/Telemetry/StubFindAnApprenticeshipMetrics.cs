@@ -1,4 +1,4 @@
-﻿using SFA.DAS.FindAnApprenticeship.Services;
+﻿using SFA.DAS.FindAnApprenticeship.Interfaces;
 
 namespace SFA.DAS.FindAnApprenticeship.Api.Telemetry
 {

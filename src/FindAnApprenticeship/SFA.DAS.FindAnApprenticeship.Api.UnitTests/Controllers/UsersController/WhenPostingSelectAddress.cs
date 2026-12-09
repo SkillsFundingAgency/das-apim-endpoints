@@ -2,8 +2,8 @@
 using Microsoft.AspNetCore.Mvc;
 using SFA.DAS.FindAnApprenticeship.Api.Models;
 using System.Net;
-using SFA.DAS.FindAnApprenticeship.Application.Commands.Users.Address;
 using System.Threading;
+using SFA.DAS.FindAnApprenticeship.Application.Commands.Users.SelectedAddress;
 
 namespace SFA.DAS.FindAnApprenticeship.Api.UnitTests.Controllers.UsersController;
 public class WhenPostingSelectAddress
