@@ -8,6 +8,7 @@ using SFA.DAS.SharedOuterApi.Types.Configuration;
 
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
 using SFA.DAS.Apim.Shared.Interfaces;
+using SFA.DAS.FindApprenticeshipJobs.Domain.Constants;
 
 namespace SFA.DAS.FindApprenticeshipJobs.Application.Commands.SavedSearch.SendNotification;
 
@@ -64,7 +65,7 @@ public record PostSendSavedSearchNotificationCommandHandler(
             command.ApprenticeshipTypes);
 
         var email = new SavedSearchEmailNotificationTemplate(
-            EmailEnvironmentHelper.SavedSearchEmailNotificationTemplateId,
+            EmailTemplate.SavedSearchEmailNotificationTemplateId,
             command.User.Email,
             command.User.FirstName,
             $"{command.Vacancies.Count.ToString()} new {(command.Vacancies.Count == 1 ? "apprenticeship" : "apprenticeships")}",
