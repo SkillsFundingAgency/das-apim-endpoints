@@ -1,6 +1,6 @@
 using System;
 
-namespace SFA.DAS.Recruit.InnerApi.Recruit.Responses;
+namespace SFA.DAS.Recruit.InnerApi.Responses;
 
 public class GetApplicationByReferenceApiResponse
 {
