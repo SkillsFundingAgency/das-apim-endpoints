@@ -11,7 +11,6 @@ using SFA.DAS.FindAnApprenticeship.InnerApi.Responses;
 using SFA.DAS.FindAnApprenticeship.Services;
 using SFA.DAS.Notifications.Messages.Commands;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
-
 using SFA.DAS.Apim.Shared.Extensions;
 using SFA.DAS.Apim.Shared.Infrastructure;
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
@@ -24,6 +23,7 @@ using System.Threading.Tasks;
 using Polly;
 using Polly.Retry;
 using SFA.DAS.Apim.Shared.Models;
+using SFA.DAS.FindAnApprenticeship.Domain;
 
 namespace SFA.DAS.FindAnApprenticeship.Application.Commands.Apply.SubmitApplication;
 
@@ -110,7 +110,7 @@ public class SubmitApplicationCommandHandler(
     private async Task SendCandidateConfirmationEmailAsync(GetApplicationApiResponse app, GetApprenticeshipVacancyItemResponse vacancy)
     {
         var email = new SubmitApplicationEmail(
-            helper.SubmitApplicationEmailTemplateId,
+            Constants.EmailTemplate.SubmitApplicationEmailTemplateId,
             app.Candidate.Email,
             app.Candidate.FirstName,
             vacancy.Title,
