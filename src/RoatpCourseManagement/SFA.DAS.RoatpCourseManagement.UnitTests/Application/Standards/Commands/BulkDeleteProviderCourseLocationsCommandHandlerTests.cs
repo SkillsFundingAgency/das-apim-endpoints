@@ -25,7 +25,7 @@ namespace SFA.DAS.RoatpCourseManagement.UnitTests.Application.Standards.Commands
         {
             apiClientMock
                 .Setup(client => client.BulkDeleteProviderCourseLocations(command.Ukprn, command.LarsCode, command.DeleteProviderCourseLocationOption, command.UserId, command.UserDisplayName, It.IsAny<CancellationToken>()))
-                .ReturnsAsync(CreateApiResponse(true));
+                .ReturnsAsync(CreateResponse(true));
 
             await sut.Handle(command, CancellationToken.None);
 
@@ -39,20 +39,20 @@ namespace SFA.DAS.RoatpCourseManagement.UnitTests.Application.Standards.Commands
         }
 
         [Test, MoqAutoData]
-        public async Task WhenBulkDeletingProviderCourseLocations_AndApiReturnsError_ThenThrowsApiException(
+        public async Task WhenBulkDeletingProviderCourseLocations_AndApiReturnsError_ThenThrowsHttpRequestException(
             [Frozen] Mock<IRoatpCMApiRestClient> apiClientMock,
             BulkDeleteProviderCourseLocationsCommandHandler sut,
             BulkDeleteProviderCourseLocationsCommand command)
         {
             apiClientMock
                 .Setup(client => client.BulkDeleteProviderCourseLocations(command.Ukprn, command.LarsCode, command.DeleteProviderCourseLocationOption, command.UserId, command.UserDisplayName, It.IsAny<CancellationToken>()))
-                .ReturnsAsync(CreateApiResponse(false, HttpStatusCode.InternalServerError));
+                .ReturnsAsync(CreateResponse(false, HttpStatusCode.InternalServerError));
 
             Func<Task> action = () => sut.Handle(command, CancellationToken.None);
 
             using (new AssertionScope())
             {
-                await action.Should().ThrowAsync<Refit.ApiException>();
+                await action.Should().ThrowAsync<HttpRequestException>();
                 apiClientMock.Verify(client => client.BulkDeleteProviderCourseLocations(
                     command.Ukprn,
                     command.LarsCode,
@@ -63,15 +63,9 @@ namespace SFA.DAS.RoatpCourseManagement.UnitTests.Application.Standards.Commands
             }
         }
 
-        private static Refit.ApiResponse<object> CreateApiResponse(bool isSuccess, HttpStatusCode statusCode = HttpStatusCode.NoContent)
+        private static HttpResponseMessage CreateResponse(bool isSuccess, HttpStatusCode statusCode = HttpStatusCode.NoContent)
         {
-            HttpRequestMessage request = new(HttpMethod.Delete, "https://localhost/");
-            HttpResponseMessage httpResponse = new(isSuccess ? HttpStatusCode.NoContent : statusCode)
-            {
-                RequestMessage = request
-            };
-
-            return new Refit.ApiResponse<object>(request, httpResponse, content: null, new Refit.RefitSettings());
+            return new HttpResponseMessage(isSuccess ? HttpStatusCode.NoContent : statusCode);
         }
     }
 }

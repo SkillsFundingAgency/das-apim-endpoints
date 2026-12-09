@@ -40,7 +40,7 @@ namespace SFA.DAS.RoatpCourseManagement.UnitTests.Application.Standards.Commands
             apiClientMock.Setup(a => a.PostWithResponseCode<ProviderCourseLocationBulkInsertRequest>(It.IsAny<ProviderCourseLocationBulkInsertRequest>(), false)).ReturnsAsync(new ApiResponse<ProviderCourseLocationBulkInsertRequest>(null, System.Net.HttpStatusCode.OK, null));
             roatpCmApiRestClientMock
                 .Setup(client => client.BulkDeleteProviderCourseLocations(command.Ukprn, command.LarsCode, DeleteProviderCourseLocationOption.DeleteEmployerLocations, command.UserId, command.UserDisplayName, cancellationToken))
-                .ReturnsAsync(CreateApiResponse());
+                .ReturnsAsync(CreateResponse());
 
             var result = await sut.Handle(command, cancellationToken);
 
@@ -78,15 +78,9 @@ namespace SFA.DAS.RoatpCourseManagement.UnitTests.Application.Standards.Commands
             }
         }
 
-        private static Refit.ApiResponse<object> CreateApiResponse()
+        private static HttpResponseMessage CreateResponse()
         {
-            HttpRequestMessage request = new(HttpMethod.Delete, "https://localhost/");
-            HttpResponseMessage httpResponse = new(System.Net.HttpStatusCode.NoContent)
-            {
-                RequestMessage = request
-            };
-
-            return new Refit.ApiResponse<object>(request, httpResponse, content: null, new Refit.RefitSettings());
+            return new HttpResponseMessage(System.Net.HttpStatusCode.NoContent);
         }
     }
 }

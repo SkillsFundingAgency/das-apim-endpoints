@@ -1,3 +1,4 @@
+using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using Refit;
@@ -8,7 +9,7 @@ namespace SFA.DAS.RoatpCourseManagement.Infrastructure;
 public interface IRoatpCMApiRestClient
 {
     [Delete("/providers/{ukprn}/courses/{larsCode}/locations")]
-    Task<ApiResponse<object>> BulkDeleteProviderCourseLocations(
+    Task<HttpResponseMessage> BulkDeleteProviderCourseLocations(
         int ukprn,
         string larsCode,
         [Query] DeleteProviderCourseLocationOption options,

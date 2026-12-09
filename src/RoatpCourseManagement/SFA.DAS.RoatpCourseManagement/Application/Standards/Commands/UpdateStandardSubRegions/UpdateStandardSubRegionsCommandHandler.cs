@@ -1,17 +1,16 @@
-﻿using MediatR;
-using SFA.DAS.Roatp.CourseManagement.InnerApi.Requests;
-using SFA.DAS.RoatpCourseManagement.InnerApi.Models;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Net;
+using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
-using SFA.DAS.RoatpCourseManagement.InnerApi.Requests;
-using SFA.DAS.RoatpCourseManagement.InnerApi.Models.DeleteProviderCourseLocations;
+using MediatR;
+using SFA.DAS.Roatp.CourseManagement.InnerApi.Requests;
 using SFA.DAS.RoatpCourseManagement.Application.Locations.Queries.GetAllProviderLocations;
 using SFA.DAS.RoatpCourseManagement.Infrastructure;
+using SFA.DAS.RoatpCourseManagement.InnerApi.Models;
+using SFA.DAS.RoatpCourseManagement.InnerApi.Models.DeleteProviderCourseLocations;
+using SFA.DAS.SharedOuterApi.Types.Configuration;
+using SFA.DAS.SharedOuterApi.Types.Interfaces;
 
 namespace SFA.DAS.Roatp.CourseManagement.Application.Standards.Commands.UpdateStandardSubRegions
 {
@@ -30,7 +29,7 @@ namespace SFA.DAS.Roatp.CourseManagement.Application.Standards.Commands.UpdateSt
             var existingProviderLocation = await _innerApiClient.Get<List<ProviderLocationModel>>(new GetAllProviderLocationsQuery(command.Ukprn));
             var existingSubregions = existingProviderLocation.FindAll(l => l.LocationType == LocationType.Regional);
             List<int> newSubregionIdsToAdd = GetProviderLocationsToAdd(command, existingSubregions);
-            if(newSubregionIdsToAdd.Count > 0)
+            if (newSubregionIdsToAdd.Count > 0)
             {
                 await CreateProviderLocations(command, newSubregionIdsToAdd);
             }
@@ -72,7 +71,7 @@ namespace SFA.DAS.Roatp.CourseManagement.Application.Standards.Commands.UpdateSt
 
         private async Task DeleteExistingProviderCourseLocationRegions(UpdateStandardSubRegionsCommand command, CancellationToken cancellationToken)
         {
-            Refit.ApiResponse<object> response = await _roatpCmApiRestClient.BulkDeleteProviderCourseLocations(
+            using HttpResponseMessage response = await _roatpCmApiRestClient.BulkDeleteProviderCourseLocations(
                 command.Ukprn,
                 command.LarsCode,
                 DeleteProviderCourseLocationOption.DeleteEmployerLocations,
@@ -80,7 +79,7 @@ namespace SFA.DAS.Roatp.CourseManagement.Application.Standards.Commands.UpdateSt
                 command.UserDisplayName,
                 cancellationToken);
 
-            await response.EnsureSuccessStatusCodeAsync();
+            response.EnsureSuccessStatusCode();
         }
 
         private async Task CreateProviderLocations(UpdateStandardSubRegionsCommand command, List<int> newSubregionIdsToAdd)
