@@ -12,18 +12,17 @@ using SFA.DAS.FindAnApprenticeship.InnerApi.Responses;
 using SFA.DAS.FindAnApprenticeship.Services;
 using SFA.DAS.Notifications.Messages.Commands;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
-
 using SFA.DAS.Apim.Shared.Infrastructure;
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
 using SFA.DAS.Apim.Shared.Interfaces;
 using SFA.DAS.Apim.Shared.Models;
-using SFA.DAS.SharedOuterApi.Types.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
+using SFA.DAS.FindAnApprenticeship.Domain;
 
 namespace SFA.DAS.FindAnApprenticeship.Application.Commands.Users.DeleteCandidate
 {
@@ -111,7 +110,7 @@ namespace SFA.DAS.FindAnApprenticeship.Application.Commands.Users.DeleteCandidat
         private WithdrawApplicationEmail GetWithdrawApplicationEmail(GetCandidateApiResponse candidateApiResponse, GetClosedVacancyResponse vacancyResponse)
         {
             return new WithdrawApplicationEmail(
-                emailEnvironmentHelper.WithdrawApplicationEmailTemplateId,
+                Constants.EmailTemplate.WithdrawApplicationEmailTemplateId,
                 candidateApiResponse.Email,
                 candidateApiResponse.FirstName,
                 vacancyResponse.Title,
@@ -122,7 +121,7 @@ namespace SFA.DAS.FindAnApprenticeship.Application.Commands.Users.DeleteCandidat
         private WithdrawApplicationEmail GetWithdrawApplicationEmail(GetCandidateApiResponse candidateApiResponse, GetApprenticeshipVacancyItemResponse vacancyResponse)
         {
             return new WithdrawApplicationEmail(
-                emailEnvironmentHelper.WithdrawApplicationEmailTemplateId,
+                Constants.EmailTemplate.WithdrawApplicationEmailTemplateId,
                 candidateApiResponse.Email,
                 candidateApiResponse.FirstName,
                 vacancyResponse.Title,

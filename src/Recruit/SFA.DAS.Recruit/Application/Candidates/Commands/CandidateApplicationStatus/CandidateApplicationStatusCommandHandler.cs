@@ -1,23 +1,22 @@
 using MediatR;
 using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
+using SFA.DAS.Apim.Shared.Interfaces;
+using SFA.DAS.Apim.Shared.Models;
 using SFA.DAS.Notifications.Messages.Commands;
 using SFA.DAS.Recruit.Domain;
+using SFA.DAS.Recruit.Domain.Constants;
 using SFA.DAS.Recruit.Domain.EmailTemplates;
+using SFA.DAS.Recruit.Enums;
+using SFA.DAS.Recruit.InnerApi.Recruit.Requests;
+using SFA.DAS.Recruit.InnerApi.Recruit.Responses;
 using SFA.DAS.Recruit.InnerApi.Requests;
 using SFA.DAS.Recruit.InnerApi.Responses;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
-
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using SFA.DAS.Apim.Shared.Interfaces;
-using SFA.DAS.Apim.Shared.Models;
-using SFA.DAS.SharedOuterApi.Types.Models;
 using System;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
-using SFA.DAS.Recruit.Enums;
-using SFA.DAS.Recruit.InnerApi.Recruit.Requests;
-using SFA.DAS.Recruit.InnerApi.Recruit.Responses;
 
 namespace SFA.DAS.Recruit.Application.Candidates.Commands.CandidateApplicationStatus;
 
@@ -69,7 +68,7 @@ public class CandidateApplicationStatusCommandHandler(
         if (applicationStatus == ApplicationStatus.Successful)
         {
             var email = new ApplicationResponseSuccessEmailTemplate(
-                emailEnvironmentHelper.SuccessfulApplicationEmailTemplateId, 
+                EmailTemplate.SuccessfulApplicationEmailTemplateId.ToString(), 
                 candidate.Body.Email,
                 candidate.Body.FirstName, request.VacancyTitle, request.VacancyEmployerName,
                 GetLocation(request.VacancyLocation));
@@ -78,7 +77,7 @@ public class CandidateApplicationStatusCommandHandler(
         else
         {
             var unsuccessfulEmail = new ApplicationResponseUnsuccessfulEmailTemplate(
-                emailEnvironmentHelper.UnsuccessfulApplicationEmailTemplateId,
+                EmailTemplate.UnsuccessfulApplicationEmailTemplateId.ToString(),
                 candidate.Body.Email,
                 candidate.Body.FirstName, request.VacancyTitle, request.VacancyEmployerName,
                 GetLocation(request.VacancyLocation),
