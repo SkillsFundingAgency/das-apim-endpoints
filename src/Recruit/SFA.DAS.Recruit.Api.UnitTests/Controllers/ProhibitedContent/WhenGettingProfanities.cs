@@ -4,7 +4,8 @@ using Microsoft.AspNetCore.Mvc;
 using SFA.DAS.Apim.Shared.Interfaces;
 using SFA.DAS.Apim.Shared.Models;
 using SFA.DAS.Recruit.Api.Controllers;
-using SFA.DAS.Recruit.InnerApi.Requests;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 
 namespace SFA.DAS.Recruit.Api.UnitTests.Controllers.ProhibitedContent;
 
@@ -18,10 +19,10 @@ public class WhenGettingProfanities
     {
         // arrange
         var response = new ApiResponse<List<string>>(profanities, HttpStatusCode.OK, null);
-        GetProfanitiesRequest? capturedRequest = null;
+        GetProhibitedcontentByContentTypeApiRequest? capturedRequest = null;
         recruitInnerClient
-            .Setup(x => x.GetWithResponseCode<List<string>>(It.IsAny<GetProfanitiesRequest>()))
-            .Callback<IGetApiRequest>(x => capturedRequest = x as GetProfanitiesRequest)
+            .Setup(x => x.GetWithResponseCode<List<string>>(It.Is<GetProhibitedcontentByContentTypeApiRequest>(c => c.ContentType == ProhibitedContentType.Profanity)))
+            .Callback<IGetApiRequest>(x => capturedRequest = x as GetProhibitedcontentByContentTypeApiRequest)
             .ReturnsAsync(response);
 
         // act
@@ -44,7 +45,7 @@ public class WhenGettingProfanities
         // arrange
         var response = new ApiResponse<List<string>>(null!, HttpStatusCode.InternalServerError, "some issue");
         recruitInnerClient
-            .Setup(x => x.GetWithResponseCode<List<string>>(It.IsAny<GetProfanitiesRequest>()))
+            .Setup(x => x.GetWithResponseCode<List<string>>(It.Is<GetProhibitedcontentByContentTypeApiRequest>(c => c.ContentType == ProhibitedContentType.Profanity)))
             .ReturnsAsync(response);
 
         // act
