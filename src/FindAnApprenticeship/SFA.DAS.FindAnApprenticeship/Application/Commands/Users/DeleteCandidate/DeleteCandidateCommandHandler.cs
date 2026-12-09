@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging;
 using SFA.DAS.Apim.Shared.Infrastructure;
 using SFA.DAS.Apim.Shared.Interfaces;
 using SFA.DAS.Apim.Shared.Models;
+using SFA.DAS.FindAnApprenticeship.Domain;
 using SFA.DAS.FindAnApprenticeship.Domain.EmailTemplates;
 using SFA.DAS.FindAnApprenticeship.Domain.Models;
 using SFA.DAS.FindAnApprenticeship.InnerApi.CandidateApi.Requests;
@@ -114,7 +115,7 @@ namespace SFA.DAS.FindAnApprenticeship.Application.Commands.Users.DeleteCandidat
         private WithdrawApplicationEmail GetWithdrawApplicationEmail(GetCandidateApiResponse candidateApiResponse, GetClosedVacancyResponse vacancyResponse)
         {
             return new WithdrawApplicationEmail(
-                emailEnvironmentHelper.WithdrawApplicationEmailTemplateId,
+                Constants.EmailTemplate.WithdrawApplicationEmailTemplateId,
                 candidateApiResponse.Email,
                 candidateApiResponse.FirstName,
                 vacancyResponse.Title,
@@ -125,7 +126,7 @@ namespace SFA.DAS.FindAnApprenticeship.Application.Commands.Users.DeleteCandidat
         private WithdrawApplicationEmail GetWithdrawApplicationEmail(GetCandidateApiResponse candidateApiResponse, GetApprenticeshipVacancyItemResponse vacancyResponse)
         {
             return new WithdrawApplicationEmail(
-                emailEnvironmentHelper.WithdrawApplicationEmailTemplateId,
+                Constants.EmailTemplate.WithdrawApplicationEmailTemplateId,
                 candidateApiResponse.Email,
                 candidateApiResponse.FirstName,
                 vacancyResponse.Title,

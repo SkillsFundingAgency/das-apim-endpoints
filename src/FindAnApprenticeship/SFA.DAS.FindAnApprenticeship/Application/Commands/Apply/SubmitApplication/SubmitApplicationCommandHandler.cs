@@ -7,6 +7,7 @@ using SFA.DAS.Apim.Shared.Extensions;
 using SFA.DAS.Apim.Shared.Infrastructure;
 using SFA.DAS.Apim.Shared.Interfaces;
 using SFA.DAS.Apim.Shared.Models;
+using SFA.DAS.FindAnApprenticeship.Domain;
 using SFA.DAS.FindAnApprenticeship.Domain.EmailTemplates;
 using SFA.DAS.FindAnApprenticeship.Domain.Models;
 using SFA.DAS.FindAnApprenticeship.InnerApi.CandidateApi.Requests;
@@ -114,7 +115,7 @@ public class SubmitApplicationCommandHandler(IRecruitApiClient recruitApiClient,
     private async Task SendCandidateConfirmationEmailAsync(GetApplicationApiResponse app, GetApprenticeshipVacancyItemResponse vacancy)
     {
         var email = new SubmitApplicationEmail(
-            helper.SubmitApplicationEmailTemplateId,
+            Constants.EmailTemplate.SubmitApplicationEmailTemplateId,
             app.Candidate.Email,
             app.Candidate.FirstName,
             vacancy.Title,

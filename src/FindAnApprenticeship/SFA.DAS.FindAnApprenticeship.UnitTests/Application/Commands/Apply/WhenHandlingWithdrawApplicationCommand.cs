@@ -1,6 +1,7 @@
 using SFA.DAS.Apim.Shared.Interfaces;
 using SFA.DAS.Apim.Shared.Models;
 using SFA.DAS.FindAnApprenticeship.Application.Commands.Apply.WithdrawApplication;
+using SFA.DAS.FindAnApprenticeship.Domain;
 using SFA.DAS.FindAnApprenticeship.Domain.Models;
 using SFA.DAS.FindAnApprenticeship.InnerApi.CandidateApi.Requests;
 using SFA.DAS.FindAnApprenticeship.InnerApi.CandidateApi.Responses;
@@ -89,7 +90,7 @@ public class WhenHandlingWithdrawApplicationCommand
         notificationService.Verify(x => x.Send(
             It.Is<SendEmailCommand>(c =>
                 c.RecipientsAddress == applicationApiResponse.Candidate.Email
-                && c.TemplateId == emailEnvironmentHelper.WithdrawApplicationEmailTemplateId
+                && c.TemplateId == Constants.EmailTemplate.WithdrawApplicationEmailTemplateId.ToString()
                 && c.Tokens["firstName"] == applicationApiResponse.Candidate.FirstName
                 && c.Tokens["vacancy"] == vacancyResponse.Title
                 && c.Tokens["employer"] == vacancyResponse.EmployerName
@@ -231,7 +232,7 @@ public class WhenHandlingWithdrawApplicationCommand
         notificationService.Verify(x => x.Send(
             It.Is<SendEmailCommand>(c =>
                 c.RecipientsAddress == applicationApiResponse.Candidate.Email
-                && c.TemplateId == emailEnvironmentHelper.WithdrawApplicationEmailTemplateId
+                && c.TemplateId == Constants.EmailTemplate.WithdrawApplicationEmailTemplateId.ToString()
                 && c.Tokens["firstName"] == applicationApiResponse.Candidate.FirstName
                 && c.Tokens["vacancy"] == closedVacancyResponse.Title
                 && c.Tokens["employer"] == closedVacancyResponse.EmployerName
@@ -294,7 +295,7 @@ public class WhenHandlingWithdrawApplicationCommand
         notificationService.Verify(x => x.Send(
             It.Is<SendEmailCommand>(c =>
                 c.RecipientsAddress == applicationApiResponse.Candidate.Email
-                && c.TemplateId == emailEnvironmentHelper.WithdrawApplicationEmailTemplateId
+                && c.TemplateId == Constants.EmailTemplate.WithdrawApplicationEmailTemplateId.ToString()
                 && c.Tokens["firstName"] == applicationApiResponse.Candidate.FirstName
                 && c.Tokens["vacancy"] == closedVacancyResponse.Title
                 && c.Tokens["employer"] == closedVacancyResponse.EmployerName
@@ -359,7 +360,7 @@ public class WhenHandlingWithdrawApplicationCommand
         notificationService.Verify(x => x.Send(
             It.Is<SendEmailCommand>(c =>
                 c.RecipientsAddress == applicationApiResponse.Candidate.Email
-                && c.TemplateId == emailEnvironmentHelper.WithdrawApplicationEmailTemplateId
+                && c.TemplateId == Constants.EmailTemplate.WithdrawApplicationEmailTemplateId.ToString()
                 && c.Tokens["firstName"] == applicationApiResponse.Candidate.FirstName
                 && c.Tokens["vacancy"] == closedVacancyResponse.Title
                 && c.Tokens["employer"] == closedVacancyResponse.EmployerName

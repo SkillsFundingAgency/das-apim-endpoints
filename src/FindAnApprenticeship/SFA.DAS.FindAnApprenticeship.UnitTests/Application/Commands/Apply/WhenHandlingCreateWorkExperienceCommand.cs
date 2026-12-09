@@ -1,11 +1,9 @@
-﻿using SFA.DAS.FindAnApprenticeship.Application.Commands.Apply.CreateJob;
+﻿using SFA.DAS.Apim.Shared.Models;
 using SFA.DAS.FindAnApprenticeship.Application.Commands.Apply.CreateWorkExperience;
 using SFA.DAS.FindAnApprenticeship.InnerApi.CandidateApi.Requests;
 using SFA.DAS.FindAnApprenticeship.InnerApi.CandidateApi.Responses;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
-
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using SFA.DAS.Apim.Shared.Models;
 using System.Net;
 
 namespace SFA.DAS.FindAnApprenticeship.UnitTests.Application.Commands.Apply

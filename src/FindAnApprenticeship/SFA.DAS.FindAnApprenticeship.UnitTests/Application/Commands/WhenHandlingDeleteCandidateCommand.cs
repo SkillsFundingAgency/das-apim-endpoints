@@ -3,6 +3,7 @@ using SFA.DAS.Apim.Shared.Infrastructure;
 using SFA.DAS.Apim.Shared.Interfaces;
 using SFA.DAS.Apim.Shared.Models;
 using SFA.DAS.FindAnApprenticeship.Application.Commands.Users.DeleteCandidate;
+using SFA.DAS.FindAnApprenticeship.Domain;
 using SFA.DAS.FindAnApprenticeship.Domain.Models;
 using SFA.DAS.FindAnApprenticeship.InnerApi.CandidateApi.Requests;
 using SFA.DAS.FindAnApprenticeship.InnerApi.CandidateApi.Responses;
@@ -116,7 +117,7 @@ namespace SFA.DAS.FindAnApprenticeship.UnitTests.Application.Commands
                 notificationService.Verify(x => x.Send(
                     It.Is<SendEmailCommand>(c =>
                         c.RecipientsAddress == candidateApiResponse.Email
-                        && c.TemplateId == emailEnvironmentHelper.WithdrawApplicationEmailTemplateId
+                        && c.TemplateId == Constants.EmailTemplate.WithdrawApplicationEmailTemplateId.ToString()
                         && c.Tokens["firstName"] == candidateApiResponse.FirstName
                         && c.Tokens["vacancy"] == vacancyResponse.Title
                         && c.Tokens["employer"] == vacancyResponse.EmployerName
@@ -207,7 +208,7 @@ namespace SFA.DAS.FindAnApprenticeship.UnitTests.Application.Commands
                 notificationService.Verify(x => x.Send(
                     It.Is<SendEmailCommand>(c =>
                         c.RecipientsAddress == candidateApiResponse.Email
-                        && c.TemplateId == emailEnvironmentHelper.WithdrawApplicationEmailTemplateId
+                        && c.TemplateId == Constants.EmailTemplate.WithdrawApplicationEmailTemplateId.ToString()
                         && c.Tokens["firstName"] == candidateApiResponse.FirstName
                         && c.Tokens["vacancy"] == vacancyResponse.Title
                         && c.Tokens["employer"] == vacancyResponse.EmployerName
@@ -428,7 +429,7 @@ namespace SFA.DAS.FindAnApprenticeship.UnitTests.Application.Commands
                 notificationService.Verify(x => x.Send(
                     It.Is<SendEmailCommand>(c =>
                         c.RecipientsAddress == candidateApiResponse.Email
-                        && c.TemplateId == emailEnvironmentHelper.WithdrawApplicationEmailTemplateId
+                        && c.TemplateId == Constants.EmailTemplate.WithdrawApplicationEmailTemplateId.ToString()
                         && c.Tokens["firstName"] == candidateApiResponse.FirstName
                         && c.Tokens["vacancy"] == closedVacancyResponse.Title
                         && c.Tokens["employer"] == closedVacancyResponse.EmployerName
@@ -522,7 +523,7 @@ namespace SFA.DAS.FindAnApprenticeship.UnitTests.Application.Commands
                 notificationService.Verify(x => x.Send(
                     It.Is<SendEmailCommand>(c =>
                         c.RecipientsAddress == candidateApiResponse.Email
-                        && c.TemplateId == emailEnvironmentHelper.WithdrawApplicationEmailTemplateId
+                        && c.TemplateId == Constants.EmailTemplate.WithdrawApplicationEmailTemplateId.ToString()
                         && c.Tokens["firstName"] == candidateApiResponse.FirstName
                         && c.Tokens["vacancy"] == closedVacancyResponse.Title
                         && c.Tokens["employer"] == closedVacancyResponse.EmployerName
@@ -623,7 +624,7 @@ namespace SFA.DAS.FindAnApprenticeship.UnitTests.Application.Commands
                 notificationService.Verify(x => x.Send(
                     It.Is<SendEmailCommand>(c =>
                         c.RecipientsAddress == candidateApiResponse.Email
-                        && c.TemplateId == emailEnvironmentHelper.WithdrawApplicationEmailTemplateId
+                        && c.TemplateId == Constants.EmailTemplate.WithdrawApplicationEmailTemplateId.ToString()
                         && c.Tokens["firstName"] == candidateApiResponse.FirstName
                         && c.Tokens["vacancy"] == closedVacancyResponse.Title
                         && c.Tokens["employer"] == closedVacancyResponse.EmployerName

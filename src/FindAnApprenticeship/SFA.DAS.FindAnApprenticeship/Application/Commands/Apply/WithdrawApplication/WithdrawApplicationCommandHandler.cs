@@ -20,6 +20,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using ApplicationReview = SFA.DAS.Recruit.Contracts.ApiResponses.ApplicationReview;
 using IRecruitApiClient = SFA.DAS.Recruit.Contracts.Client.IRecruitApiClient<SFA.DAS.Recruit.Contracts.Client.RecruitApiConfiguration>;
+using SFA.DAS.FindAnApprenticeship.Domain;
 
 namespace SFA.DAS.FindAnApprenticeship.Application.Commands.Apply.WithdrawApplication;
 
@@ -80,7 +81,7 @@ public class WithdrawApplicationCommandHandler(
     private WithdrawApplicationEmail GetWithdrawApplicationEmail(GetApplicationApiResponse application, GetClosedVacancyResponse vacancyResponse)
     {
         return new WithdrawApplicationEmail(
-            emailEnvironmentHelper.WithdrawApplicationEmailTemplateId,
+            Constants.EmailTemplate.WithdrawApplicationEmailTemplateId,
             application.Candidate.Email,
             application.Candidate.FirstName,
             vacancyResponse.Title,
@@ -91,7 +92,7 @@ public class WithdrawApplicationCommandHandler(
     private WithdrawApplicationEmail GetWithdrawApplicationEmail(GetApplicationApiResponse application, GetApprenticeshipVacancyItemResponse vacancyResponse)
     {
         return new WithdrawApplicationEmail(
-            emailEnvironmentHelper.WithdrawApplicationEmailTemplateId,
+            Constants.EmailTemplate.WithdrawApplicationEmailTemplateId,
             application.Candidate.Email,
             application.Candidate.FirstName,
             vacancyResponse.Title,
