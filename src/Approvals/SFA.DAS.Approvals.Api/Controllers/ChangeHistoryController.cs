@@ -5,6 +5,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using SFA.DAS.Approvals.Application.ChangeHistory.Queries;
 using SFA.DAS.Approvals.Application.ChangeHistory.Queries.GetAll;
+using SFA.DAS.Approvals.Application.ChangeHistory.Queries.GetAllChangeHistoryEmployer;
+using SFA.DAS.Approvals.Enums;
 
 namespace SFA.DAS.Approvals.Api.Controllers;
 
@@ -62,11 +64,29 @@ public class ChangeHistoryController(IMediator mediator, ILogger<ChangeHistoryCo
 
     [HttpGet]    
     [Route("/employer/{accountId:long}/apprentices/change-history")]
-    public async Task<IActionResult> GetChangeHistoryForEmployer(long accountId)
+    public async Task<IActionResult> GetChangeHistoryForEmployer(
+        long accountId,
+        [FromQuery] int pageNumber = 1,
+        [FromQuery] int pageItemCount = 50,
+        [FromQuery] string sortField = null,
+        [FromQuery] bool reverseSort = false,
+        [FromQuery] string searchTerm = null,
+        [FromQuery] long? selectedProviderUkprn = null,
+        [FromQuery] LearningChangeType? selectedDecision = null)
     {
         try
         {
-            var queryResult = await mediator.Send(new GetAllChangeHistoryForEmployerQuery(accountId));
+            var queryResult = await mediator.Send(new GetAllChangeHistoryForEmployerQuery
+            {
+                AccountId = accountId,
+                PageNumber = pageNumber,
+                PageItemCount = pageItemCount,
+                SortField = sortField,
+                ReverseSort = reverseSort,
+                SearchTerm = searchTerm,
+                SelectedProviderUkprn = selectedProviderUkprn,
+                SelectedDecision = selectedDecision
+            });
             var model = queryResult;
             return Ok(model);
         }
