@@ -1,3 +1,4 @@
+using System;
 using System.Net;
 using System.Net.Http;
 using System.Threading;
@@ -39,6 +40,29 @@ namespace SFA.DAS.RoatpCourseManagement.UnitTests.Infrastructure
                 handler.Request.Method.Should().Be(HttpMethod.Delete);
                 handler.Request.RequestUri.AbsolutePath.Should().Be(url);
                 handler.Request.RequestUri.Query.Should().Be("?options=DeleteEmployerLocations");
+                handler.Request.Headers.GetValues(Constants.UserIdHeader).Should().ContainSingle().Which.Should().Be(userId);
+                handler.Request.Headers.GetValues(Constants.UserDisplayNameHeader).Should().ContainSingle().Which.Should().Be(userDisplayName);
+            }
+        }
+
+        [Test, MoqAutoData]
+        public async Task WhenDeletingProviderCourseLocation_ThenSendsUserDetailsAsHeaders(int ukprn, string larsCode, Guid id, string userId, string userDisplayName)
+        {
+            string url = $"/providers/{ukprn}/courses/{larsCode}/locations/{id}";
+            StubHttpMessageHandler handler = new();
+            using HttpClient httpClient = new(handler)
+            {
+                BaseAddress = new System.Uri("https://localhost/")
+            };
+            IRoatpCMApiRestClient client = RestService.For<IRoatpCMApiRestClient>(httpClient);
+
+            await client.DeleteProviderCourseLocation(ukprn, larsCode, id, userId, userDisplayName, CancellationToken.None);
+
+            using (new AssertionScope())
+            {
+                handler.Request.Method.Should().Be(HttpMethod.Delete);
+                handler.Request.RequestUri.AbsolutePath.Should().Be(url);
+                handler.Request.RequestUri.Query.Should().BeEmpty();
                 handler.Request.Headers.GetValues(Constants.UserIdHeader).Should().ContainSingle().Which.Should().Be(userId);
                 handler.Request.Headers.GetValues(Constants.UserDisplayNameHeader).Should().ContainSingle().Which.Should().Be(userDisplayName);
             }
