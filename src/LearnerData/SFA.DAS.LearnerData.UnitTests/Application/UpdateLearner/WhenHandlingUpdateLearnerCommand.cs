@@ -903,6 +903,80 @@ public class WhenHandlingUpdateLearnerCommand
         _earningsApiClient.VerifyNoOtherCalls();
     }
 
+    [Test]
+    public async Task Then_EnglishAndMaths_Is_Withdrawn_With_The_Apprenticeship_Before_Learning_Is_Updated()
+    {
+        // Arrange
+        var withdrawalDate = new DateTime(2027, 2, 10);
+        var (command, course) = BuildCommandWithApprenticeshipWithdrawal(withdrawalDate);
+        MockLearningApiResponse();
+
+        DateTime? withdrawalDateWhenLearningRequestBuilt = null;
+        DateTime? completionDateWhenLearningRequestBuilt = null;
+        _updateLearningPutRequestBuilder
+            .Setup(x => x.Build(command.Ukprn, command.UpdateLearnerRequest, command.LearnerKey))
+            .Callback(() =>
+            {
+                withdrawalDateWhenLearningRequestBuilt = course.WithdrawalDate;
+                completionDateWhenLearningRequestBuilt = course.CompletionDate;
+            })
+            .ReturnsAsync(_fixture.Create<UpdateLearningApiPutRequest>());
+
+        // Act
+        await _sut.Handle(command, CancellationToken.None);
+
+        // Assert
+        withdrawalDateWhenLearningRequestBuilt.Should().Be(withdrawalDate);
+        completionDateWhenLearningRequestBuilt.Should().BeNull();
+    }
+
+    [Test]
+    public async Task Then_The_Cached_Learner_Keeps_The_EnglishAndMaths_Dates_Sent_By_SLD()
+    {
+        // Arrange
+        var (command, course) = BuildCommandWithApprenticeshipWithdrawal(new DateTime(2027, 2, 10));
+        var completionDate = course.CompletionDate;
+        MockLearningApiResponse();
+        MockLearningPutRequestBuilder(command);
+
+        DateTime? cachedWithdrawalDate = DateTime.MinValue;
+        DateTime? cachedCompletionDate = null;
+        _distributedCache
+            .Setup(x => x.StoreLearner(It.IsAny<UpdateLearnerRequest>(), It.IsAny<long>(), It.IsAny<CancellationToken>()))
+            .Callback(() =>
+            {
+                cachedWithdrawalDate = course.WithdrawalDate;
+                cachedCompletionDate = course.CompletionDate;
+            })
+            .Returns(Task.CompletedTask);
+
+        // Act
+        await _sut.Handle(command, CancellationToken.None);
+
+        // Assert
+        cachedWithdrawalDate.Should().BeNull();
+        cachedCompletionDate.Should().Be(completionDate);
+    }
+
+    private (UpdateLearnerCommand Command, MathsAndEnglish Course) BuildCommandWithApprenticeshipWithdrawal(DateTime withdrawalDate)
+    {
+        var onProgramme = BuildOnProgramme(91, "AGREEMENT", new DateTime(2026, 10, 1));
+        onProgramme.WithdrawalDate = withdrawalDate;
+        onProgramme.PauseDate = null;
+        var command = BuildCommand(onProgramme);
+
+        // An English course completed after the apprenticeship withdrawal
+        var course = _fixture.Create<MathsAndEnglish>();
+        course.StartDate = new DateTime(2026, 10, 1);
+        course.EndDate = new DateTime(2027, 5, 15);
+        course.CompletionDate = new DateTime(2027, 5, 15);
+        course.WithdrawalDate = null;
+        course.PauseDate = null;
+        command.UpdateLearnerRequest.Delivery.EnglishAndMaths = [course];
+
+        return (command, course);
+    }
+
     private (UpdateLearnerCommand Command, UpdateLearnerApiPutResponse LearningResponse) ArrangeStartDateChange(
         UpdateLearnerApiPutResponse.LearningUpdateChanges[]? changes = null)
     {
