@@ -1,4 +1,5 @@
 ﻿using System.Diagnostics.CodeAnalysis;
+using Refit;
 using RestEase.HttpClientFactory;
 using SFA.DAS.AdminRoatp.Application.Queries.GetOrganisations;
 using SFA.DAS.AdminRoatp.Infrastructure;
@@ -36,6 +37,17 @@ public static class AddServiceRegistrationsExtension
 
         services.AddRestEaseClient<IRoatpServiceRestApiClient>(apiConfig.Url)
             .AddHttpMessageHandler(() => new InnerApiAuthenticationHeaderHandler(new AzureClientCredentialHelper(configuration), apiConfig.Identifier));
+        return services;
+    }
+
+    public static IServiceCollection AddRoatpCourseManagementApiClient(this IServiceCollection services, IConfiguration configuration)
+    {
+        InnerApiConfiguration apiConfig = GetApiConfiguration(configuration, "RoatpV2ApiConfiguration");
+
+        services.AddRefitClient<IRoatpCMApiRestClient>()
+            .ConfigureHttpClient(client => client.BaseAddress = new Uri(apiConfig.Url))
+            .AddHttpMessageHandler(() => new InnerApiAuthenticationHeaderHandler(new AzureClientCredentialHelper(configuration), apiConfig.Identifier));
+
         return services;
     }
 
