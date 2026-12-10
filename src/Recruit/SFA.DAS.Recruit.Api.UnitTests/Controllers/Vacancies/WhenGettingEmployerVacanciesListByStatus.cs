@@ -15,7 +15,7 @@ using SFA.DAS.Recruit.GraphQL.RecruitInner.Mappers;
 using SFA.DAS.Recruit.InnerApi.Requests;
 using SFA.DAS.Recruit.InnerApi.Responses;
 using StrawberryShake;
-using VacancyStatus = SFA.DAS.Recruit.Domain.Vacancy.VacancyStatus;
+using VacancyStatus = SFA.DAS.Recruit.Contracts.ApiResponses.VacancyStatus;
 
 namespace SFA.DAS.Recruit.Api.UnitTests.Controllers.Vacancies;
 

@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
-using SFA.DAS.Recruit.Domain.Vacancy;
-using SFA.DAS.SharedOuterApi.Types.Domain;
-using SFA.DAS.SharedOuterApi.Types.Models;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 
 namespace SFA.DAS.Recruit.InnerApi.Models;
 

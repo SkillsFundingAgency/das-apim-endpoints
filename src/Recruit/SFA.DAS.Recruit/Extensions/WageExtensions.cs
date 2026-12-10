@@ -1,7 +1,8 @@
-﻿using SFA.DAS.Recruit.Domain.Vacancy;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 
 namespace SFA.DAS.Recruit.Extensions;
+
 public static class WageExtensions
 {
     public static string GetDuration(this Wage? wage)

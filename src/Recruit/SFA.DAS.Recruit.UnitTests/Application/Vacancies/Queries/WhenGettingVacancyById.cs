@@ -1,11 +1,11 @@
 ﻿using System.Text.Json;
 using AutoFixture;
 using SFA.DAS.Recruit.Application.Vacancies.Queries.GetVacancyById;
-using SFA.DAS.Recruit.Domain.Vacancy;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 using SFA.DAS.Recruit.GraphQL;
 using SFA.DAS.Recruit.GraphQL.RecruitInner.Mappers;
-using SFA.DAS.SharedOuterApi.Types.Models;
 using StrawberryShake;
+using Address = SFA.DAS.SharedOuterApi.Types.Models.Address;
 using GetVacancyByIdQuery = SFA.DAS.Recruit.Application.Vacancies.Queries.GetVacancyById.GetVacancyByIdQuery;
 
 namespace SFA.DAS.Recruit.UnitTests.Application.Vacancies.Queries;

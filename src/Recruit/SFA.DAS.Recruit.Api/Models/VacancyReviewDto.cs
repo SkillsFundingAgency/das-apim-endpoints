@@ -3,11 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using SFA.DAS.Recruit.Contracts.ApiResponses;
 using SFA.DAS.Recruit.Extensions;
-using Address = SFA.DAS.SharedOuterApi.Types.Models.Address;
-using AvailableWhere = SFA.DAS.SharedOuterApi.Types.Domain.AvailableWhere;
-using OwnerType = SFA.DAS.Recruit.Domain.Vacancy.OwnerType;
-using ReviewStatus = SFA.DAS.SharedOuterApi.Types.Domain.Recruit.ReviewStatus;
-using RuleOutcome = SFA.DAS.SharedOuterApi.Types.Domain.Recruit.RuleOutcome;
 
 namespace SFA.DAS.Recruit.Api.Models;
 
@@ -50,7 +45,7 @@ public class VacancyReviewDto
             AccountId = source.AccountId,
             AccountLegalEntityId = source.AccountLegalEntityId,
             AutomatedQaOutcome = source.AutomatedQaOutcome,
-            AutomatedQaOutcomeIndicators = source.AutomatedQaOutcomeIndicators?.Select(MapRuleOutcome).ToList(),
+            AutomatedQaOutcomeIndicators = source.AutomatedQaOutcomeIndicators?.ToList(),
             ClosedDate = source.ClosedDate,
             CreatedDate = source.CreatedDate,
             DismissedAutomatedQaOutcomeIndicators = [.. source.DismissedAutomatedQaOutcomeIndicators],
@@ -72,26 +67,6 @@ public class VacancyReviewDto
             VacancySnapshot = source.VacancySnapshot,
             VacancyTitle =  source.VacancyTitle,
         };
-
-        static RuleOutcome MapRuleOutcome(Contracts.ApiResponses.RuleOutcome ruleOutcome)
-        {
-            return new RuleOutcome
-            {
-                Data = ruleOutcome.Data,
-                Id = ruleOutcome.Id,
-                Narrative = ruleOutcome.Narrative,
-                RuleId = ruleOutcome.RuleId switch
-                {
-                    RuleId.ProfanityChecks => SharedOuterApi.Types.Domain.Recruit.RuleId.ProfanityChecks,
-                    RuleId.BannedPhraseChecks => SharedOuterApi.Types.Domain.Recruit.RuleId.BannedPhraseChecks,
-                    RuleId.VacancyAnonymous => SharedOuterApi.Types.Domain.Recruit.RuleId.VacancyAnonymous,
-                    _ => throw new ArgumentOutOfRangeException($"Cannot map RuleId, unknown value '{ruleOutcome.RuleId}'")
-                },
-                Score = ruleOutcome.Score,
-                Target = ruleOutcome.Target,
-                Details = ruleOutcome.Details?.Select(MapRuleOutcome)
-            };
-        }
     }
     
     public static VacancyReview ToContract(VacancyReviewDto source)
@@ -101,7 +76,7 @@ public class VacancyReviewDto
             AccountId = source.AccountId,
             AccountLegalEntityId = source.AccountLegalEntityId,
             AutomatedQaOutcome = source.AutomatedQaOutcome,
-            AutomatedQaOutcomeIndicators = source.AutomatedQaOutcomeIndicators?.Select(MapRuleOutcome).ToList() ?? [],
+            AutomatedQaOutcomeIndicators = source.AutomatedQaOutcomeIndicators ?? [],
             ClosedDate = source.ClosedDate,
             CreatedDate = source.CreatedDate,
             DismissedAutomatedQaOutcomeIndicators = [.. source.DismissedAutomatedQaOutcomeIndicators],
@@ -109,11 +84,11 @@ public class VacancyReviewDto
             ManualOutcome = source.ManualOutcome?.ToEnum<ManualQaOutcome>(),
             ManualQaComment = source.ManualQaComment,
             ManualQaFieldIndicators = [.. source.ManualQaFieldIndicators],
-            OwnerType = source.OwnerType.ToString().ToEnum<Contracts.ApiResponses.OwnerType>(),
+            OwnerType = source.OwnerType.ToString().ToEnum<OwnerType>(),
             ReviewedByUserEmail = source.ReviewedByUserEmail,
             ReviewedDate = source.ReviewedDate,
             SlaDeadLine = source.SlaDeadLine,
-            Status = source.Status.ToString().ToEnum<Contracts.ApiResponses.ReviewStatus>(),
+            Status = source.Status.ToString().ToEnum<ReviewStatus>(),
             SubmissionCount = source.SubmissionCount,
             SubmittedByUserEmail = source.SubmittedByUserEmail,
             SubmittedByUserId = Guid.TryParse(source.SubmittedByUserId, out var submittedByUserId) ? submittedByUserId : Guid.Empty,
@@ -123,25 +98,5 @@ public class VacancyReviewDto
             VacancySnapshot = source.VacancySnapshot,
             VacancyTitle =  source.VacancyTitle,
         };
-
-        static Contracts.ApiResponses.RuleOutcome MapRuleOutcome(RuleOutcome ruleOutcome)
-        {
-            return new Contracts.ApiResponses.RuleOutcome
-            {
-                Data = ruleOutcome.Data,
-                Id = ruleOutcome.Id,
-                Narrative = ruleOutcome.Narrative,
-                RuleId = ruleOutcome.RuleId switch
-                {
-                    SharedOuterApi.Types.Domain.Recruit.RuleId.ProfanityChecks => RuleId.ProfanityChecks,
-                    SharedOuterApi.Types.Domain.Recruit.RuleId.BannedPhraseChecks => RuleId.BannedPhraseChecks,
-                    SharedOuterApi.Types.Domain.Recruit.RuleId.VacancyAnonymous => RuleId.VacancyAnonymous,
-                    _ => throw new ArgumentOutOfRangeException($"Cannot map RuleId, unknown value '{ruleOutcome.RuleId}'")
-                },
-                Score = ruleOutcome.Score,
-                Target = ruleOutcome.Target,
-                Details = ruleOutcome.Details?.Select(MapRuleOutcome).ToList()
-            };
-        }
     }
 }

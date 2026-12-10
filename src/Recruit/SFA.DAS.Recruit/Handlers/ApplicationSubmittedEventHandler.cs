@@ -12,8 +12,7 @@ using SFA.DAS.Recruit.Contracts.ApiResponses;
 using SFA.DAS.Recruit.Domain.Constants;
 using SFA.DAS.Recruit.Domain.EmailTemplates;
 using SFA.DAS.Recruit.Events;
-using SFA.DAS.SharedOuterApi.Types.Extensions;
-using AvailableWhere = SFA.DAS.SharedOuterApi.Types.Domain.AvailableWhere;
+using EmailTemplateAddressExtension = SFA.DAS.Recruit.Extensions.EmailTemplateAddressExtension;
 
 namespace SFA.DAS.Recruit.Handlers;
 

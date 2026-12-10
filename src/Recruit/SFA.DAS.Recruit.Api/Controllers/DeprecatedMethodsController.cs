@@ -14,7 +14,6 @@ using SFA.DAS.Recruit.Domain.Vacancy;
 using SFA.DAS.Recruit.GraphQL;
 using SFA.DAS.Recruit.GraphQL.RecruitInner.Mappers;
 using StrawberryShake;
-using VacancyStatus = SFA.DAS.Recruit.Domain.Vacancy.VacancyStatus;
 
 namespace SFA.DAS.Recruit.Api.Controllers;
 
@@ -41,7 +40,7 @@ public class DeprecatedMethodsController(ILogger<DeprecatedMethodsController> lo
             return TypedResults.Problem(response.ToProblemDetails());
         }
 
-        var data = response.Data!.Vacancies.Select(x => new VacancyIdentifier(x.Id, x.VacancyReference, VacancyStatus.Live, x.ClosingDate!.Value.UtcDateTime)); 
+        var data = response.Data!.Vacancies.Select(x => new VacancyIdentifier(x.Id, x.VacancyReference, Contracts.ApiResponses.VacancyStatus.Live, x.ClosingDate!.Value.UtcDateTime)); 
         return TypedResults.Ok(new DataResponse<IEnumerable<VacancyIdentifier>>(data));
     }
     

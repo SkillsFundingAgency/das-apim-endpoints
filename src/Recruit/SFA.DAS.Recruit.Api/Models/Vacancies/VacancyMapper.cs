@@ -1,7 +1,5 @@
-﻿using System.Linq;
-using SFA.DAS.Recruit.Api.Models.Vacancies.Responses;
+﻿using SFA.DAS.Recruit.Api.Models.Vacancies.Responses;
 using SFA.DAS.Recruit.Contracts.ApiResponses;
-using SFA.DAS.Recruit.InnerApi.Recruit.Responses;
 using PostVacancyRequest = SFA.DAS.Recruit.Api.Models.Vacancies.Requests.PostVacancyRequest;
 
 namespace SFA.DAS.Recruit.Api.Models.Vacancies;
@@ -52,7 +50,7 @@ public class VacancyMapper()
             LiveDate = vacancy.LiveDate,
             NumberOfPositions = vacancy.NumberOfPositions,
             OutcomeDescription = vacancy.OutcomeDescription,
-            OwnerType = vacancy.OwnerType ?? OwnerType.Unknown,
+            OwnerType = vacancy.OwnerType.Value!,
             ProgrammeId = vacancy.ProgrammeId,
             ProviderReviewFieldIndicators = vacancy.ProviderReviewFieldIndicators,
             Qualifications = vacancy.Qualifications,

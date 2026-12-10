@@ -1,10 +1,17 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text.Json;
-using SFA.DAS.Recruit.Domain.Vacancy;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 using SFA.DAS.Recruit.GraphQL.RecruitInner.Mappers;
-using SFA.DAS.SharedOuterApi.Types.Domain;
-using SFA.DAS.SharedOuterApi.Types.Models;
+using Address = SFA.DAS.Recruit.Contracts.ApiResponses.Address;
+using ApplicationMethod = SFA.DAS.Recruit.Contracts.ApiResponses.ApplicationMethod;
+using ApprenticeshipTypes = SFA.DAS.Recruit.Contracts.ApiResponses.ApprenticeshipTypes;
+using AvailableWhere = SFA.DAS.Recruit.Contracts.ApiResponses.AvailableWhere;
+using ClosureReason = SFA.DAS.Recruit.Contracts.ApiResponses.ClosureReason;
+using DurationUnit = SFA.DAS.Recruit.Contracts.ApiResponses.DurationUnit;
+using EmployerNameOption = SFA.DAS.Recruit.Contracts.ApiResponses.EmployerNameOption;
+using GeoCodeMethod = SFA.DAS.Recruit.Contracts.ApiResponses.GeoCodeMethod;
 using GqlApplicationMethod = SFA.DAS.Recruit.GraphQL.ApplicationMethod;
 using GqlApprenticeshipTypes = SFA.DAS.Recruit.GraphQL.ApprenticeshipTypes;
 using GqlClosureReason = SFA.DAS.Recruit.GraphQL.ClosureReason;
@@ -16,7 +23,15 @@ using GqlSourceType = SFA.DAS.Recruit.GraphQL.SourceType;
 using GqlDurationUnit = SFA.DAS.Recruit.GraphQL.DurationUnit;
 using GqlWageType = SFA.DAS.Recruit.GraphQL.WageType;
 using GqlAvailableWhere = SFA.DAS.Recruit.GraphQL.AvailableWhere;
+using OwnerType = SFA.DAS.Recruit.Contracts.ApiResponses.OwnerType;
+using Qualification = SFA.DAS.Recruit.Contracts.ApiResponses.Qualification;
+using ReviewFieldIndicator = SFA.DAS.Recruit.Contracts.ApiResponses.ReviewFieldIndicator;
+using SourceOrigin = SFA.DAS.Recruit.Contracts.ApiResponses.SourceOrigin;
+using TrainingProvider = SFA.DAS.Recruit.Contracts.ApiResponses.TrainingProvider;
+using TransferInfo = SFA.DAS.Recruit.Contracts.ApiResponses.TransferInfo;
 using VacancyStatus = SFA.DAS.Recruit.GraphQL.VacancyStatus;
+using Wage = SFA.DAS.Recruit.Contracts.ApiResponses.Wage;
+using WageType = SFA.DAS.Recruit.Contracts.ApiResponses.WageType;
 
 namespace SFA.DAS.Recruit.UnitTests.GraphQL.Mappers;
 
@@ -359,19 +374,25 @@ public class WhenMappingAVacancy
         source.Wage_CompanyBenefitsInformation = wage.CompanyBenefitsInformation;
         source.Wage_Duration = wage.Duration;
         source.Wage_DurationUnit = (GqlDurationUnit)Enum.Parse(typeof(DurationUnit), wage.DurationUnit.ToString()!);
-        source.Wage_FixedWageYearlyAmount = wage.FixedWageYearlyAmount;
+        source.Wage_FixedWageYearlyAmount = Convert.ToDecimal(wage.FixedWageYearlyAmount, CultureInfo.InvariantCulture);
         source.Wage_WageAdditionalInformation = wage.WageAdditionalInformation;
         source.Wage_WageType = (GqlWageType)Enum.Parse(typeof(WageType), wage.WageType.ToString()!);
-        source.Wage_WeeklyHours = wage.WeeklyHours;
+        source.Wage_WeeklyHours = Convert.ToDecimal(wage.WeeklyHours, CultureInfo.InvariantCulture);
         source.Wage_WorkingWeekDescription = wage.WorkingWeekDescription;
             
         // act
         var result = GqlVacancyMapper.From(source);
 
         // assert
-        result.Wage.Should().BeEquivalentTo(wage);
+        result.Wage.Should().BeEquivalentTo(wage, opt => opt
+            .Excluding(x => x.ApprenticeMinimumWage)
+            .Excluding(x => x.Under18NationalMinimumWage)
+            .Excluding(x => x.Between18AndUnder21NationalMinimumWage)
+            .Excluding(x => x.Between21AndUnder25NationalMinimumWage)
+            .Excluding(x => x.Over25NationalMinimumWage)
+            .Excluding(x => x.WageText)
+        );
     }
-    
     
     [Test]
     [MoqInlineAutoData(GqlAvailableWhere.AcrossEngland, AvailableWhere.AcrossEngland)]
