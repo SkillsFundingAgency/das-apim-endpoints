@@ -9,14 +9,12 @@ using SFA.DAS.Recruit.Events;
 using SFA.DAS.Recruit.InnerApi.Recruit.Requests;
 using SFA.DAS.Recruit.InnerApi.Recruit.Responses;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
-
-
-using SFA.DAS.Apim.Shared.Extensions;
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
 using SFA.DAS.Apim.Shared.Interfaces;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using SFA.DAS.Recruit.Domain.Constants;
 using SFA.DAS.SharedOuterApi.Types.Domain;
 using SFA.DAS.SharedOuterApi.Types.Extensions;
 
@@ -62,7 +60,7 @@ public class ApplicationSubmittedEventHandler(
 
         var emailTasks = usersToNotify?
             .Select(x => new ApplicationSubmittedEmailTemplate(
-                emailHelper.ApplicationSubmittedTemplateId,
+                EmailTemplate.ApplicationSubmittedTemplateId.ToString(),
                 x.Email,
                 vacancy.Title,
                 x.Name,

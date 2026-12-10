@@ -1,9 +1,11 @@
 ﻿using System.Net;
 using AutoFixture.NUnit3;
 using FluentAssertions;
+using FluentAssertions.Execution;
 using MediatR;
 using Moq;
 using SFA.DAS.AdminRoatp.Application.Commands.AddProviderRestrictedApprenticeship;
+using SFA.DAS.AdminRoatp.Infrastructure;
 using SFA.DAS.AdminRoatp.InnerApi.Models;
 using SFA.DAS.AdminRoatp.InnerApi.Requests;
 using SFA.DAS.AdminRoatp.InnerApi.Responses;
@@ -113,6 +115,7 @@ public class AddProviderRestrictedApprenticeshipCommandHandlerTests
     [Test, MoqAutoData]
     public async Task WhenExistInProviderAllowedCourse_AndCourseIsRestricted_AndDoesNotProvideCourse_ThenDeletesRecordFromProviderAllowedCourse(
         [Frozen] Mock<IRoatpCourseManagementApiClient<RoatpV2ApiConfiguration>> apiClientMock,
+        [Frozen] Mock<IRoatpCMApiRestClient> roatpCmApiRestClientMock,
         [Greedy] AddProviderRestrictedApprenticeshipCommandHandler sut,
         AddProviderRestrictedApprenticeshipCommand command,
         GetProviderAllowedCourseDetailsResponse providerAllowedCourseDetailsResponse)
@@ -128,20 +131,20 @@ public class AddProviderRestrictedApprenticeshipCommandHandlerTests
             .Setup(x => x.GetWithResponseCode<GetProviderCourseResponse>(It.IsAny<GetProviderCourseRequest>()))
             .ReturnsAsync(new ApiResponse<GetProviderCourseResponse>(new GetProviderCourseResponse(), HttpStatusCode.BadRequest, ""));
 
-        apiClientMock
-            .Setup(x => x.DeleteWithResponseCode<Unit>(It.IsAny<DeleteProviderAllowedCourseRequest>()))
-            .ReturnsAsync(new ApiResponse<Unit>(Unit.Value, HttpStatusCode.OK, string.Empty));
+        roatpCmApiRestClientMock
+            .Setup(x => x.DeleteProviderAllowedCourse(command.Ukprn, command.LarsCode, command.UserId, command.UserDisplayName, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(CreateResponse(true));
 
         // Act
         await sut.Handle(command, CancellationToken.None);
 
         // Assert
-        apiClientMock.Verify(x => x.DeleteWithResponseCode<Unit>(
-            It.Is<DeleteProviderAllowedCourseRequest>(r =>
-                r.Ukprn == command.Ukprn &&
-                r.LarsCode == command.LarsCode &&
-                r.UserId == command.UserId &&
-                r.UserDisplayName == command.UserDisplayName)),
+        roatpCmApiRestClientMock.Verify(x => x.DeleteProviderAllowedCourse(
+            command.Ukprn,
+            command.LarsCode,
+            command.UserId,
+            command.UserDisplayName,
+            CancellationToken.None),
             Times.Once);
     }
 
@@ -215,13 +218,16 @@ public class AddProviderRestrictedApprenticeshipCommandHandlerTests
     }
 
     [Test, MoqAutoData]
-    public async Task WhenDeleteProviderAllowedCourseReturnsError_ThenShouldThrowApiResponseException(
+    public async Task WhenDeletingProviderAllowedCourse_AndApiReturnsError_ThenThrowsHttpRequestException(
         [Frozen] Mock<IRoatpCourseManagementApiClient<RoatpV2ApiConfiguration>> apiClientMock,
+        [Frozen] Mock<IRoatpCMApiRestClient> roatpCmApiRestClientMock,
         [Greedy] AddProviderRestrictedApprenticeshipCommandHandler sut,
         AddProviderRestrictedApprenticeshipCommand command,
         GetProviderAllowedCourseDetailsResponse providerAllowedCourseDetailsResponse)
     {
         //Arrange
+        providerAllowedCourseDetailsResponse.IsCourseRestricted = true;
+
         apiClientMock
             .Setup(x => x.GetWithResponseCode<GetProviderAllowedCourseDetailsResponse>(It.IsAny<GetProviderAllowedCourseDetailsRequest>()))
             .ReturnsAsync(new ApiResponse<GetProviderAllowedCourseDetailsResponse>(providerAllowedCourseDetailsResponse, HttpStatusCode.OK, ""));
@@ -230,15 +236,25 @@ public class AddProviderRestrictedApprenticeshipCommandHandlerTests
             .Setup(x => x.GetWithResponseCode<GetProviderCourseResponse>(It.IsAny<GetProviderCourseRequest>()))
             .ReturnsAsync(new ApiResponse<GetProviderCourseResponse>(new GetProviderCourseResponse(), HttpStatusCode.BadRequest, ""));
 
-        apiClientMock
-            .Setup(x => x.DeleteWithResponseCode<Unit>(It.IsAny<DeleteProviderAllowedCourseRequest>()))
-            .ReturnsAsync(new ApiResponse<Unit>(Unit.Value, HttpStatusCode.InternalServerError, string.Empty));
+        roatpCmApiRestClientMock
+            .Setup(x => x.DeleteProviderAllowedCourse(command.Ukprn, command.LarsCode, command.UserId, command.UserDisplayName, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(CreateResponse(false, HttpStatusCode.InternalServerError));
 
         // Act
         Func<Task> action = () => sut.Handle(command, CancellationToken.None);
 
         // Assert
-        await action.Should().ThrowAsync<ApiResponseException>();
+        using (new AssertionScope())
+        {
+            await action.Should().ThrowAsync<HttpRequestException>();
+            roatpCmApiRestClientMock.Verify(x => x.DeleteProviderAllowedCourse(
+                command.Ukprn,
+                command.LarsCode,
+                command.UserId,
+                command.UserDisplayName,
+                CancellationToken.None),
+                Times.Once);
+        }
     }
 
     [Test, MoqAutoData]
@@ -261,5 +277,10 @@ public class AddProviderRestrictedApprenticeshipCommandHandlerTests
 
         // Assert
         await action.Should().ThrowAsync<ApiResponseException>();
+    }
+
+    private static HttpResponseMessage CreateResponse(bool isSuccess, HttpStatusCode statusCode = HttpStatusCode.NoContent)
+    {
+        return new HttpResponseMessage(isSuccess ? HttpStatusCode.NoContent : statusCode);
     }
 }
