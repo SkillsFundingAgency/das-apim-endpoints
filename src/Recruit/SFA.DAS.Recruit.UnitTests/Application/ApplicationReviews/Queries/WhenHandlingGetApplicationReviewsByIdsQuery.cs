@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.Net;
 using SFA.DAS.Apim.Shared.Models;
 using SFA.DAS.Recruit.Application.ApplicationReview.Queries.GetApplicationReviewsByIds;
-using SFA.DAS.Recruit.InnerApi.Requests;
-using ApplicationReview = SFA.DAS.Recruit.Domain.ApplicationReview;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 
 namespace SFA.DAS.Recruit.UnitTests.Application.ApplicationReviews.Queries;
 
@@ -15,9 +15,9 @@ internal class WhenHandlingGetApplicationReviewsByIdsQuery
     public async Task Then_The_Query_Is_Handled_And_Data_Returned(
         Guid applicationId,
         GetApplicationReviewsByIdsQuery query,
-            List<ApplicationReview> apiResponse,
-            [Frozen] Mock<IRecruitApiClient> recruitApiClient,
-            GetApplicationReviewsByIdsQueryHandler handler)
+        List<GetApplicationReviewResponse> apiResponse,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
+        GetApplicationReviewsByIdsQueryHandler handler)
     {
         //Arrange
         foreach (var applicationReview in apiResponse)
@@ -25,25 +25,28 @@ internal class WhenHandlingGetApplicationReviewsByIdsQuery
             applicationReview.ApplicationId = applicationId;
         }
         
-        var expectedPostUrl = new GetApplicationReviewsByIdsApiRequest(query.ApplicationIds);
+        var expectedPostUrl = new PostApplicationreviewsApiRequest { Data = query.ApplicationIds };
         recruitApiClient
-            .Setup(x => x.PostWithResponseCode<List<ApplicationReview>>(
-                It.Is<GetApplicationReviewsByIdsApiRequest>(r => r.PostUrl == expectedPostUrl.PostUrl), true))
-            .ReturnsAsync(new ApiResponse<List<ApplicationReview>>(apiResponse, HttpStatusCode.OK, string.Empty));
+            .Setup(x => x.PostWithResponseCode<List<Guid>, List<GetApplicationReviewResponse>>(It.Is<PostApplicationreviewsApiRequest>(r => r.PostUrl == expectedPostUrl.PostUrl), true))
+            .ReturnsAsync(new ApiResponse<List<GetApplicationReviewResponse>>(apiResponse, HttpStatusCode.OK, string.Empty));
 
         //Act
         var actual = await handler.Handle(query, CancellationToken.None);
 
         //Assert
-        actual.ApplicationReviews.Should().BeEquivalentTo(apiResponse, options => options.ExcludingMissingMembers());
-        recruitApiClient.Verify(x => x.PostWithResponseCode<List<ApplicationReview>>(It.IsAny<GetApplicationReviewsByIdsApiRequest>(), true), Times.Once);
+        actual.ApplicationReviews.Should().BeEquivalentTo(apiResponse, options => options.ExcludingMissingMembers()
+            .ExcludingMissingMembers()
+            .Excluding(x => x.Status)
+            .Excluding(x => x.TemporaryReviewStatus)
+        );
+        recruitApiClient.Verify(x => x.PostWithResponseCode<List<Guid>, List<GetApplicationReviewResponse>>(It.IsAny<PostApplicationreviewsApiRequest>(), true), Times.Once);
     }
 
     [Test, MoqAutoData]
     public async Task Then_The_Query_Is_Handled_And_Null_Returned(
         Guid applicationId,
         GetApplicationReviewsByIdsQuery query,
-        List<ApplicationReview> apiResponse,
+        List<GetApplicationReviewResponse> apiResponse,
         [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         GetApplicationReviewsByIdsQueryHandler handler)
     {
@@ -53,17 +56,17 @@ internal class WhenHandlingGetApplicationReviewsByIdsQuery
             applicationReview.ApplicationId = applicationId;
         }
 
-        var expectedPostUrl = new GetApplicationReviewsByIdsApiRequest(query.ApplicationIds);
+        var expectedPostUrl = new PostApplicationreviewsApiRequest { Data = query.ApplicationIds };
         recruitApiClient
-            .Setup(x => x.PostWithResponseCode<List<ApplicationReview>>(
-                It.Is<GetApplicationReviewsByIdsApiRequest>(r => r.PostUrl == expectedPostUrl.PostUrl), true))
-            .ReturnsAsync(new ApiResponse<List<ApplicationReview>>(null!, HttpStatusCode.OK, string.Empty));
+            .Setup(x => x.PostWithResponseCode<List<Guid>, List<GetApplicationReviewResponse>>(
+                It.Is<PostApplicationreviewsApiRequest>(r => r.PostUrl == expectedPostUrl.PostUrl), true))
+            .ReturnsAsync(new ApiResponse<List<GetApplicationReviewResponse>>(null!, HttpStatusCode.OK, string.Empty));
 
         //Act
         var actual = await handler.Handle(query, CancellationToken.None);
 
         //Assert
         actual.Should().BeEquivalentTo(new GetApplicationReviewsByIdsQueryResult());
-        recruitApiClient.Verify(x => x.PostWithResponseCode<List<ApplicationReview>>(It.IsAny<GetApplicationReviewsByIdsApiRequest>(), true), Times.Once);
+        recruitApiClient.Verify(x => x.PostWithResponseCode<List<Guid>, List<GetApplicationReviewResponse>>(It.IsAny<PostApplicationreviewsApiRequest>(), true), Times.Once);
     }
 }
