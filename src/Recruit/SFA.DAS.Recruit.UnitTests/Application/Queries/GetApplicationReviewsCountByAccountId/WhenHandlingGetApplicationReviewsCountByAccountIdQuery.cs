@@ -2,7 +2,8 @@
 using System.Net;
 using SFA.DAS.Apim.Shared.Models;
 using SFA.DAS.Recruit.Application.Queries.GetApplicationReviewsCountByAccountId;
-using SFA.DAS.Recruit.InnerApi.Requests;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 using SFA.DAS.Recruit.InnerApi.Responses;
 
 namespace SFA.DAS.Recruit.UnitTests.Application.Queries.GetApplicationReviewsCountByAccountId;
@@ -13,16 +14,21 @@ public class WhenHandlingGetApplicationReviewsCountByAccountIdQuery
     [Test, MoqAutoData]
     public async Task Then_The_Query_Is_Handled_And_Data_Returned(
         GetApplicationReviewsCountByAccountIdQuery query,
-        List<ApplicationReviewStats> apiResponse,
+        List<ApplicationReviewsStats> apiResponse,
         [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         [Greedy] GetApplicationReviewsCountByAccountIdQueryHandler handler)
     {
         //Arrange
-        var expectedGetUrl = new GetApplicationReviewsCountByAccountIdApiRequest(query.AccountId, query.VacancyReferences, query.ApplicationSharedFilteringStatus);
+        var expectedGetUrl = new PostEmployerByAccountIdApplicationreviewsCountApiRequest
+        {
+            AccountId = query.AccountId,
+            ApplicationSharedFilteringStatus = query.ApplicationSharedFilteringStatus,
+            Data = query.VacancyReferences
+        };
         recruitApiClient
-            .Setup(x => x.PostWithResponseCode<List<ApplicationReviewStats>>(
-                It.Is<GetApplicationReviewsCountByAccountIdApiRequest>(r => r.PostUrl == expectedGetUrl.PostUrl), true))
-            .ReturnsAsync(new ApiResponse<List<ApplicationReviewStats>>(apiResponse, HttpStatusCode.OK, string.Empty));
+            .Setup(x => x.PostWithResponseCode<List<long>, List<ApplicationReviewsStats>>(
+                It.Is<PostEmployerByAccountIdApplicationreviewsCountApiRequest>(r => r.PostUrl == expectedGetUrl.PostUrl), true))
+            .ReturnsAsync(new ApiResponse<List<ApplicationReviewsStats>>(apiResponse, HttpStatusCode.OK, string.Empty));
 
         //Act
         var actual = await handler.Handle(query, CancellationToken.None);
@@ -38,11 +44,16 @@ public class WhenHandlingGetApplicationReviewsCountByAccountIdQuery
         GetApplicationReviewsCountByAccountIdQueryHandler handler)
     {
         //Arrange
-        var expectedGetUrl = new GetApplicationReviewsCountByAccountIdApiRequest(query.AccountId, query.VacancyReferences, query.ApplicationSharedFilteringStatus);
+        var expectedGetUrl = new PostEmployerByAccountIdApplicationreviewsCountApiRequest
+        {
+            AccountId = query.AccountId,
+            ApplicationSharedFilteringStatus = query.ApplicationSharedFilteringStatus,
+            Data = query.VacancyReferences
+        };
         recruitApiClient
-            .Setup(x => x.PostWithResponseCode<List<ApplicationReviewStats>>(
-                It.Is<GetApplicationReviewsCountByAccountIdApiRequest>(r => r.PostUrl == expectedGetUrl.PostUrl), true))
-            .ReturnsAsync(new ApiResponse<List<ApplicationReviewStats>>(null!, HttpStatusCode.OK, string.Empty));
+            .Setup(x => x.PostWithResponseCode<List<long>, List<ApplicationReviewsStats>>(
+                It.Is<PostEmployerByAccountIdApplicationreviewsCountApiRequest>(r => r.PostUrl == expectedGetUrl.PostUrl), true))
+            .ReturnsAsync(new ApiResponse<List<ApplicationReviewsStats>>(null!, HttpStatusCode.OK, string.Empty));
 
         //Act
         var actual = await handler.Handle(query, CancellationToken.None);
