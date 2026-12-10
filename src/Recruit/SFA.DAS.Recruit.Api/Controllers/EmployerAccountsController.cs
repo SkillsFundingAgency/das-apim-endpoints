@@ -7,13 +7,13 @@ using SFA.DAS.Recruit.Application.Queries.GetAccountLegalEntities;
 using SFA.DAS.Recruit.Application.Queries.GetApplicationReviewsCountByAccountId;
 using SFA.DAS.Recruit.Application.Queries.GetDashboardByAccountId;
 using SFA.DAS.Recruit.Application.Queries.GetDashboardVacanciesCountByAccountId;
-using SFA.DAS.Recruit.Enums;
 using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using SFA.DAS.Recruit.Application.Queries.GetAlertsByAccountId;
 using SFA.DAS.Recruit.Application.Queries.GetVacanciesByAccountId;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 
 namespace SFA.DAS.Recruit.Api.Controllers
 {
@@ -83,8 +83,8 @@ namespace SFA.DAS.Recruit.Api.Controllers
         public async Task<IActionResult> GetVacancies([FromRoute] long accountId,
             [FromQuery] int page = 1,
             [FromQuery] int pageSize = 25,
-            [FromQuery] string sortColumn = "CreatedDate",
-            [FromQuery] string sortOrder = "Desc",
+            [FromQuery] VacancySortColumn sortColumn = VacancySortColumn.CreatedDate,
+            [FromQuery] SortOrder sortOrder = SortOrder.Desc,
             [FromQuery] FilteringOptions filterBy = FilteringOptions.All,
             [FromQuery] string searchTerm = "",
             CancellationToken token = default)
