@@ -1,6 +1,8 @@
 ﻿using System.Threading;
 using System.Threading.Tasks;
 using MediatR;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 using SFA.DAS.Recruit.InnerApi.Requests;
 using SFA.DAS.Recruit.InnerApi.Responses;
 
@@ -11,8 +13,7 @@ public class GetApplicationReviewStatsByVacancyReferenceQueryHandler(IRecruitApi
 {
     public async Task<GetApplicationReviewStatsByVacancyReferenceQueryResult> Handle(GetApplicationReviewStatsByVacancyReferenceQuery request, CancellationToken cancellationToken)
     {
-        var recruitApiResponse = await recruitApiClient.Get<GetApplicationReviewsCountApiResponse>(
-            new GetApplicationReviewsCountByVacancyReferenceApiRequest(request.VacancyReference));
+        var recruitApiResponse = await recruitApiClient.Get<ApplicationReviewsStats>(new GetApplicationreviewsByVacancyReferenceCountApiRequest(request.VacancyReference));
 
         return recruitApiResponse == null 
             ? new GetApplicationReviewStatsByVacancyReferenceQueryResult() 
