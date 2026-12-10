@@ -3,8 +3,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using MediatR;
 using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
-using SFA.DAS.Recruit.Domain;
-using SFA.DAS.Recruit.InnerApi.Requests;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 
 namespace SFA.DAS.Recruit.Application.User.Commands.UpdateUserNotificationPreferences;
 
@@ -14,7 +14,12 @@ public class UpdateUserNotificationPreferencesCommandHandler(IRecruitApiClient a
     {
         var patch = new JsonPatchDocument<RecruitUser>();
         patch.Replace(x => x.NotificationPreferences, command.NotificationPreferences);
-        var response = await apiClient.PatchWithResponseCode(new PatchUserNotificationPreferencesRequest(command.Id, patch));
+        var response = await apiClient.PatchWithResponseCode(new PatchUserByIdApiRequest
+        {
+            Id = command.Id,
+            Data = patch
+        });
+        
         return response.StatusCode == HttpStatusCode.OK;
     }
 }
