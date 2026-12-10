@@ -1,17 +1,14 @@
 using System.Net;
+using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Web;
 using AutoFixture.NUnit4;
-using MediatR;
+using FluentAssertions;
+using FluentAssertions.Execution;
 using Moq;
 using NUnit.Framework;
 using SFA.DAS.RoatpCourseManagement.Application.Locations.Commands.DeleteProviderLocation;
-using SFA.DAS.RoatpCourseManagement.InnerApi.Requests;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using SFA.DAS.Apim.Shared.Models;
+using SFA.DAS.RoatpCourseManagement.Infrastructure;
 using SFA.DAS.Testing.AutoFixture;
 
 namespace SFA.DAS.RoatpCourseManagement.UnitTests.Application.Locations.Commands.DeleteProviderLocation
@@ -20,21 +17,47 @@ namespace SFA.DAS.RoatpCourseManagement.UnitTests.Application.Locations.Commands
     public class DeleteProviderLocationCommandHandlerTests
     {
         [Test, MoqAutoData]
-        public async Task Handle_InvokedDeleteOnApiClient(
-            [Frozen] Mock<IRoatpCourseManagementApiClient<RoatpV2ApiConfiguration>> apiClientMock,
+        public async Task WhenDeletingProviderLocation_ThenSendsUserDetailsAsHeaders(
+            [Frozen] Mock<IRoatpCMApiRestClient> apiClientMock,
             DeleteProviderLocationCommandHandler sut,
             DeleteProviderLocationCommand command)
         {
-            var response = new ApiResponse<Unit>(new Unit(), HttpStatusCode.NoContent, null);
-            apiClientMock.Setup(c => c.DeleteWithResponseCode<Unit>(It.IsAny<DeleteProviderLocationRequest>(), false))
-                .ReturnsAsync(response);
+            apiClientMock
+                .Setup(client => client.DeleteProviderLocation(command.Ukprn, command.Id, command.UserId, command.UserDisplayName, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(CreateResponse(HttpStatusCode.NoContent));
 
-            await sut.Handle(command, new CancellationToken());
+            var response = await sut.Handle(command, CancellationToken.None);
 
-            apiClientMock.Verify(c => c.DeleteWithResponseCode<Unit>(It.Is<DeleteProviderLocationRequest>(r => r.UserId == command.UserId && r.Ukprn == command.Ukprn && r.Id == command.Id), false), Times.Once);
-            apiClientMock.Verify(x =>
-                x.DeleteWithResponseCode<Unit>(It.Is<DeleteProviderLocationRequest>(c =>
-                    c.DeleteUrl.Equals($"/providers/{command.Ukprn}/locations/{command.Id}?userId={HttpUtility.UrlEncode(command.UserId)}&userDisplayName={HttpUtility.UrlEncode(command.UserDisplayName)}")), false), Times.Once);
+            using (new AssertionScope())
+            {
+                response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+                apiClientMock.Verify(client => client.DeleteProviderLocation(
+                    command.Ukprn,
+                    command.Id,
+                    command.UserId,
+                    command.UserDisplayName,
+                    CancellationToken.None), Times.Once);
+            }
+        }
+
+        [Test, MoqAutoData]
+        public async Task WhenDeletingProviderLocation_AndApiReturnsNotFound_ThenReturnsNotFound(
+            [Frozen] Mock<IRoatpCMApiRestClient> apiClientMock,
+            DeleteProviderLocationCommandHandler sut,
+            DeleteProviderLocationCommand command)
+        {
+            apiClientMock
+                .Setup(client => client.DeleteProviderLocation(command.Ukprn, command.Id, command.UserId, command.UserDisplayName, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(CreateResponse(HttpStatusCode.NotFound));
+
+            var response = await sut.Handle(command, CancellationToken.None);
+
+            response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+        }
+
+        private static HttpResponseMessage CreateResponse(HttpStatusCode statusCode)
+        {
+            return new HttpResponseMessage(statusCode);
         }
     }
 }
