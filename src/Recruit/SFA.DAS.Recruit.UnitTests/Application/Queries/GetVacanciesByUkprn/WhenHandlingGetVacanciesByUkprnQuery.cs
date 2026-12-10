@@ -1,6 +1,6 @@
 using SFA.DAS.Recruit.Application.Queries.GetVacanciesByUkprn;
-using SFA.DAS.Recruit.InnerApi.Requests;
-using SFA.DAS.Recruit.InnerApi.Responses;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 
 namespace SFA.DAS.Recruit.UnitTests.Application.Queries.GetVacanciesByUkprn;
 
@@ -10,15 +10,14 @@ internal class WhenHandlingGetVacanciesByUkprnQuery
     [Test, MoqAutoData]
     public async Task Then_The_Query_Is_Handled_And_Data_Returned(
         GetVacanciesByUkprnQuery query,
-        GetPagedVacancySummaryApiResponse apiResponse,
+        PagedResponseOfVacancySummary apiResponse,
         [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         GetVacanciesByUkprnQueryHandler handler)
     {
         //Arrange
-        var expectedGetUrl = new GetVacanciesByUkprnApiRequest(query.Ukprn, query.Page, query.PageSize, query.SortColumn, query.SortOrder, query.FilterBy, query.SearchTerm);
+        var expectedGetUrl = new GetProviderByUkprnVacanciesApiRequest(query.Ukprn, query.Page, query.PageSize, query.SortOrder, query.SortColumn, query.FilterBy, query.SearchTerm);
         recruitApiClient
-            .Setup(x => x.Get<GetPagedVacancySummaryApiResponse>(
-                It.Is<GetVacanciesByUkprnApiRequest>(c => c.GetUrl.Equals(expectedGetUrl.GetUrl))))
+            .Setup(x => x.Get<PagedResponseOfVacancySummary>(It.Is<GetProviderByUkprnVacanciesApiRequest>(c => c.GetUrl.Equals(expectedGetUrl.GetUrl))))
             .ReturnsAsync(apiResponse);
 
         //Act

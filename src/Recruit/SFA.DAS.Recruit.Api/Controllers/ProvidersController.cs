@@ -86,9 +86,9 @@ public class ProvidersController(IMediator mediator, ILogger<ProvidersController
     public async Task<IActionResult> GetVacancies([FromRoute] int ukprn,
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 25,
-        [FromQuery] string sortColumn = "CreatedDate",
-        [FromQuery] string sortOrder = "Desc",
-        [FromQuery] Enums.FilteringOptions filterBy = Enums.FilteringOptions.All,
+        [FromQuery] VacancySortColumn sortColumn = VacancySortColumn.CreatedDate,
+        [FromQuery] SortOrder sortOrder = SortOrder.Desc,
+        [FromQuery] FilteringOptions filterBy = FilteringOptions.All,
         [FromQuery] string searchTerm = "",
         CancellationToken token = default)
     {
