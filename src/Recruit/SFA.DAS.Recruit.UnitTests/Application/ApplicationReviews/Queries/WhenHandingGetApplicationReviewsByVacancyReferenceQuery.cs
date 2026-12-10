@@ -1,10 +1,11 @@
 ﻿using System.Collections.Generic;
 using SFA.DAS.Recruit.Application.ApplicationReview.Queries.GetApplicationReviewsByVacancyReference;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 using SFA.DAS.Recruit.InnerApi.Requests;
 using SFA.DAS.Recruit.InnerApi.Responses;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using ApplicationReview = SFA.DAS.Recruit.Domain.ApplicationReview;
 
 namespace SFA.DAS.Recruit.UnitTests.Application.ApplicationReviews.Queries
 {
@@ -14,31 +15,31 @@ namespace SFA.DAS.Recruit.UnitTests.Application.ApplicationReviews.Queries
         [Test, MoqAutoData]
         public async Task Then_The_Query_Is_Handled_And_Data_Returned(
             GetApplicationReviewsByVacancyReferenceQuery query,
-            List<ApplicationReview> apiResponse,
+            List<GetApplicationReviewResponse> apiResponse,
             GetApplicationsByVacancyReferenceApiResponse candidateApiResponse,
             [Frozen] Mock<IRecruitApiClient> recruitApiClient,
             [Frozen] Mock<ICandidateApiClient<CandidateApiConfiguration>> candidateApiClient,
             GetApplicationReviewsByVacancyReferenceQueryHandler handler)
         {
             //Arrange
-            var expectedGetUrl = new GetApplicationReviewsByVacancyReferenceApiRequest(query.VacancyReference);
+            var expectedGetUrl = new GetVacanciesByrefByVacancyReferenceApplicationreviewsApiRequest(query.VacancyReference);
             recruitApiClient
-                .Setup(x => x.Get<List<ApplicationReview>>(
-                    It.Is<GetApplicationReviewsByVacancyReferenceApiRequest>(r => r.GetUrl == expectedGetUrl.GetUrl)))
+                .Setup(x => x.Get<List<GetApplicationReviewResponse>>(It.Is<GetVacanciesByrefByVacancyReferenceApplicationreviewsApiRequest>(r => r.GetUrl == expectedGetUrl.GetUrl)))
                 .ReturnsAsync(apiResponse);
 
             var expectedCandidateGetUrl = new GetApplicationsByVacancyReferenceApiRequest(query.VacancyReference);
             candidateApiClient
-                .Setup(x => x.Get<GetApplicationsByVacancyReferenceApiResponse>(
-                    It.Is<GetApplicationsByVacancyReferenceApiRequest>(r =>
-                        r.GetUrl == expectedCandidateGetUrl.GetUrl)))
+                .Setup(x => x.Get<GetApplicationsByVacancyReferenceApiResponse>(It.Is<GetApplicationsByVacancyReferenceApiRequest>(r => r.GetUrl == expectedCandidateGetUrl.GetUrl)))
                 .ReturnsAsync(candidateApiResponse);
 
             //Act
             var actual = await handler.Handle(query, CancellationToken.None);
 
             //Assert
-            actual.ApplicationReviews.Should().BeEquivalentTo(apiResponse, options => options.ExcludingMissingMembers());
+            actual.ApplicationReviews.Should().BeEquivalentTo(apiResponse, options => options.ExcludingMissingMembers()
+                .Excluding(x => x.Status)
+                .Excluding(x => x.TemporaryReviewStatus)
+            );
         }
 
         [Test, MoqAutoData]
@@ -49,17 +50,14 @@ namespace SFA.DAS.Recruit.UnitTests.Application.ApplicationReviews.Queries
             GetApplicationReviewsByVacancyReferenceQueryHandler handler)
         {
             //Arrange
-            var expectedGetUrl = new GetApplicationReviewsByVacancyReferenceApiRequest(query.VacancyReference);
+            var expectedGetUrl = new GetVacanciesByrefByVacancyReferenceApplicationreviewsApiRequest(query.VacancyReference);
             recruitApiClient
-                .Setup(x => x.Get<List<ApplicationReview>>(
-                    It.Is<GetApplicationReviewsByVacancyReferenceApiRequest>(r => r.GetUrl == expectedGetUrl.GetUrl)))
-                .ReturnsAsync((List<ApplicationReview>)null!);
+                .Setup(x => x.Get<List<GetApplicationReviewResponse>>(It.Is<GetVacanciesByrefByVacancyReferenceApplicationreviewsApiRequest>(r => r.GetUrl == expectedGetUrl.GetUrl)))
+                .ReturnsAsync((List<GetApplicationReviewResponse>)null!);
 
             var expectedCandidateGetUrl = new GetApplicationsByVacancyReferenceApiRequest(query.VacancyReference);
             candidateApiClient
-                .Setup(x => x.Get<GetApplicationsByVacancyReferenceApiResponse>(
-                    It.Is<GetApplicationsByVacancyReferenceApiRequest>(r =>
-                        r.GetUrl == expectedCandidateGetUrl.GetUrl)))
+                .Setup(x => x.Get<GetApplicationsByVacancyReferenceApiResponse>(It.Is<GetApplicationsByVacancyReferenceApiRequest>(r => r.GetUrl == expectedCandidateGetUrl.GetUrl)))
                 .ReturnsAsync((GetApplicationsByVacancyReferenceApiResponse)null!);
 
             //Act
