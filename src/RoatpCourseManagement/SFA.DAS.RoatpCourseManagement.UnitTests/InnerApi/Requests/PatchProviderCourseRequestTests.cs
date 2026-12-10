@@ -1,6 +1,6 @@
-﻿using System.Linq;
+using System.Linq;
 using System.Web;
-using AutoFixture.NUnit3;
+using AutoFixture.NUnit4;
 using FluentAssertions;
 using NUnit.Framework;
 using SFA.DAS.RoatpCourseManagement.InnerApi.Requests;
