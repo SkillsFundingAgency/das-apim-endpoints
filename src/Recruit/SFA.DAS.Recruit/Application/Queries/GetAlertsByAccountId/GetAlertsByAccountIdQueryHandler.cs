@@ -1,8 +1,8 @@
 ﻿using System.Threading;
 using System.Threading.Tasks;
 using MediatR;
-using SFA.DAS.Recruit.InnerApi.Requests;
-using SFA.DAS.Recruit.InnerApi.Responses;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 
 namespace SFA.DAS.Recruit.Application.Queries.GetAlertsByAccountId;
 
@@ -11,8 +11,7 @@ public class GetAlertsByAccountIdQueryHandler(IRecruitApiClient recruitApiClient
 {
     public async Task<GetAlertsByAccountIdQueryResult> Handle(GetAlertsByAccountIdQuery request, CancellationToken cancellationToken)
     {
-        var alertsResponse = await recruitApiClient.Get<GetEmployerAlertsApiResponse>(
-            new GetEmployerAlertsApiRequest(request.AccountId, request.UserId));
+        var alertsResponse = await recruitApiClient.Get<EmployerAlertsModel>(new GetEmployerByAccountIdAlertsApiRequest(request.AccountId, request.UserId));
 
         return GetAlertsByAccountIdQueryResult.FromResponses(alertsResponse);
     }
