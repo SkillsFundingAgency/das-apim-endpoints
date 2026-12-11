@@ -1,13 +1,25 @@
+using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using Refit;
 using SFA.DAS.RoatpCourseManagement.InnerApi.Models.DeleteProviderCourseLocations;
+using SFA.DAS.RoatpCourseManagement.InnerApi.Requests;
 
 namespace SFA.DAS.RoatpCourseManagement.Infrastructure;
 
 public interface IRoatpCMApiRestClient
 {
+    [Patch("/providers/{ukprn}/courses/{larsCode}")]
+    [Headers("Content-Type: application/json-patch+json")]
+    Task<HttpResponseMessage> PatchProviderCourse(
+        int ukprn,
+        string larsCode,
+        [Body] List<PatchOperation> operations,
+        [Header(Constants.UserIdHeader)] string userId,
+        [Header(Constants.UserDisplayNameHeader)] string userDisplayName,
+        CancellationToken cancellationToken);
+
     [Delete("/providers/{ukprn}/courses/{larsCode}/locations")]
     Task<HttpResponseMessage> BulkDeleteProviderCourseLocations(
         int ukprn,

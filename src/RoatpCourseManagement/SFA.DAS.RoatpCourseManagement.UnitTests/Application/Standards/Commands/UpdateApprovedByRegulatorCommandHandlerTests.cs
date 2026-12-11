@@ -1,19 +1,19 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Threading;
+using System.Threading.Tasks;
 using AutoFixture.NUnit4;
 using FluentAssertions;
+using FluentAssertions.Execution;
 using Moq;
 using NUnit.Framework;
 using SFA.DAS.RoatpCourseManagement.Application.Standards.Commands.UpdateApprovedByRegulator;
+using SFA.DAS.RoatpCourseManagement.Infrastructure;
 using SFA.DAS.RoatpCourseManagement.InnerApi.Requests;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-
-using SFA.DAS.Apim.Shared.Infrastructure;
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using SFA.DAS.Apim.Shared.Models;
 using SFA.DAS.Testing.AutoFixture;
-using System;
-using System.Net;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace SFA.DAS.RoatpCourseManagement.UnitTests.Application.Standards.Commands
 {
@@ -21,49 +21,70 @@ namespace SFA.DAS.RoatpCourseManagement.UnitTests.Application.Standards.Commands
     public class UpdateApprovedByRegulatorCommandHandlerTests
     {
         [Test, MoqAutoData]
-        public async Task Handle_CallsApiClient_ResponseSuccessful(
-            [Frozen] Mock<IRoatpCourseManagementApiClient<RoatpV2ApiConfiguration>> apiClientMock,
+        public async Task WhenUpdatingApprovedByRegulator_ThenInvokesApiClient(
+            [Frozen] Mock<IRoatpCMApiRestClient> apiClientMock,
             UpdateApprovedByRegulatorCommandHandler sut,
-            UpdateApprovedByRegulatorCommand command,
-            CancellationToken cancellationToken)
+            UpdateApprovedByRegulatorCommand command)
         {
-            var apiResponse = new ApiResponse<string>(string.Empty, HttpStatusCode.NoContent, string.Empty);
-            apiClientMock.Setup(c => c.PatchWithResponseCode(It.IsAny<PatchProviderCourseRequest>())).ReturnsAsync(apiResponse);
+            apiClientMock
+                .Setup(client => client.PatchProviderCourse(
+                    command.Ukprn,
+                    command.LarsCode,
+                    It.IsAny<List<PatchOperation>>(),
+                    command.UserId,
+                    command.UserDisplayName,
+                    It.IsAny<CancellationToken>()))
+                .ReturnsAsync(CreateResponse(true));
 
-            await sut.Handle(command, cancellationToken);
+            await sut.Handle(command, CancellationToken.None);
 
-            apiClientMock.Verify(a => a.PatchWithResponseCode(It.IsAny<PatchProviderCourseRequest>()), Times.Once);
+            apiClientMock.Verify(client => client.PatchProviderCourse(
+                command.Ukprn,
+                command.LarsCode,
+                It.Is<List<PatchOperation>>(operations =>
+                    operations.Count == 1
+                    && operations.Single().Path == "IsApprovedByRegulator"
+                    && operations.Single().Op == "replace"
+                    && (bool)operations.Single().Value == command.IsApprovedByRegulator),
+                command.UserId,
+                command.UserDisplayName,
+                CancellationToken.None), Times.Once);
         }
 
         [Test, MoqAutoData]
-        public async Task Handle_CallsApiClient_ResponseNotSuccessful_ThrowsException(
-            [Frozen] Mock<IRoatpCourseManagementApiClient<RoatpV2ApiConfiguration>> apiClientMock,
+        public async Task WhenUpdatingApprovedByRegulator_AndApiReturnsError_ThenThrowsHttpRequestException(
+            [Frozen] Mock<IRoatpCMApiRestClient> apiClientMock,
             UpdateApprovedByRegulatorCommandHandler sut,
-            UpdateApprovedByRegulatorCommand command,
-            CancellationToken cancellationToken)
+            UpdateApprovedByRegulatorCommand command)
         {
-            var apiResponse = new ApiResponse<string>(string.Empty, HttpStatusCode.InternalServerError, string.Empty);
-            apiClientMock.Setup(c => c.PatchWithResponseCode(It.IsAny<PatchProviderCourseRequest>())).ReturnsAsync(apiResponse);
+            apiClientMock
+                .Setup(client => client.PatchProviderCourse(
+                    command.Ukprn,
+                    command.LarsCode,
+                    It.IsAny<List<PatchOperation>>(),
+                    command.UserId,
+                    command.UserDisplayName,
+                    It.IsAny<CancellationToken>()))
+                .ReturnsAsync(CreateResponse(false, HttpStatusCode.InternalServerError));
 
-            Func<Task> action = () => sut.Handle(command, cancellationToken);
+            Func<Task> action = () => sut.Handle(command, CancellationToken.None);
 
-            await action.Should().ThrowAsync<InvalidOperationException>();
-            apiClientMock.Verify(a => a.PatchWithResponseCode(It.IsAny<PatchProviderCourseRequest>()), Times.Once);
+            using (new AssertionScope())
+            {
+                await action.Should().ThrowAsync<HttpRequestException>();
+                apiClientMock.Verify(client => client.PatchProviderCourse(
+                    command.Ukprn,
+                    command.LarsCode,
+                    It.IsAny<List<PatchOperation>>(),
+                    command.UserId,
+                    command.UserDisplayName,
+                    CancellationToken.None), Times.Once);
+            }
         }
 
-        [Test, MoqAutoData]
-        public void Handle_CallsApiClient_ReturnException(
-           [Frozen] Mock<IRoatpCourseManagementApiClient<RoatpV2ApiConfiguration>> apiClientMock,
-           UpdateApprovedByRegulatorCommandHandler sut,
-           UpdateApprovedByRegulatorCommand command,
-           CancellationToken cancellationToken,
-           HttpRequestContentException expectedException)
+        private static HttpResponseMessage CreateResponse(bool isSuccess, HttpStatusCode statusCode = HttpStatusCode.NoContent)
         {
-            apiClientMock.Setup(c => c.PatchWithResponseCode(It.IsAny<PatchProviderCourseRequest>())).Throws(expectedException);
-
-            var actualException = Assert.ThrowsAsync<HttpRequestContentException>(() => sut.Handle(command, cancellationToken));
-
-            actualException.Should().Be(expectedException);
+            return new HttpResponseMessage(isSuccess ? HttpStatusCode.NoContent : statusCode);
         }
     }
 }
