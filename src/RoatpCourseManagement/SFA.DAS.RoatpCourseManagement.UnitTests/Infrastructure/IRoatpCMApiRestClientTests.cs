@@ -16,7 +16,7 @@ namespace SFA.DAS.RoatpCourseManagement.UnitTests.Infrastructure
     public class IRoatpCMApiRestClientTests
     {
         [Test, MoqAutoData]
-        public async Task WhenBulkDeletingProviderCourseLocations_ThenSendsUserDetailsAsHeaders(int ukprn, string larsCode, string userId, string userDisplayName)
+        public async Task WhenBulkDeletingProviderCourseLocations_ThenInvokesApiClient(int ukprn, string larsCode, string userId, string userDisplayName)
         {
             string url = $"/providers/{ukprn}/courses/{larsCode}/locations";
             StubHttpMessageHandler handler = new();
@@ -39,6 +39,34 @@ namespace SFA.DAS.RoatpCourseManagement.UnitTests.Infrastructure
                 handler.Request.Method.Should().Be(HttpMethod.Delete);
                 handler.Request.RequestUri.AbsolutePath.Should().Be(url);
                 handler.Request.RequestUri.Query.Should().Be("?options=DeleteEmployerLocations");
+                handler.Request.Headers.GetValues(Constants.UserIdHeader).Should().ContainSingle().Which.Should().Be(userId);
+                handler.Request.Headers.GetValues(Constants.UserDisplayNameHeader).Should().ContainSingle().Which.Should().Be(userDisplayName);
+            }
+        }
+
+        [Test, MoqAutoData]
+        public async Task WhenDeletingProviderCourse_ThenInvokesApiClient(int ukprn, string larsCode, string userId, string userDisplayName)
+        {
+            string url = $"/providers/{ukprn}/courses/{larsCode}";
+            StubHttpMessageHandler handler = new();
+            using HttpClient httpClient = new(handler)
+            {
+                BaseAddress = new System.Uri("https://localhost/")
+            };
+            IRoatpCMApiRestClient client = RestService.For<IRoatpCMApiRestClient>(httpClient);
+
+            await client.DeleteProviderCourse(
+                ukprn,
+                larsCode,
+                userId,
+                userDisplayName,
+                CancellationToken.None);
+
+            using (new AssertionScope())
+            {
+                handler.Request.Method.Should().Be(HttpMethod.Delete);
+                handler.Request.RequestUri.AbsolutePath.Should().Be(url);
+                handler.Request.RequestUri.Query.Should().BeEmpty();
                 handler.Request.Headers.GetValues(Constants.UserIdHeader).Should().ContainSingle().Which.Should().Be(userId);
                 handler.Request.Headers.GetValues(Constants.UserDisplayNameHeader).Should().ContainSingle().Which.Should().Be(userDisplayName);
             }
