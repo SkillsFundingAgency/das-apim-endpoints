@@ -139,6 +139,15 @@ internal class UpdateLearnerSteps(TestContext testContext, ScenarioContext scena
             $"Expected a request to {requestUrl} but found {requests.Count} requests instead.");
     }
 
+    [Then(@"no (.*) update request is sent to the earnings domain")]
+    public void ThenNoRequestIsSentToTheEarningsDomain(string updateRequestType)
+    {
+        var requestUrl = GetEarningsRequestUrl(updateRequestType);
+
+        testContext.EarningsApi.MockServer.LogEntries.Should().NotContain(request => request.RequestMessage.Url.Contains(requestUrl),
+            $"Expected no request to {requestUrl}.");
+    }
+
     [Then(@"the on-programme update request sent to the earnings domain (requires|does not require) further approval")]
     public void ThenTheOnProgrammeUpdateRequestSentToTheEarningsDomainRequiresFurtherApproval(string requires)
     {

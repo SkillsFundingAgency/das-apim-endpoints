@@ -70,6 +70,71 @@ public class UpdateEarningsEnglishAndMathsRequestBuilderTests
     }
 
     [Test]
+    public void Build_From_CreateLearnerRequest_Should_Map_EnglishAndMathsItems_And_LearningKey()
+    {
+        // Arrange
+        var learnAimRef = _fixture.Create<string>();
+        var learningKey = Guid.NewGuid();
+        var createLearnerRequest = _fixture.Create<CreateLearnerRequest>();
+        createLearnerRequest.Delivery.EnglishAndMaths.ForEach(x =>
+        {
+            x.LearnAimRef = learnAimRef;
+            x.CompletionDate = null;
+            x.WithdrawalDate = null;
+            x.EndDate = x.PauseDate!.Value.AddDays(30);
+        });
+        var requestBody = _fixture.Create<UpdateLearningRequestBody>();
+        requestBody.EnglishAndMathsCourses.ForEach(x => x.LearnAimRef = learnAimRef);
+
+        // Act
+        var result = _sut.Build(learningKey, createLearnerRequest, requestBody);
+
+        // Assert
+        var expectedItems = requestBody.EnglishAndMathsCourses.Select(x => new EnglishAndMathsItem
+        {
+            StartDate = x.StartDate,
+            EndDate = x.PlannedEndDate,
+            Course = x.Course,
+            LearnAimRef = x.LearnAimRef,
+            Amount = x.Amount,
+            WithdrawalDate = x.WithdrawalDate,
+            CombinedFundingAdjustmentPercentage = x.CombinedFundingAdjustmentPercentage,
+            CompletionDate = x.CompletionDate,
+            PauseDate = x.PauseDate,
+            PeriodsInLearning = createLearnerRequest.Delivery.EnglishAndMaths
+                .DistinctBy(y => y.StartDate)
+                .Select(y => new PeriodInLearningItem
+                {
+                    StartDate = y.StartDate,
+                    EndDate = y.CompletionDate ?? y.PauseDate ?? y.WithdrawalDate,
+                    OriginalExpectedEndDate = y.EndDate
+                })
+                .OrderBy(p => p.StartDate)
+                .ToList(),
+            LearningSupport = x.LearningSupport
+        }).ToList();
+
+        result.PutUrl.Should().Be($"learning/{learningKey}/english-and-maths");
+        result.Data.EnglishAndMaths.Should().BeEquivalentTo(expectedItems);
+    }
+
+    [Test]
+    public void Build_From_CreateLearnerRequest_Should_Map_No_PeriodsInLearning_When_EnglishAndMaths_Is_Null()
+    {
+        // Arrange
+        var createLearnerRequest = _fixture.Create<CreateLearnerRequest>();
+        createLearnerRequest.Delivery.EnglishAndMaths = null!;
+        var requestBody = _fixture.Create<UpdateLearningRequestBody>();
+
+        // Act
+        var result = _sut.Build(Guid.NewGuid(), createLearnerRequest, requestBody);
+
+        // Assert
+        result.Data.EnglishAndMaths.Should().HaveCount(requestBody.EnglishAndMathsCourses.Count);
+        result.Data.EnglishAndMaths.Should().OnlyContain(x => x.PeriodsInLearning.Count == 0);
+    }
+
+    [Test]
     public void Build_Should_Deduplicate_EnglishAndMaths_With_Same_StartDate()
     {
         // Arrange

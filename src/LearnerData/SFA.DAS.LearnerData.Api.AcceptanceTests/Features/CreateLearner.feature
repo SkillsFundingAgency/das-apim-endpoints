@@ -37,6 +37,19 @@ Scenario: Reinstatement without a change that needs further approval does not as
 	And a on-programme update request is sent to the earnings domain
 	And the on-programme update request sent to the earnings domain does not require further approval
 
+Scenario: Reinstatement with English and maths courses updates the English and maths earnings
+	Given there is an approved apprenticeship that was removed
+	And the reinstating submission reinstates the English and maths courses
+	When the learner is reinstated
+	Then a on-programme update request is sent to the earnings domain
+	And a english-and-maths update request is sent to the earnings domain
+
+Scenario: Reinstatement without English and maths courses does not update the English and maths earnings
+	Given there is an approved apprenticeship that was removed
+	When the learner is reinstated
+	Then a on-programme update request is sent to the earnings domain
+	And no english-and-maths update request is sent to the earnings domain
+
 Scenario: English and maths period in learning after a break starts on the learner's return date
 	Given a provider is creating an apprenticeship learner
 	And the learner has the following English and maths items for the same course:

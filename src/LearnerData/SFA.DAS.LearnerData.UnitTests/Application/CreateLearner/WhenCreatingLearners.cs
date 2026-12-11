@@ -33,6 +33,7 @@ public class WhenCreatingLearners
     private Mock<IEarningsApiClient<EarningsApiConfiguration>> _mockEarningsApiClient;
     private Mock<ICreateDraftLearningApiPostRequestBuilder> _mockCreateDraftLearningApiPostRequestBuilder;
     private Mock<IUpdateEarningsOnProgrammeRequestBuilder> _mockUpdateEarningsOnProgrammeRequestBuilder;
+    private Mock<IUpdateEarningsEnglishAndMathsRequestBuilder> _mockUpdateEarningsEnglishAndMathsRequestBuilder;
     private Mock<ICreateUnapprovedApprenticeshipLearningRequestBuilder> _mockCreateUnapprovedApprenticeshipLearningRequestBuilder;
     private Mock<ICourseService> _mockCourseService;
     private Mock<IFurtherApprovalService> _mockFurtherApprovalService;
@@ -55,6 +56,7 @@ public class WhenCreatingLearners
         _mockEarningsApiClient = new Mock<IEarningsApiClient<EarningsApiConfiguration>>();
         _mockCreateDraftLearningApiPostRequestBuilder = new Mock<ICreateDraftLearningApiPostRequestBuilder>();
         _mockUpdateEarningsOnProgrammeRequestBuilder = new Mock<IUpdateEarningsOnProgrammeRequestBuilder>();
+        _mockUpdateEarningsEnglishAndMathsRequestBuilder = new Mock<IUpdateEarningsEnglishAndMathsRequestBuilder>();
         _mockCreateUnapprovedApprenticeshipLearningRequestBuilder = new Mock<ICreateUnapprovedApprenticeshipLearningRequestBuilder>();
         _mockCourseService = new Mock<ICourseService>();
         _mockFurtherApprovalService = new Mock<IFurtherApprovalService>();
@@ -67,6 +69,7 @@ public class WhenCreatingLearners
             _mockCreateDraftLearningApiPostRequestBuilder.Object,
             _mockEarningsApiClient.Object,
             _mockUpdateEarningsOnProgrammeRequestBuilder.Object,
+            _mockUpdateEarningsEnglishAndMathsRequestBuilder.Object,
             _mockCreateUnapprovedApprenticeshipLearningRequestBuilder.Object,
             _mockCourseService.Object,
             _mockFurtherApprovalService.Object,
@@ -459,6 +462,96 @@ public class WhenCreatingLearners
         _mockEarningsApiClient.Verify(x => x.Post(It.IsAny<ReleaseEarningsApiPostRequest>()), Times.Never);
     }
 
+    [TestCase(BaseLearnerApiPutResponse.LearningUpdateChanges.EnglishAndMaths)]
+    [TestCase(BaseLearnerApiPutResponse.LearningUpdateChanges.EnglishAndMathsWithdrawal)]
+    [TestCase(BaseLearnerApiPutResponse.LearningUpdateChanges.EnglishAndMathsBreaksInLearningUpdated)]
+    [TestCase(BaseLearnerApiPutResponse.LearningUpdateChanges.EnglishAndMathsLearningSupport)]
+    public async Task Then_english_and_maths_earnings_are_updated_when_a_reinstated_learner_has_english_and_maths_changes(BaseLearnerApiPutResponse.LearningUpdateChanges englishAndMathsChange)
+    {
+        // Arrange
+        var command = GetProcessLearnersCommand();
+        var responseBody = MockCreateDraftLearnerResponse(BaseLearnerApiPutResponse.LearningUpdateChanges.Reinstated, englishAndMathsChange);
+
+        var englishAndMathsPutRequest = new UpdateEnglishAndMathsApiPutRequest(responseBody.LearningKey, new UpdateEnglishAndMathsRequest());
+        _mockUpdateEarningsEnglishAndMathsRequestBuilder
+            .Setup(x => x.Build(responseBody.LearningKey, command.Request, It.IsAny<UpdateLearningRequestBody>()))
+            .Returns(englishAndMathsPutRequest);
+
+        // Act
+        await _sut.Handle(command, CancellationToken.None);
+
+        // Assert
+        _mockUpdateEarningsEnglishAndMathsRequestBuilder.Verify(x => x.Build(responseBody.LearningKey, command.Request, It.IsAny<UpdateLearningRequestBody>()), Times.Once);
+        _mockEarningsApiClient.Verify(x => x.Put(englishAndMathsPutRequest), Times.Once);
+        _mockEarningsApiClient.Verify(x => x.Put(It.IsAny<UpdateOnProgrammeApiPutRequest>()), Times.Once);
+    }
+
+    [Test]
+    public async Task Then_english_and_maths_earnings_are_not_updated_when_a_reinstated_learner_has_no_english_and_maths_changes()
+    {
+        // Arrange
+        var command = GetProcessLearnersCommand();
+        MockCreateDraftLearnerResponse(BaseLearnerApiPutResponse.LearningUpdateChanges.Reinstated);
+
+        // Act
+        await _sut.Handle(command, CancellationToken.None);
+
+        // Assert
+        _mockEarningsApiClient.Verify(x => x.Put(It.IsAny<UpdateOnProgrammeApiPutRequest>()), Times.Once);
+        _mockUpdateEarningsEnglishAndMathsRequestBuilder.Verify(x => x.Build(It.IsAny<Guid>(), It.IsAny<CreateLearnerRequest>(), It.IsAny<UpdateLearningRequestBody>()), Times.Never);
+        _mockEarningsApiClient.Verify(x => x.Put(It.IsAny<UpdateEnglishAndMathsApiPutRequest>()), Times.Never);
+    }
+
+    [Test]
+    public async Task Then_english_and_maths_earnings_are_not_updated_for_a_new_draft()
+    {
+        // Arrange: a new draft seeds its English and maths earnings through the create earnings call
+        var command = GetProcessLearnersCommand();
+        MockCreateDraftLearnerResponse(BaseLearnerApiPutResponse.LearningUpdateChanges.EnglishAndMaths);
+
+        // Act
+        await _sut.Handle(command, CancellationToken.None);
+
+        // Assert
+        _mockEarningsApiClient.Verify(x => x.PostWithResponseCode<object>(It.IsAny<PostCreateUnapprovedApprenticeshipLearningRequest>(), true), Times.Once);
+        _mockUpdateEarningsEnglishAndMathsRequestBuilder.Verify(x => x.Build(It.IsAny<Guid>(), It.IsAny<CreateLearnerRequest>(), It.IsAny<UpdateLearningRequestBody>()), Times.Never);
+        _mockEarningsApiClient.Verify(x => x.Put(It.IsAny<UpdateEnglishAndMathsApiPutRequest>()), Times.Never);
+    }
+
+    [Test]
+    public async Task Then_english_and_maths_earnings_are_updated_before_earnings_are_released_for_a_reinstatement()
+    {
+        // Arrange
+        var command = GetProcessLearnersCommand();
+        var responseBody = MockCreateDraftLearnerResponse(
+            BaseLearnerApiPutResponse.LearningUpdateChanges.Reinstated,
+            BaseLearnerApiPutResponse.LearningUpdateChanges.EnglishAndMaths,
+            BaseLearnerApiPutResponse.LearningUpdateChanges.ForceEarningsSync);
+        var calls = new List<string>();
+
+        _mockUpdateEarningsEnglishAndMathsRequestBuilder
+            .Setup(x => x.Build(It.IsAny<Guid>(), It.IsAny<CreateLearnerRequest>(), It.IsAny<UpdateLearningRequestBody>()))
+            .Returns(new UpdateEnglishAndMathsApiPutRequest(responseBody.LearningKey, new UpdateEnglishAndMathsRequest()));
+        _mockEarningsApiClient
+            .Setup(x => x.Put(It.IsAny<UpdateOnProgrammeApiPutRequest>()))
+            .Callback(() => calls.Add("on-programme"))
+            .Returns(Task.CompletedTask);
+        _mockEarningsApiClient
+            .Setup(x => x.Put(It.IsAny<UpdateEnglishAndMathsApiPutRequest>()))
+            .Callback(() => calls.Add("english-and-maths"))
+            .Returns(Task.CompletedTask);
+        _mockEarningsApiClient
+            .Setup(x => x.Post(It.IsAny<ReleaseEarningsApiPostRequest>()))
+            .Callback(() => calls.Add("release"))
+            .Returns(Task.CompletedTask);
+
+        // Act
+        await _sut.Handle(command, CancellationToken.None);
+
+        // Assert
+        calls.Should().Equal("on-programme", "english-and-maths", "release");
+    }
+
     [Test]
     public async Task Then_does_not_reinstate_earnings_if_response_body_is_null()
     {
@@ -494,6 +587,7 @@ public class WhenCreatingLearners
             _mockCreateDraftLearningApiPostRequestBuilder.Object,
             _mockEarningsApiClient.Object,
             _mockUpdateEarningsOnProgrammeRequestBuilder.Object,
+            _mockUpdateEarningsEnglishAndMathsRequestBuilder.Object,
             _mockCreateUnapprovedApprenticeshipLearningRequestBuilder.Object,
             _mockCourseService.Object,
             _mockFurtherApprovalService.Object,
@@ -591,6 +685,7 @@ public class WhenCreatingLearners
             _mockCreateDraftLearningApiPostRequestBuilder.Object,
             _mockEarningsApiClient.Object,
             _mockUpdateEarningsOnProgrammeRequestBuilder.Object,
+            _mockUpdateEarningsEnglishAndMathsRequestBuilder.Object,
             _mockCreateUnapprovedApprenticeshipLearningRequestBuilder.Object,
             _mockCourseService.Object,
             _mockFurtherApprovalService.Object,
