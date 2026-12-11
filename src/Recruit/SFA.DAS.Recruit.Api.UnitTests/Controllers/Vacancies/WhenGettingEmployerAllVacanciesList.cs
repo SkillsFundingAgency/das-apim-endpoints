@@ -10,11 +10,12 @@ using SFA.DAS.Recruit.Api.Controllers;
 using SFA.DAS.Recruit.Api.Extensions;
 using SFA.DAS.Recruit.Api.Models.Requests;
 using SFA.DAS.Recruit.Api.Models.Responses;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 using SFA.DAS.Recruit.Data.Models;
 using SFA.DAS.Recruit.GraphQL;
-using SFA.DAS.Recruit.InnerApi.Requests;
-using SFA.DAS.Recruit.InnerApi.Responses;
 using StrawberryShake;
+using VacancySortColumn = SFA.DAS.Recruit.Api.Models.Requests.VacancySortColumn;
 
 namespace SFA.DAS.Recruit.Api.UnitTests.Controllers.Vacancies;
 
@@ -110,7 +111,7 @@ public class WhenGettingEmployerAllVacanciesList
     public async Task Then_Stats_Are_Requested_For_The_Vacancies(
         long accountId,
         Mock<IOperationResult<IGetPagedVacanciesListResult>> vacanciesResult,
-        DataResponse<Dictionary<long, VacancyStatsItem>> statsResult,
+        DataResponse<Dictionary<long, ApplicationReviewsStats>> statsResult,
         VacancyListFilterParams filterParams,
         SortParams<VacancySortColumn> sortParams,
         Mock<IRecruitGqlClient> gqlClient,
@@ -131,11 +132,11 @@ public class WhenGettingEmployerAllVacanciesList
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(vacanciesResult.Object);
 
-        var apiResponse = new ApiResponse<DataResponse<Dictionary<long, VacancyStatsItem>>>(statsResult, HttpStatusCode.OK, null);
-        GetEmployerVacancyApplicationStatsRequest? capturedRequest = null;
+        var apiResponse = new ApiResponse<DataResponse<Dictionary<long, ApplicationReviewsStats>>>(statsResult, HttpStatusCode.OK, null);
+        GetEmployerByAccountIdVacanciesStatsApiRequest? capturedRequest = null;
         apiClient
-            .Setup(x => x.GetWithResponseCode<DataResponse<Dictionary<long, VacancyStatsItem>>>(It.IsAny<GetEmployerVacancyApplicationStatsRequest>()))
-            .Callback((IGetApiRequest request) => capturedRequest = request as GetEmployerVacancyApplicationStatsRequest)
+            .Setup(x => x.GetWithResponseCode<DataResponse<Dictionary<long, ApplicationReviewsStats>>>(It.IsAny<GetEmployerByAccountIdVacanciesStatsApiRequest>()))
+            .Callback((IGetApiRequest request) => capturedRequest = request as GetEmployerByAccountIdVacanciesStatsApiRequest)
             .ReturnsAsync(apiResponse);
 
         // act
@@ -164,7 +165,7 @@ public class WhenGettingEmployerAllVacanciesList
     public async Task Then_The_Vacancies_Are_Returned(
         long accountId,
         Mock<IOperationResult<IGetPagedVacanciesListResult>> vacanciesResult,
-        DataResponse<Dictionary<long, VacancyStatsItem>> statsResult,
+        DataResponse<Dictionary<long, ApplicationReviewsStats>> statsResult,
         VacancyListFilterParams filterParams,
         SortParams<VacancySortColumn> sortParams,
         Mock<IRecruitGqlClient> gqlClient,
@@ -187,12 +188,12 @@ public class WhenGettingEmployerAllVacanciesList
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(vacanciesResult.Object);
 
-        var statsDict = vacancies.ToDictionary<FakeLiveVacancyItem?, long, VacancyStatsItem>(v => v!.VacancyReference!.Value, v => f.Create<VacancyStatsItem>());
-        var statsDataResponse = new DataResponse<Dictionary<long, VacancyStatsItem>>(statsDict);
+        var statsDict = vacancies.ToDictionary<FakeLiveVacancyItem?, long, ApplicationReviewsStats>(v => v!.VacancyReference!.Value, v => f.Create<ApplicationReviewsStats>());
+        var statsDataResponse = new DataResponse<Dictionary<long, ApplicationReviewsStats>>(statsDict);
         
         apiClient
-            .Setup(x => x.GetWithResponseCode<DataResponse<Dictionary<long, VacancyStatsItem>>>(It.IsAny<GetEmployerVacancyApplicationStatsRequest>()))
-            .ReturnsAsync(new ApiResponse<DataResponse<Dictionary<long, VacancyStatsItem>>>(statsDataResponse, HttpStatusCode.OK, null));
+            .Setup(x => x.GetWithResponseCode<DataResponse<Dictionary<long, ApplicationReviewsStats>>>(It.IsAny<GetEmployerByAccountIdVacanciesStatsApiRequest>()))
+            .ReturnsAsync(new ApiResponse<DataResponse<Dictionary<long, ApplicationReviewsStats>>>(statsDataResponse, HttpStatusCode.OK, null));
         
         var expectedItems = vacancies.AssignStatsToVacancies(statsDict);
 

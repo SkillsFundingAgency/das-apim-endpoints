@@ -18,8 +18,6 @@ using SFA.DAS.Recruit.Contracts.ApiResponses;
 using SFA.DAS.Recruit.Data.Models;
 using SFA.DAS.Recruit.GraphQL;
 using SFA.DAS.Recruit.GraphQL.RecruitInner.Mappers;
-using SFA.DAS.Recruit.InnerApi.Requests;
-using SFA.DAS.Recruit.InnerApi.Responses;
 using StrawberryShake;
 using PageInfo = SFA.DAS.Recruit.Api.Models.Responses.PageInfo;
 using PostVacancyRequest = SFA.DAS.Recruit.Api.Models.Vacancies.Requests.PostVacancyRequest;
@@ -162,9 +160,9 @@ public class VacanciesController(ILogger<VacanciesController> logger): Controlle
         
         var vacancyReferences = items
             .Where(x => x.VacancyReference is not null && x.Status is VacancyStatus.Live or VacancyStatus.Closed)
-            .Select(x => x.VacancyReference!.Value);
+            .Select(x => x.VacancyReference!.Value).ToList();
         
-        var statsResponse = await recruitApiClient.GetWithResponseCode<DataResponse<Dictionary<long, VacancyStatsItem>>>(new GetEmployerVacancyApplicationStatsRequest(accountId, vacancyReferences));
+        var statsResponse = await recruitApiClient.GetWithResponseCode<DataResponse<Dictionary<long, ApplicationReviewsStats>>>(new GetEmployerByAccountIdVacanciesStatsApiRequest(accountId, vacancyReferences));
         statsResponse.EnsureSuccessStatusCode();
         
         var data = items.AssignStatsToVacancies(statsResponse.Body.Data ?? []);
@@ -203,9 +201,9 @@ public class VacanciesController(ILogger<VacanciesController> logger): Controlle
         
         var vacancyReferences = items
             .Where(x => x.VacancyReference is not null && x.Status is VacancyStatus.Live or VacancyStatus.Closed)
-            .Select(x => x.VacancyReference!.Value);
+            .Select(x => x.VacancyReference!.Value).ToList();
         
-        var statsResponse = await recruitApiClient.GetWithResponseCode<DataResponse<Dictionary<long, VacancyStatsItem>>>(new GetProviderVacancyApplicationStatsRequest(ukprn, vacancyReferences));
+        var statsResponse = await recruitApiClient.GetWithResponseCode<DataResponse<Dictionary<long, ApplicationReviewsStats>>>(new GetProviderByUkprnVacanciesStatsApiRequest(ukprn, vacancyReferences));
         statsResponse.EnsureSuccessStatusCode();
 
         var data = items.AssignStatsToVacancies(statsResponse.Body.Data ?? []);
@@ -248,9 +246,9 @@ public class VacanciesController(ILogger<VacanciesController> logger): Controlle
 
         var vacancyReferences = items
             .Where(x => x.VacancyReference is not null && x.Status is VacancyStatus.Live or VacancyStatus.Closed or VacancyStatus.Archived)
-            .Select(x => x.VacancyReference!.Value);
+            .Select(x => x.VacancyReference!.Value).ToList();
 
-        var statsResponse = await recruitApiClient.GetWithResponseCode<DataResponse<Dictionary<long, VacancyStatsItem>>>(new GetEmployerVacancyApplicationStatsRequest(accountId, vacancyReferences));
+        var statsResponse = await recruitApiClient.GetWithResponseCode<DataResponse<Dictionary<long, ApplicationReviewsStats>>>(new GetEmployerByAccountIdVacanciesStatsApiRequest(accountId, vacancyReferences));
         statsResponse.EnsureSuccessStatusCode();
 
         var data = items.AssignStatsToVacancies(statsResponse.Body.Data ?? []);
@@ -295,9 +293,9 @@ public class VacanciesController(ILogger<VacanciesController> logger): Controlle
 
         var vacancyReferences = items
             .Where(x => x.VacancyReference is not null && x.Status is VacancyStatus.Live or VacancyStatus.Closed or VacancyStatus.Archived)
-            .Select(x => x.VacancyReference!.Value);
+            .Select(x => x.VacancyReference!.Value).ToList();
 
-        var statsResponse = await recruitApiClient.GetWithResponseCode<DataResponse<Dictionary<long, VacancyStatsItem>>>(new GetProviderVacancyApplicationStatsRequest(ukprn, vacancyReferences));
+        var statsResponse = await recruitApiClient.GetWithResponseCode<DataResponse<Dictionary<long, ApplicationReviewsStats>>>(new GetProviderByUkprnVacanciesStatsApiRequest(ukprn, vacancyReferences));
         statsResponse.EnsureSuccessStatusCode();
 
         var data = items.AssignStatsToVacancies(statsResponse.Body.Data ?? []);
