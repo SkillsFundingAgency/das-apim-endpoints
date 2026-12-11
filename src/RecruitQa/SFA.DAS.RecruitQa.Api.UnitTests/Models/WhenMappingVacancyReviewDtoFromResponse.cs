@@ -10,7 +10,7 @@ public class WhenMappingVacancyReviewDtoFromResponse
     public void Then_All_Fields_Are_Mapped_From_GetVacancyReviewResponse(VacancyReview source, long reference)
     {
         // Arrange 
-        source.VacancyReference = $"VAC{reference}";
+        source.VacancyReference = reference;
 
         // Act
         var actual = (VacancyReviewDto)source;

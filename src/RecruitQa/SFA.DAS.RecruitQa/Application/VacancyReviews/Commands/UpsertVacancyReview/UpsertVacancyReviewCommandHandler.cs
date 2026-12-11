@@ -17,7 +17,7 @@ public class UpsertVacancyReviewCommandHandler(IRecruitApiClient apiClient) : IR
             {
                 AccountId = request.VacancyReview.AccountId,
                 AccountLegalEntityId = request.VacancyReview.AccountLegalEntityId,
-                VacancyReference = request.VacancyReview.VacancyReference.ToString(),
+                VacancyReference = request.VacancyReview.VacancyReference,
                 Status = Enum.Parse<ReviewStatus>(request.VacancyReview.Status),
                 ManualOutcome = request.VacancyReview.ManualOutcome,
                 CreatedDate = request.VacancyReview.CreatedDate,
