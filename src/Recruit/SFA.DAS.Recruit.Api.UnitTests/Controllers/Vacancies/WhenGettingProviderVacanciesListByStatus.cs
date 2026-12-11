@@ -1,22 +1,21 @@
-﻿using AutoFixture;
+﻿using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using System.Threading;
+using AutoFixture;
 using Microsoft.AspNetCore.Http.HttpResults;
+using SFA.DAS.Apim.Shared.Models;
 using SFA.DAS.Recruit.Api.Controllers;
 using SFA.DAS.Recruit.Api.Extensions;
 using SFA.DAS.Recruit.Api.Models.Requests;
 using SFA.DAS.Recruit.Api.Models.Responses;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 using SFA.DAS.Recruit.Data.Models;
 using SFA.DAS.Recruit.GraphQL;
 using SFA.DAS.Recruit.GraphQL.RecruitInner.Mappers;
-using SFA.DAS.Recruit.InnerApi.Requests;
-using SFA.DAS.Recruit.InnerApi.Responses;
 using StrawberryShake;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net;
-using System.Threading;
-using SFA.DAS.Apim.Shared.Models;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
+using VacancyStatus = SFA.DAS.Recruit.Contracts.ApiResponses.VacancyStatus;
 
 namespace SFA.DAS.Recruit.Api.UnitTests.Controllers.Vacancies;
 
@@ -24,22 +23,22 @@ namespace SFA.DAS.Recruit.Api.UnitTests.Controllers.Vacancies;
 public class WhenGettingProviderVacanciesListByStatus
 {
     [Test]
-    [MoqInlineAutoData(Domain.Vacancy.VacancyStatus.Draft)]
-    [MoqInlineAutoData(Domain.Vacancy.VacancyStatus.Submitted)]
-    [MoqInlineAutoData(Domain.Vacancy.VacancyStatus.Live)]
-    [MoqInlineAutoData(Domain.Vacancy.VacancyStatus.Closed)]
-    [MoqInlineAutoData(Domain.Vacancy.VacancyStatus.Referred)]
-    [MoqInlineAutoData(Domain.Vacancy.VacancyStatus.Rejected)]
-    [MoqInlineAutoData(Domain.Vacancy.VacancyStatus.Review)]
-    [MoqInlineAutoData(Domain.Vacancy.VacancyStatus.Archived)]
+    [MoqInlineAutoData(VacancyStatus.Draft)]
+    [MoqInlineAutoData(VacancyStatus.Submitted)]
+    [MoqInlineAutoData(VacancyStatus.Live)]
+    [MoqInlineAutoData(VacancyStatus.Closed)]
+    [MoqInlineAutoData(VacancyStatus.Referred)]
+    [MoqInlineAutoData(VacancyStatus.Rejected)]
+    [MoqInlineAutoData(VacancyStatus.Review)]
+    [MoqInlineAutoData(VacancyStatus.Archived)]
     public async Task The_The_Gql_Query_Is_Built_Correctly(
-        Domain.Vacancy.VacancyStatus status,
+        VacancyStatus status,
         int ukprn,
         IOperationResult<IGetPagedVacanciesListResult> vacanciesResult,
         VacancyListFilterParams filterParams,
         SortParams<VacancySortColumn> sortParams,
         Mock<IRecruitGqlClient> gqlClient,
-        Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+        Mock<IRecruitApiClient> recruitApiClient,
         [Greedy] VacanciesController sut)
     {
         // arrange
@@ -84,22 +83,22 @@ public class WhenGettingProviderVacanciesListByStatus
     }
     
     [Test]
-    [MoqInlineAutoData(Domain.Vacancy.VacancyStatus.Draft)]
-    [MoqInlineAutoData(Domain.Vacancy.VacancyStatus.Submitted)]
-    [MoqInlineAutoData(Domain.Vacancy.VacancyStatus.Live)]
-    [MoqInlineAutoData(Domain.Vacancy.VacancyStatus.Closed)]
-    [MoqInlineAutoData(Domain.Vacancy.VacancyStatus.Referred)]
-    [MoqInlineAutoData(Domain.Vacancy.VacancyStatus.Rejected)]
-    [MoqInlineAutoData(Domain.Vacancy.VacancyStatus.Review)]
-    [MoqInlineAutoData(Domain.Vacancy.VacancyStatus.Archived)]
+    [MoqInlineAutoData(VacancyStatus.Draft)]
+    [MoqInlineAutoData(VacancyStatus.Submitted)]
+    [MoqInlineAutoData(VacancyStatus.Live)]
+    [MoqInlineAutoData(VacancyStatus.Closed)]
+    [MoqInlineAutoData(VacancyStatus.Referred)]
+    [MoqInlineAutoData(VacancyStatus.Rejected)]
+    [MoqInlineAutoData(VacancyStatus.Review)]
+    [MoqInlineAutoData(VacancyStatus.Archived)]
     public async Task Then_Gql_Errors_Are_Handled(
-        Domain.Vacancy.VacancyStatus status,
+        VacancyStatus status,
         int ukprn,
         IOperationResult<IGetPagedVacanciesListResult> vacanciesResult,
         VacancyListFilterParams filterParams,
         SortParams<VacancySortColumn> sortParams,
         Mock<IRecruitGqlClient> gqlClient,
-        Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+        Mock<IRecruitApiClient> recruitApiClient,
         [Greedy] VacanciesController sut)
     {
         // arrange
@@ -132,23 +131,23 @@ public class WhenGettingProviderVacanciesListByStatus
     }
 
     [Test]
-    [MoqInlineAutoData(Domain.Vacancy.VacancyStatus.Draft)]
-    [MoqInlineAutoData(Domain.Vacancy.VacancyStatus.Submitted)]
-    [MoqInlineAutoData(Domain.Vacancy.VacancyStatus.Live)]
-    [MoqInlineAutoData(Domain.Vacancy.VacancyStatus.Closed)]
-    [MoqInlineAutoData(Domain.Vacancy.VacancyStatus.Referred)]
-    [MoqInlineAutoData(Domain.Vacancy.VacancyStatus.Rejected)]
-    [MoqInlineAutoData(Domain.Vacancy.VacancyStatus.Review)]
-    [MoqInlineAutoData(Domain.Vacancy.VacancyStatus.Archived)]
+    [MoqInlineAutoData(VacancyStatus.Draft)]
+    [MoqInlineAutoData(VacancyStatus.Submitted)]
+    [MoqInlineAutoData(VacancyStatus.Live)]
+    [MoqInlineAutoData(VacancyStatus.Closed)]
+    [MoqInlineAutoData(VacancyStatus.Referred)]
+    [MoqInlineAutoData(VacancyStatus.Rejected)]
+    [MoqInlineAutoData(VacancyStatus.Review)]
+    [MoqInlineAutoData(VacancyStatus.Archived)]
     public async Task Then_The_Vacancies_Are_Returned(
-        Domain.Vacancy.VacancyStatus status,
+        VacancyStatus status,
         int ukprn,
         Mock<IOperationResult<IGetPagedVacanciesListResult>> vacanciesResult,
-        DataResponse<Dictionary<long, VacancyStatsItem>> statsResult,
+        DataResponse<Dictionary<long, ApplicationReviewsStats>> statsResult,
         VacancyListFilterParams filterParams,
         SortParams<VacancySortColumn> sortParams,
         Mock<IRecruitGqlClient> gqlClient,
-        Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+        Mock<IRecruitApiClient> recruitApiClient,
         [Greedy] VacanciesController sut)
     {
         // arrange
@@ -167,12 +166,12 @@ public class WhenGettingProviderVacanciesListByStatus
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(vacanciesResult.Object);
 
-        var statsDict = vacancies.ToDictionary<FakeLiveVacancyItem?, long, VacancyStatsItem>(v => v!.VacancyReference!.Value, v => f.Create<VacancyStatsItem>());
-        var statsDataResponse = new DataResponse<Dictionary<long, VacancyStatsItem>>(statsDict);
+        var statsDict = vacancies.ToDictionary<FakeLiveVacancyItem?, long, ApplicationReviewsStats>(v => v!.VacancyReference!.Value, v => f.Create<ApplicationReviewsStats>());
+        var statsDataResponse = new DataResponse<Dictionary<long, ApplicationReviewsStats>>(statsDict);
 
         recruitApiClient
-            .Setup(x => x.GetWithResponseCode<DataResponse<Dictionary<long, VacancyStatsItem>>>(It.IsAny<GetProviderVacancyApplicationStatsRequest>()))
-            .ReturnsAsync(new ApiResponse<DataResponse<Dictionary<long, VacancyStatsItem>>>(statsDataResponse, HttpStatusCode.OK, null));
+            .Setup(x => x.GetWithResponseCode<DataResponse<Dictionary<long, ApplicationReviewsStats>>>(It.IsAny<GetProviderByUkprnVacanciesStatsApiRequest>()))
+            .ReturnsAsync(new ApiResponse<DataResponse<Dictionary<long, ApplicationReviewsStats>>>(statsDataResponse, HttpStatusCode.OK, null));
 
         var expectedItems = vacancies.AssignStatsToVacancies(statsDict);
 

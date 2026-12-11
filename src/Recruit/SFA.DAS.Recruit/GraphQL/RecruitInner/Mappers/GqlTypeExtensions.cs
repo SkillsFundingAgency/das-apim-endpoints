@@ -5,24 +5,24 @@ namespace SFA.DAS.Recruit.GraphQL.RecruitInner.Mappers;
 
 public static class GqlTypeExtensions
 {
-    public static Domain.Vacancy.VacancyStatus FromQueryType(this VacancyStatus status)
+    public static Contracts.ApiResponses.VacancyStatus FromQueryType(this VacancyStatus status)
     {
         return status switch
         {
-            VacancyStatus.Draft => Domain.Vacancy.VacancyStatus.Draft,
-            VacancyStatus.Review => Domain.Vacancy.VacancyStatus.Review,
-            VacancyStatus.Rejected => Domain.Vacancy.VacancyStatus.Rejected,
-            VacancyStatus.Submitted => Domain.Vacancy.VacancyStatus.Submitted,
-            VacancyStatus.Referred => Domain.Vacancy.VacancyStatus.Referred,
-            VacancyStatus.Live => Domain.Vacancy.VacancyStatus.Live,
-            VacancyStatus.Closed => Domain.Vacancy.VacancyStatus.Closed,
-            VacancyStatus.Approved => Domain.Vacancy.VacancyStatus.Approved,
-            VacancyStatus.Archived => Domain.Vacancy.VacancyStatus.Archived,
+            VacancyStatus.Draft => Contracts.ApiResponses.VacancyStatus.Draft,
+            VacancyStatus.Review => Contracts.ApiResponses.VacancyStatus.Review,
+            VacancyStatus.Rejected => Contracts.ApiResponses.VacancyStatus.Rejected,
+            VacancyStatus.Submitted => Contracts.ApiResponses.VacancyStatus.Submitted,
+            VacancyStatus.Referred => Contracts.ApiResponses.VacancyStatus.Referred,
+            VacancyStatus.Live => Contracts.ApiResponses.VacancyStatus.Live,
+            VacancyStatus.Closed => Contracts.ApiResponses.VacancyStatus.Closed,
+            VacancyStatus.Approved => Contracts.ApiResponses.VacancyStatus.Approved,
+            VacancyStatus.Archived => Contracts.ApiResponses.VacancyStatus.Archived,
             _ => throw new ArgumentOutOfRangeException(nameof(status), status, null)
         };
     }
 
-    public static Domain.Vacancy.OwnerType? FromQueryType(this OwnerType? ownerType)
+    public static Contracts.ApiResponses.OwnerType? FromQueryType(this OwnerType? ownerType)
     {
         if (ownerType is null)
         {
@@ -31,67 +31,67 @@ public static class GqlTypeExtensions
         
         return ownerType switch
         {
-            OwnerType.Employer => Domain.Vacancy.OwnerType.Employer,
-            OwnerType.Provider => Domain.Vacancy.OwnerType.Provider,
-            OwnerType.External => Domain.Vacancy.OwnerType.External,
-            OwnerType.Unknown => Domain.Vacancy.OwnerType.Unknown,
+            OwnerType.Employer => Contracts.ApiResponses.OwnerType.Employer,
+            OwnerType.Provider => Contracts.ApiResponses.OwnerType.Provider,
+            OwnerType.External => Contracts.ApiResponses.OwnerType.External,
+            OwnerType.Unknown => Contracts.ApiResponses.OwnerType.Unknown,
             _ => throw new ArgumentOutOfRangeException(nameof(ownerType), ownerType, null)
         };
     }
     
-    public static Domain.Vacancy.SourceOrigin? FromQueryType(this SourceOrigin? sourceOrigin)
+    public static Contracts.ApiResponses.SourceOrigin? FromQueryType(this SourceOrigin? sourceOrigin)
     {
         return sourceOrigin switch
         {
-            SourceOrigin.Api => Domain.Vacancy.SourceOrigin.Api,
-            SourceOrigin.EmployerWeb => Domain.Vacancy.SourceOrigin.EmployerWeb,
-            SourceOrigin.ProviderWeb => Domain.Vacancy.SourceOrigin.ProviderWeb,
-            SourceOrigin.WebComplaint => Domain.Vacancy.SourceOrigin.WebComplaint,
+            SourceOrigin.Api => Contracts.ApiResponses.SourceOrigin.Api,
+            SourceOrigin.EmployerWeb => Contracts.ApiResponses.SourceOrigin.EmployerWeb,
+            SourceOrigin.ProviderWeb => Contracts.ApiResponses.SourceOrigin.ProviderWeb,
+            SourceOrigin.WebComplaint => Contracts.ApiResponses.SourceOrigin.WebComplaint,
             null => null,
             _ => throw new ArgumentOutOfRangeException(nameof(sourceOrigin), sourceOrigin, null)
         };
     }
     
-    public static SharedOuterApi.Types.Domain.ApprenticeshipTypes? FromQueryType(this ApprenticeshipTypes? sourceOrigin)
+    public static Contracts.ApiResponses.ApprenticeshipTypes? FromQueryType(this ApprenticeshipTypes? sourceOrigin)
     {
         return sourceOrigin switch
         {
-            ApprenticeshipTypes.Standard => SharedOuterApi.Types.Domain.ApprenticeshipTypes.Standard,
-            ApprenticeshipTypes.Foundation => SharedOuterApi.Types.Domain.ApprenticeshipTypes.Foundation,
+            ApprenticeshipTypes.Standard => Contracts.ApiResponses.ApprenticeshipTypes.Standard,
+            ApprenticeshipTypes.Foundation => Contracts.ApiResponses.ApprenticeshipTypes.Foundation,
             null => null,
             _ => throw new ArgumentOutOfRangeException(nameof(sourceOrigin), sourceOrigin, null)
         };
     }
     
-    public static Domain.Vacancy.ApplicationMethod? FromQueryType(this ApplicationMethod? sourceOrigin)
+    public static Contracts.ApiResponses.ApplicationMethod? FromQueryType(this ApplicationMethod? sourceOrigin)
     {
         return sourceOrigin switch
         {
-            ApplicationMethod.ThroughFindAnApprenticeship => Domain.Vacancy.ApplicationMethod.ThroughFindAnApprenticeship, 
-            ApplicationMethod.ThroughExternalApplicationSite => Domain.Vacancy.ApplicationMethod.ThroughExternalApplicationSite, 
-            ApplicationMethod.ThroughFindATraineeship => Domain.Vacancy.ApplicationMethod.ThroughFindATraineeship, 
-            ApplicationMethod.Unspecified => Domain.Vacancy.ApplicationMethod.Unspecified, 
+            ApplicationMethod.ThroughFindAnApprenticeship => Contracts.ApiResponses.ApplicationMethod.ThroughFindAnApprenticeship, 
+            ApplicationMethod.ThroughExternalApplicationSite => Contracts.ApiResponses.ApplicationMethod.ThroughExternalApplicationSite, 
+            ApplicationMethod.ThroughFindATraineeship => Contracts.ApiResponses.ApplicationMethod.ThroughFindATraineeship, 
+            ApplicationMethod.Unspecified => Contracts.ApiResponses.ApplicationMethod.Unspecified, 
             null => null,
             _ => throw new ArgumentOutOfRangeException(nameof(sourceOrigin), sourceOrigin, null)
         };
     }
 
     public static bool TryMapToGqlStatuses(
-        Domain.Vacancy.VacancyStatus status,
+        Contracts.ApiResponses.VacancyStatus status,
         out VacancyStatus[] gqlStatuses)
         => Map.TryGetValue(status, out gqlStatuses);
 
-    private static readonly IReadOnlyDictionary<Domain.Vacancy.VacancyStatus, VacancyStatus[]>
-        Map = new Dictionary<Domain.Vacancy.VacancyStatus, VacancyStatus[]>
+    private static readonly IReadOnlyDictionary<Contracts.ApiResponses.VacancyStatus, VacancyStatus[]>
+        Map = new Dictionary<Contracts.ApiResponses.VacancyStatus, VacancyStatus[]>
         {
-            [Domain.Vacancy.VacancyStatus.Draft] = [VacancyStatus.Draft],
-            [Domain.Vacancy.VacancyStatus.Review] = [VacancyStatus.Review],
-            [Domain.Vacancy.VacancyStatus.Submitted] = [VacancyStatus.Submitted],
-            [Domain.Vacancy.VacancyStatus.Approved] = [VacancyStatus.Approved],
-            [Domain.Vacancy.VacancyStatus.Closed] = [VacancyStatus.Closed],
-            [Domain.Vacancy.VacancyStatus.Live] = [VacancyStatus.Live],
-            [Domain.Vacancy.VacancyStatus.Referred] = [VacancyStatus.Referred, VacancyStatus.Rejected],
-            [Domain.Vacancy.VacancyStatus.Rejected] = [VacancyStatus.Referred, VacancyStatus.Rejected],
-            [Domain.Vacancy.VacancyStatus.Archived] = [VacancyStatus.Archived],
+            [Contracts.ApiResponses.VacancyStatus.Draft] = [VacancyStatus.Draft],
+            [Contracts.ApiResponses.VacancyStatus.Review] = [VacancyStatus.Review],
+            [Contracts.ApiResponses.VacancyStatus.Submitted] = [VacancyStatus.Submitted],
+            [Contracts.ApiResponses.VacancyStatus.Approved] = [VacancyStatus.Approved],
+            [Contracts.ApiResponses.VacancyStatus.Closed] = [VacancyStatus.Closed],
+            [Contracts.ApiResponses.VacancyStatus.Live] = [VacancyStatus.Live],
+            [Contracts.ApiResponses.VacancyStatus.Referred] = [VacancyStatus.Referred, VacancyStatus.Rejected],
+            [Contracts.ApiResponses.VacancyStatus.Rejected] = [VacancyStatus.Referred, VacancyStatus.Rejected],
+            [Contracts.ApiResponses.VacancyStatus.Archived] = [VacancyStatus.Archived],
         };
 }

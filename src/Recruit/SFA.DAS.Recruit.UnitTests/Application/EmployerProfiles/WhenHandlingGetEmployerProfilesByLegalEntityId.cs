@@ -1,9 +1,7 @@
 ﻿using SFA.DAS.Apim.Shared.Interfaces;
 using SFA.DAS.Recruit.Application.EmployerProfile.Queries.GetEmployerProfileByLegalEntityId;
-using SFA.DAS.Recruit.InnerApi.Models;
-using SFA.DAS.Recruit.InnerApi.Recruit.Requests.EmployerProfiles;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 
 namespace SFA.DAS.Recruit.UnitTests.Application.EmployerProfiles;
 
@@ -14,14 +12,14 @@ internal class WhenHandlingGetEmployerProfilesByLegalEntityId
     public async Task Then_The_Vacancy_Is_Returned(
         GetEmployerProfileByLegalEntityIdQuery query,
         EmployerProfile response,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         [Greedy] GetEmployerProfileByLegalEntityIdQueryHandler sut)
     {
         // arrange
-        GetEmployerProfileByLegalEntityIdApiRequest? capturedRequest = null;
+        GetEmployerProfilesByAccountLegalEntityIdApiRequest? capturedRequest = null;
         recruitApiClient
-            .Setup(x => x.Get<EmployerProfile> (It.IsAny<GetEmployerProfileByLegalEntityIdApiRequest>()))
-            .Callback<IGetApiRequest>(x => capturedRequest = x as GetEmployerProfileByLegalEntityIdApiRequest)
+            .Setup(x => x.Get<EmployerProfile> (It.IsAny<GetEmployerProfilesByAccountLegalEntityIdApiRequest>()))
+            .Callback<IGetApiRequest>(x => capturedRequest = x as GetEmployerProfilesByAccountLegalEntityIdApiRequest)
             .ReturnsAsync(response);
 
         // act
@@ -31,6 +29,5 @@ internal class WhenHandlingGetEmployerProfilesByLegalEntityId
         result.EmployerProfile.Should().BeEquivalentTo(response);
         capturedRequest.Should().NotBeNull();
         capturedRequest!.AccountLegalEntityId.Should().Be(query.AccountLegalEntityId);
-        capturedRequest.GetUrl.Should().NotBeNull();
     }
 }

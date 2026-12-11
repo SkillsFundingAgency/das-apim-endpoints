@@ -12,6 +12,7 @@ using SFA.DAS.Recruit.Application.User.Queries.GetUserByDfeUserId;
 using SFA.DAS.Recruit.Application.User.Queries.GetUserByIdamsId;
 using SFA.DAS.Recruit.Application.User.Queries.GetUsersByEmployerAccountId;
 using SFA.DAS.Recruit.Application.User.Queries.GetUsersByProviderUkprn;
+using UserDto = SFA.DAS.Recruit.Api.Models.UserDto;
 
 namespace SFA.DAS.Recruit.Api.Controllers
 {
@@ -134,7 +135,7 @@ namespace SFA.DAS.Recruit.Api.Controllers
             {
                 await mediator.Send(new UpsertUserCommand()
                 {
-                    User = (InnerApi.Recruit.Requests.UserDto)userDto,
+                    User = (SFA.DAS.Recruit.Application.User.Commands.UpsertUser.UserDto)userDto,
                     Id = id
                 });
                 return Created();

@@ -1,27 +1,24 @@
-﻿using MediatR;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using System.Threading;
+﻿using System.Threading;
 using System.Threading.Tasks;
-using SFA.DAS.Recruit.InnerApi.Recruit.Requests;
-using SFA.DAS.Recruit.InnerApi.Recruit.Responses;
+using MediatR;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 
 namespace SFA.DAS.Recruit.Application.Queries.GetDashboardVacanciesCountByAccountId;
-public class GetDashboardVacanciesCountByAccountIdQueryHandler(
-    IRecruitApiClient<RecruitApiConfiguration> recruitApiClient)
+
+public class GetDashboardVacanciesCountByAccountIdQueryHandler(IRecruitApiClient recruitApiClient)
     : IRequestHandler<GetDashboardVacanciesCountByAccountIdQuery, GetDashboardVacanciesCountByAccountIdQueryResult>
 {
     public async Task<GetDashboardVacanciesCountByAccountIdQueryResult> Handle(GetDashboardVacanciesCountByAccountIdQuery request, CancellationToken cancellationToken)
     {
-        var response = await recruitApiClient.Get<GetDashboardVacanciesCountApiResponse>(
-            new GetDashboardVacanciesCountByAccountIdApiRequest(request.AccountId,
+        var response = await recruitApiClient.Get<VacancyDashboardResponse>(
+            new GetEmployerByAccountIdApplicationreviewsDashboardVacanciesApiRequest(request.AccountId,
                 request.PageNumber,
                 request.PageSize,
                 request.SortColumn,
                 request.IsAscending,
                 request.Status));
 
-        return response;
+        return GetDashboardVacanciesCountByAccountIdQueryResult.From(response);
     }
 }

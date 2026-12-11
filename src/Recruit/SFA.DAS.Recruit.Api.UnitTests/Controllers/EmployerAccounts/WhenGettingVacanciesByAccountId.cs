@@ -1,10 +1,10 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using SFA.DAS.Recruit.Api.Controllers;
 using SFA.DAS.Recruit.Application.Queries.GetVacanciesByAccountId;
-using SFA.DAS.Recruit.Enums;
 using System;
 using System.Net;
 using System.Threading;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 
 namespace SFA.DAS.Recruit.Api.UnitTests.Controllers.EmployerAccounts
 {
@@ -16,8 +16,8 @@ namespace SFA.DAS.Recruit.Api.UnitTests.Controllers.EmployerAccounts
             long accountId,
             int page,
             int pageSize,
-            string sortColumn,
-            string sortOrder,
+            VacancySortColumn sortColumn,
+            SortOrder sortOrder,
             FilteringOptions filterBy,
             string searchTerm,
             GetVacanciesByAccountIdQueryResult mediatorResult,
@@ -50,8 +50,8 @@ namespace SFA.DAS.Recruit.Api.UnitTests.Controllers.EmployerAccounts
             long accountId,
             int page,
             int pageSize,
-            string sortColumn,
-            string sortOrder,
+            VacancySortColumn sortColumn,
+            SortOrder sortOrder,
             FilteringOptions filterBy,
             string searchTerm,
             GetVacanciesByAccountIdQueryResult mediatorResult,

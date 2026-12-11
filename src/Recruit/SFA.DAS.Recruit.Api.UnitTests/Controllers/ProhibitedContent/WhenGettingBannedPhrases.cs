@@ -1,14 +1,11 @@
 ﻿using System.Collections.Generic;
 using System.Net;
 using Microsoft.AspNetCore.Mvc;
-using SFA.DAS.Recruit.Api.Controllers;
-using SFA.DAS.Recruit.InnerApi.Requests;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
 using SFA.DAS.Apim.Shared.Interfaces;
 using SFA.DAS.Apim.Shared.Models;
-using SFA.DAS.SharedOuterApi.Types.Models;
+using SFA.DAS.Recruit.Api.Controllers;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 
 namespace SFA.DAS.Recruit.Api.UnitTests.Controllers.ProhibitedContent;
 
@@ -17,15 +14,15 @@ public class WhenGettingBannedPhrases
     [Test, MoqAutoData]
     public async Task Then_The_Phrases_List_Is_Returned(
         List<string> bannedPhrases,
-        Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitInnerClient,
+        Mock<IRecruitApiClient> recruitInnerClient,
         [Greedy] ProhibitedContentController sut)
     {
         // arrange
         var response = new ApiResponse<List<string>>(bannedPhrases, HttpStatusCode.OK, null);
-        GetBannedPhrasesRequest? capturedRequest = null;
+        GetProhibitedcontentByContentTypeApiRequest? capturedRequest = null;
         recruitInnerClient
-            .Setup(x => x.GetWithResponseCode<List<string>>(It.IsAny<GetBannedPhrasesRequest>()))
-            .Callback<IGetApiRequest>(x => capturedRequest = x as GetBannedPhrasesRequest)
+            .Setup(x => x.GetWithResponseCode<List<string>>(It.Is<GetProhibitedcontentByContentTypeApiRequest>(c => c.ContentType == ProhibitedContentType.BannedPhrases)))
+            .Callback<IGetApiRequest>(x => capturedRequest = x as GetProhibitedcontentByContentTypeApiRequest)
             .ReturnsAsync(response);
 
         // act
@@ -42,13 +39,13 @@ public class WhenGettingBannedPhrases
     
     [Test, MoqAutoData]
     public async Task Then_No_Results_Are_Returned_When_There_Is_An_Issue(
-        Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitInnerClient,
+        Mock<IRecruitApiClient> recruitInnerClient,
         [Greedy] ProhibitedContentController sut)
     {
         // arrange
         var response = new ApiResponse<List<string>>(null!, HttpStatusCode.InternalServerError, "some issue");
         recruitInnerClient
-            .Setup(x => x.GetWithResponseCode<List<string>>(It.IsAny<GetBannedPhrasesRequest>()))
+            .Setup(x => x.GetWithResponseCode<List<string>>(It.Is<GetProhibitedcontentByContentTypeApiRequest>(c => c.ContentType == ProhibitedContentType.BannedPhrases)))
             .ReturnsAsync(response);
 
         // act

@@ -1,5 +1,5 @@
-using SFA.DAS.Recruit.Domain.Reports;
 using System.Collections.Generic;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 
 namespace SFA.DAS.Recruit.Application.Report.Query.GetReportDataById;
 

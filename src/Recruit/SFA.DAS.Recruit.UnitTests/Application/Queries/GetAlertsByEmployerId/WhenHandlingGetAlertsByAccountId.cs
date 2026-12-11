@@ -1,28 +1,23 @@
 ﻿using SFA.DAS.Recruit.Application.Queries.GetAlertsByAccountId;
-using SFA.DAS.Recruit.InnerApi.Requests;
-using SFA.DAS.Recruit.InnerApi.Responses;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using SFA.DAS.Apim.Shared.Interfaces;
-using System.Threading;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 
 namespace SFA.DAS.Recruit.UnitTests.Application.Queries.GetAlertsByEmployerId;
+
 [TestFixture]
 internal class WhenHandlingGetAlertsByAccountId
 {
     [Test, MoqAutoData]
     public async Task Then_The_Query_Is_Handled_And_Data_Returned(
         GetAlertsByAccountIdQuery query,
-        GetEmployerAlertsApiResponse alertsApiResponse,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+        EmployerAlertsModel alertsApiResponse,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         GetAlertsByAccountIdQueryHandler handler)
     {
         //Arrange
-        var expectedAlertsUrl = new GetEmployerAlertsApiRequest(query.AccountId, query.UserId);
+        var expectedAlertsUrl = new GetEmployerByAccountIdAlertsApiRequest(query.AccountId, query.UserId);
         recruitApiClient
-            .Setup(x => x.Get<GetEmployerAlertsApiResponse>(
-                It.Is<GetEmployerAlertsApiRequest>(c => c.GetUrl.Equals(expectedAlertsUrl.GetUrl))))
+            .Setup(x => x.Get<EmployerAlertsModel>(It.Is<GetEmployerByAccountIdAlertsApiRequest>(c => c.GetUrl.Equals(expectedAlertsUrl.GetUrl))))
             .ReturnsAsync(alertsApiResponse);
 
         //Act

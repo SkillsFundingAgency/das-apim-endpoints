@@ -1,8 +1,9 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
-using SFA.DAS.Recruit.InnerApi.Recruit.Responses;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 
 namespace SFA.DAS.Recruit.Application.Queries.GetDashboardVacanciesCountByUkprn;
+
 public record GetDashboardVacanciesCountByUkprnQueryResult
 {
     public int TotalCount { get; init; }
@@ -14,7 +15,7 @@ public record GetDashboardVacanciesCountByUkprnQueryResult
 
     public List<VacancyCount> Items { get; init; } = [];
 
-    public static implicit operator GetDashboardVacanciesCountByUkprnQueryResult(GetDashboardVacanciesCountApiResponse source)
+    public static GetDashboardVacanciesCountByUkprnQueryResult From(VacancyDashboardResponse source)
     {
         if (source?.Info == null || source.Items == null)
         {
@@ -37,14 +38,17 @@ public record GetDashboardVacanciesCountByUkprnQueryResult
             TotalPages = source.Info.TotalPages,
             HasPreviousPage = source.Info.HasPreviousPage,
             HasNextPage = source.Info.HasNextPage,
-            Items = source.Items.Select(i => new VacancyCount
-            {
-                VacancyReference = i.VacancyReference,
-                NewApplications = i.NewApplications,
-                Applications = i.Applications,
-                Shared = i.Shared,
-                AllSharedApplications = i.AllSharedApplications
-            }).ToList()
+            Items =
+            [
+                .. source.Items.Select(i => new VacancyCount
+                {
+                    VacancyReference = i.VacancyReference,
+                    NewApplications = i.NewApplications,
+                    Applications = i.Applications,
+                    Shared = i.Shared,
+                    AllSharedApplications = i.AllSharedApplications
+                })
+            ]
         };
     }
 

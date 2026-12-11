@@ -31,7 +31,7 @@ public class WhenHandlingUpsertVacancyReviewCommand
             {
                 AccountId = command.VacancyReview.AccountId,
                 AccountLegalEntityId = command.VacancyReview.AccountLegalEntityId,
-                VacancyReference = command.VacancyReview.VacancyReference.ToString(),
+                VacancyReference = command.VacancyReview.VacancyReference,
                 Status = Enum.Parse<ReviewStatus>(command.VacancyReview.Status),
                 ManualOutcome = command.VacancyReview.ManualOutcome,
                 CreatedDate = command.VacancyReview.CreatedDate,

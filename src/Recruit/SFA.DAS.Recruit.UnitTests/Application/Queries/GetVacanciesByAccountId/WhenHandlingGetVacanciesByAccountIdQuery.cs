@@ -1,28 +1,23 @@
 ﻿using SFA.DAS.Recruit.Application.Queries.GetVacanciesByAccountId;
-using SFA.DAS.Recruit.InnerApi.Requests;
-using SFA.DAS.Recruit.InnerApi.Responses;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using SFA.DAS.Apim.Shared.Interfaces;
-using System.Threading;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 
 namespace SFA.DAS.Recruit.UnitTests.Application.Queries.GetVacanciesByAccountId;
+
 [TestFixture]
 internal class WhenHandlingGetVacanciesByUkprnQuery
 {
     [Test, MoqAutoData]
     public async Task Then_The_Query_Is_Handled_And_Data_Returned(
         GetVacanciesByAccountIdQuery query,
-        GetPagedVacancySummaryApiResponse apiResponse,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+        PagedResponseOfVacancySummary apiResponse,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         GetVacanciesByAccountIdQueryHandler handler)
     {
         //Arrange
-        var expectedGetUrl = new GetVacanciesByAccountIdApiRequest(query.AccountId, query.Page, query.PageSize, query.SortColumn, query.SortOrder, query.FilterBy, query.SearchTerm);
+        var expectedGetUrl = new GetAccountsByAccountIdVacanciesApiRequest(query.AccountId, query.Page, query.PageSize, query.SortOrder, query.SortColumn, query.FilterBy, query.SearchTerm);
         recruitApiClient
-            .Setup(x => x.Get<GetPagedVacancySummaryApiResponse>(
-                It.Is<GetVacanciesByAccountIdApiRequest>(c => c.GetUrl.Equals(expectedGetUrl.GetUrl))))
+            .Setup(x => x.Get<PagedResponseOfVacancySummary>(It.Is<GetAccountsByAccountIdVacanciesApiRequest>(c => c.GetUrl.Equals(expectedGetUrl.GetUrl))))
             .ReturnsAsync(apiResponse);
 
         //Act

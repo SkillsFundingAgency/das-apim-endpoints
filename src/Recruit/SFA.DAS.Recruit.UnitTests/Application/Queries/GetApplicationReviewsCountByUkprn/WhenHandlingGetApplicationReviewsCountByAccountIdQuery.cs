@@ -1,60 +1,61 @@
-﻿using SFA.DAS.Recruit.Application.Queries.GetApplicationReviewsCountByUkprn;
-using SFA.DAS.Recruit.InnerApi.Requests;
-using SFA.DAS.Recruit.InnerApi.Responses;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using SFA.DAS.Apim.Shared.Interfaces;
-using SFA.DAS.Apim.Shared.Models;
-using SFA.DAS.SharedOuterApi.Types.Models;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Net;
-using System.Threading;
+using SFA.DAS.Apim.Shared.Models;
+using SFA.DAS.Recruit.Application.Queries.GetApplicationReviewsCountByUkprn;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 
-namespace SFA.DAS.Recruit.UnitTests.Application.Queries.GetApplicationReviewsCountByUkprn
+namespace SFA.DAS.Recruit.UnitTests.Application.Queries.GetApplicationReviewsCountByUkprn;
+
+[TestFixture]
+public class WhenHandlingGetApplicationReviewsCountByUkprnQuery
 {
-    [TestFixture]
-    public class WhenHandlingGetApplicationReviewsCountByUkprnQuery
+    [Test, MoqAutoData]
+    public async Task Then_The_Query_Is_Handled_And_Data_Returned(
+        GetApplicationReviewsCountByUkprnQuery query,
+        List<ApplicationReviewsStats> apiResponse,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
+        [Greedy] GetApplicationReviewsCountByUkprnQueryHandler handler)
     {
-        [Test, MoqAutoData]
-        public async Task Then_The_Query_Is_Handled_And_Data_Returned(
-            GetApplicationReviewsCountByUkprnQuery query,
-            List<ApplicationReviewStats> apiResponse,
-            [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
-            [Greedy] GetApplicationReviewsCountByUkprnQueryHandler handler)
+        //Arrange
+        var expectedGetUrl = new PostProviderByUkprnApplicationreviewsCountApiRequest
         {
-            //Arrange
-            var expectedGetUrl = new GetApplicationReviewsCountByUkprnApiRequest(query.Ukprn, query.VacancyReferences);
-            recruitApiClient
-                .Setup(x => x.PostWithResponseCode<List<ApplicationReviewStats>>(
-                    It.Is<GetApplicationReviewsCountByUkprnApiRequest>(r => r.PostUrl == expectedGetUrl.PostUrl), true))
-                .ReturnsAsync(new ApiResponse<List<ApplicationReviewStats>>(apiResponse, HttpStatusCode.OK, string.Empty));
+            Ukprn = query.Ukprn,
+            Data = query.VacancyReferences
+        };
+        recruitApiClient
+            .Setup(x => x.PostWithResponseCode<List<long>, List<ApplicationReviewsStats>>(
+                It.Is<PostProviderByUkprnApplicationreviewsCountApiRequest>(r => r.PostUrl == expectedGetUrl.PostUrl), true))
+            .ReturnsAsync(new ApiResponse<List<ApplicationReviewsStats>>(apiResponse, HttpStatusCode.OK, string.Empty));
 
-            //Act
-            var actual = await handler.Handle(query, CancellationToken.None);
+        //Act
+        var actual = await handler.Handle(query, CancellationToken.None);
 
-            //Assert
-            actual.ApplicationReviewStatsList.Should().BeEquivalentTo(apiResponse);
-        }
+        //Assert
+        actual.ApplicationReviewStatsList.Should().BeEquivalentTo(apiResponse);
+    }
 
-        [Test, MoqAutoData]
-        public async Task Then_The_Query_Is_Handled_And_Null_Returned(
-            GetApplicationReviewsCountByUkprnQuery query,
-            [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
-            [Greedy] GetApplicationReviewsCountByUkprnQueryHandler handler)
+    [Test, MoqAutoData]
+    public async Task Then_The_Query_Is_Handled_And_Null_Returned(
+        GetApplicationReviewsCountByUkprnQuery query,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
+        [Greedy] GetApplicationReviewsCountByUkprnQueryHandler handler)
+    {
+        //Arrange
+        var expectedGetUrl = new PostProviderByUkprnApplicationreviewsCountApiRequest
         {
-            //Arrange
-            var expectedGetUrl = new GetApplicationReviewsCountByUkprnApiRequest(query.Ukprn, query.VacancyReferences);
-            recruitApiClient
-                .Setup(x => x.PostWithResponseCode<List<ApplicationReviewStats>>(
-                    It.Is<GetApplicationReviewsCountByUkprnApiRequest>(r => r.PostUrl == expectedGetUrl.PostUrl), true))
-                .ReturnsAsync(new ApiResponse<List<ApplicationReviewStats>>(null!, HttpStatusCode.OK, string.Empty));
+            Ukprn = query.Ukprn,
+            Data = query.VacancyReferences
+        };
+        recruitApiClient
+            .Setup(x => x.PostWithResponseCode<List<long>, List<ApplicationReviewsStats>>(
+                It.Is<PostProviderByUkprnApplicationreviewsCountApiRequest>(r => r.PostUrl == expectedGetUrl.PostUrl), true))
+            .ReturnsAsync(new ApiResponse<List<ApplicationReviewsStats>>(null!, HttpStatusCode.OK, string.Empty));
 
-            //Act
-            var actual = await handler.Handle(query, CancellationToken.None);
+        //Act
+        var actual = await handler.Handle(query, CancellationToken.None);
 
-            //Assert
-            actual.ApplicationReviewStatsList.Should().BeEquivalentTo(new List<ApplicationReviewStats>());
-        }
+        //Assert
+        actual.ApplicationReviewStatsList.Should().BeEquivalentTo(new List<ApplicationReviewsStats>());
     }
 }

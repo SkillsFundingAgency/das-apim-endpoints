@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using SFA.DAS.Recruit.Api.Controllers;
 using SFA.DAS.Recruit.Api.Models.ManageUserNotificationPreferences;
 using SFA.DAS.Recruit.Application.User.Queries.GetUserByIdamsId;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 using SFA.DAS.Recruit.InnerApi.Responses;
 
 namespace SFA.DAS.Recruit.Api.UnitTests.Controllers.ManageNotifications;
@@ -34,7 +35,7 @@ public class WhenGettingNotificationPreferences
     [Test, MoqAutoData]
     public async Task Returns_Notification_Preferences(
         string idamsId,
-        GetUserResponse userResponse,
+        RecruitUser userResponse,
         [Frozen] Mock<IMediator> mediator,
         [Greedy] ManageNotificationsController sut)
     {

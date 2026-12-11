@@ -1,12 +1,12 @@
 ﻿using System;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 using SFA.DAS.Recruit.GraphQL;
 using SFA.DAS.Recruit.GraphQL.RecruitInner.Mappers;
-using SFA.DAS.Recruit.InnerApi.Responses;
-using SourceOrigin = SFA.DAS.Recruit.Domain.Vacancy.SourceOrigin;
-using VacancyStatus = SFA.DAS.Recruit.Domain.Vacancy.VacancyStatus;
-using ApprenticeshipTypes = SFA.DAS.SharedOuterApi.Types.Domain.ApprenticeshipTypes;
-using OwnerType = SFA.DAS.Recruit.Domain.Vacancy.OwnerType;
-using ApplicationMethod = SFA.DAS.Recruit.Domain.Vacancy.ApplicationMethod;
+using SourceOrigin = SFA.DAS.Recruit.Contracts.ApiResponses.SourceOrigin;
+using VacancyStatus = SFA.DAS.Recruit.Contracts.ApiResponses.VacancyStatus;
+using ApprenticeshipTypes = SFA.DAS.Recruit.Contracts.ApiResponses.ApprenticeshipTypes;
+using OwnerType = SFA.DAS.Recruit.Contracts.ApiResponses.OwnerType;
+using ApplicationMethod = SFA.DAS.Recruit.Contracts.ApiResponses.ApplicationMethod;
 
 namespace SFA.DAS.Recruit.Api.Models.Responses;
 
@@ -23,9 +23,9 @@ public record VacancyListItem(
     ApplicationMethod? ApplicationMethod,
     bool? HasSubmittedAdditionalQuestions,
     string TransferInfo,
-    VacancyStatsItem Stats)
+    ApplicationReviewsStats Stats)
 {
-    public static VacancyListItem From(IGetPagedVacanciesList_PagedVacancies_Items source, VacancyStatsItem stats)
+    public static VacancyListItem From(IGetPagedVacanciesList_PagedVacancies_Items source, ApplicationReviewsStats stats)
     {
         return new VacancyListItem(
             source.Id,

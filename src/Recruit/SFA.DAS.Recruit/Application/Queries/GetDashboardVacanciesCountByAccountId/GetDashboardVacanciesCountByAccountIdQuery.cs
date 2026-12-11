@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 using MediatR;
-using SFA.DAS.Recruit.Enums;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 
 namespace SFA.DAS.Recruit.Application.Queries.GetDashboardVacanciesCountByAccountId;
 

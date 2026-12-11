@@ -1,5 +1,5 @@
-﻿using SFA.DAS.Recruit.Enums;
-using System;
+﻿using System;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 
 namespace SFA.DAS.Recruit.Api.Models.Reports;
 

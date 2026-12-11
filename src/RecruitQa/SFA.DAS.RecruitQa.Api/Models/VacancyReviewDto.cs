@@ -40,7 +40,7 @@ public class VacancyReviewDto
         return new VacancyReviewDto
         {
             Id = source.Id,
-            VacancyReference = source.VacancyReference.ConvertVacancyReferenceToLong(),
+            VacancyReference = source.VacancyReference,
             VacancyTitle =  source.VacancyTitle,
             CreatedDate = source.CreatedDate,
             SlaDeadLine = source.SlaDeadLine,

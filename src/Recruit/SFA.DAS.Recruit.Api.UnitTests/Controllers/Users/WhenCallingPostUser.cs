@@ -3,8 +3,8 @@ using System.Net;
 using System.Threading;
 using Microsoft.AspNetCore.Mvc;
 using SFA.DAS.Recruit.Api.Controllers;
-using SFA.DAS.Recruit.Api.Models;
 using SFA.DAS.Recruit.Application.User.Commands.UpsertUser;
+using UserDto = SFA.DAS.Recruit.Api.Models.UserDto;
 
 namespace SFA.DAS.Recruit.Api.UnitTests.Controllers.Users;
 
@@ -23,7 +23,7 @@ public class WhenCallingPostUser
         mediator.Verify(x => x.Send(
                 It.Is<UpsertUserCommand>(c => 
                     c.Id == id &&
-                    c.User.Name == ((InnerApi.Recruit.Requests.UserDto)user).Name), 
+                    c.User.Name == ((SFA.DAS.Recruit.Application.User.Commands.UpsertUser.UserDto)user).Name), 
                 It.IsAny<CancellationToken>()),
             Times.Once);
     }
@@ -38,7 +38,7 @@ public class WhenCallingPostUser
         mediator.Setup(x => x.Send(
             It.Is<UpsertUserCommand>(c => 
                 c.Id == id &&
-                c.User.Name == ((InnerApi.Recruit.Requests.UserDto)user).Name), 
+                c.User.Name == ((SFA.DAS.Recruit.Application.User.Commands.UpsertUser.UserDto)user).Name), 
             It.IsAny<CancellationToken>())).ThrowsAsync(new Exception());
         
         var actual = await controller.UpsertUser(id, user) as StatusCodeResult;

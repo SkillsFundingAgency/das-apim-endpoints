@@ -1,4 +1,4 @@
-﻿using SFA.DAS.Recruit.InnerApi.Responses;
+﻿using SFA.DAS.Recruit.Contracts.ApiResponses;
 
 namespace SFA.DAS.Recruit.Application.Queries.GetDashboardByUkprn;
 
@@ -21,8 +21,7 @@ public record GetDashboardByUkprnQueryResult
     public int ClosingSoonWithNoApplications { get; set; } = 0;
     public int ArchivedVacanciesCount { get; set; }
 
-    public static GetDashboardByUkprnQueryResult FromResponses(
-        GetProviderDashboardApiResponse source)
+    public static GetDashboardByUkprnQueryResult FromResponses(ProviderDashboardModel source)
     {
         return new GetDashboardByUkprnQueryResult
         {
@@ -39,9 +38,10 @@ public record GetDashboardByUkprnQueryResult
             ReferredVacanciesCount = source.ReferredVacanciesCount,
             LiveVacanciesCount = source.LiveVacanciesCount,
             SubmittedVacanciesCount = source.SubmittedVacanciesCount,
-            ClosingSoonVacanciesCount = source.ClosingSoonVacanciesCount,
-            ClosingSoonWithNoApplications = source.ClosingSoonWithNoApplications,
             ArchivedVacanciesCount = source.ArchivedVacanciesCount,
+            // currently not used
+            ClosingSoonVacanciesCount = 0,
+            ClosingSoonWithNoApplications = 0,
         };
     }
 }

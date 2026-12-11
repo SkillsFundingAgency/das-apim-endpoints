@@ -1,5 +1,8 @@
-﻿namespace SFA.DAS.Recruit.Application.ApplicationReview.Queries.GetApplicationReviewById;
+﻿using SFA.DAS.Recruit.Contracts.ApiResponses;
+
+namespace SFA.DAS.Recruit.Application.ApplicationReview.Queries.GetApplicationReviewById;
+
 public record GetApplicationReviewByIdQueryResult
 {
-    public Domain.ApplicationReview ApplicationReview { get; init; }
+    public GetApplicationReviewResponse ApplicationReview { get; init; }
 }

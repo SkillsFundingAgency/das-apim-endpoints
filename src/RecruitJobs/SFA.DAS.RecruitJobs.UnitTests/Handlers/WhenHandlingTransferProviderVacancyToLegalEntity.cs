@@ -1,16 +1,17 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using System.Threading;
 using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
 using Microsoft.AspNetCore.JsonPatch.SystemTextJson.Operations;
 using SFA.DAS.Apim.Shared.Interfaces;
 using SFA.DAS.Apim.Shared.Models;
 using SFA.DAS.Recruit.Contracts.ApiRequests;
 using SFA.DAS.Recruit.Contracts.ApiResponses;
+using SFA.DAS.Recruit.Contracts.Client;
 using SFA.DAS.RecruitJobs.Handlers;
-using StrawberryShake;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net;
-using System.Threading;
 using SFA.DAS.SharedOuterApi.Recruit.GraphQL;
+using StrawberryShake;
 using ClosureReason = SFA.DAS.Recruit.Contracts.ApiResponses.ClosureReason;
 using OwnerType = SFA.DAS.Recruit.Contracts.ApiResponses.OwnerType;
 using VacancyStatus = SFA.DAS.Recruit.Contracts.ApiResponses.VacancyStatus;
@@ -56,7 +57,7 @@ public class WhenHandlingTransferProviderVacancyToLegalEntity
         Guid vacancyId,
         Mock<IGetProviderTransferableVacancyDetailsResult> data,
         [Frozen] Mock<IRecruitGqlClient> recruitGqlClient,
-        [Frozen] Mock<Recruit.Contracts.Client.IRecruitApiClient<Recruit.Contracts.Client.RecruitApiConfiguration>> recruitApiClient,
+        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
         [Greedy] TransferProviderVacancyToLegalEntityHandler sut)
     {
         // arrange
@@ -85,7 +86,7 @@ public class WhenHandlingTransferProviderVacancyToLegalEntity
         MockVacancyDetails vacancyDetails,
         Mock<IGetProviderTransferableVacancyDetailsResult> data,
         [Frozen] Mock<IRecruitGqlClient> recruitGqlClient,
-        [Frozen] Mock<Recruit.Contracts.Client.IRecruitApiClient<Recruit.Contracts.Client.RecruitApiConfiguration>> recruitApiClient,
+        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
         [Greedy] TransferProviderVacancyToLegalEntityHandler sut)
     {
         // arrange
@@ -126,7 +127,7 @@ public class WhenHandlingTransferProviderVacancyToLegalEntity
         MockVacancyDetails vacancyDetails,
         Mock<IGetProviderTransferableVacancyDetailsResult> data,
         [Frozen] Mock<IRecruitGqlClient> recruitGqlClient,
-        [Frozen] Mock<Recruit.Contracts.Client.IRecruitApiClient<Recruit.Contracts.Client.RecruitApiConfiguration>> recruitApiClient,
+        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
         [Greedy] TransferProviderVacancyToLegalEntityHandler sut)
     {
         // arrange
@@ -167,7 +168,7 @@ public class WhenHandlingTransferProviderVacancyToLegalEntity
         MockVacancyDetails vacancyDetails,
         Mock<IGetProviderTransferableVacancyDetailsResult> data,
         [Frozen] Mock<IRecruitGqlClient> recruitGqlClient,
-        [Frozen] Mock<Recruit.Contracts.Client.IRecruitApiClient<Recruit.Contracts.Client.RecruitApiConfiguration>> recruitApiClient,
+        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
         [Greedy] TransferProviderVacancyToLegalEntityHandler sut)
     {
         // arrange
@@ -238,7 +239,7 @@ public class WhenHandlingTransferProviderVacancyToLegalEntity
         MockVacancyDetails vacancyDetails,
         Mock<IGetProviderTransferableVacancyDetailsResult> data,
         [Frozen] Mock<IRecruitGqlClient> recruitGqlClient,
-        [Frozen] Mock<Recruit.Contracts.Client.IRecruitApiClient<Recruit.Contracts.Client.RecruitApiConfiguration>> recruitApiClient,
+        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
         [Greedy] TransferProviderVacancyToLegalEntityHandler sut)
     {
         // arrange
@@ -276,7 +277,7 @@ public class WhenHandlingTransferProviderVacancyToLegalEntity
         MockVacancyDetails vacancyDetails,
         Mock<IGetProviderTransferableVacancyDetailsResult> data,
         [Frozen] Mock<IRecruitGqlClient> recruitGqlClient,
-        [Frozen] Mock<Recruit.Contracts.Client.IRecruitApiClient<Recruit.Contracts.Client.RecruitApiConfiguration>> recruitApiClient,
+        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
         [Greedy] TransferProviderVacancyToLegalEntityHandler sut)
     {
         // arrange
@@ -315,7 +316,7 @@ public class WhenHandlingTransferProviderVacancyToLegalEntity
         MockVacancyDetails vacancyDetails,
         Mock<IGetProviderTransferableVacancyDetailsResult> data,
         [Frozen] Mock<IRecruitGqlClient> recruitGqlClient,
-        [Frozen] Mock<Recruit.Contracts.Client.IRecruitApiClient<Recruit.Contracts.Client.RecruitApiConfiguration>> recruitApiClient,
+        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
         [Greedy] TransferProviderVacancyToLegalEntityHandler sut)
     {
         // arrange
@@ -353,7 +354,7 @@ public class WhenHandlingTransferProviderVacancyToLegalEntity
         MockVacancyDetails vacancyDetails,
         Mock<IGetProviderTransferableVacancyDetailsResult> data,
         [Frozen] Mock<IRecruitGqlClient> recruitGqlClient,
-        [Frozen] Mock<Recruit.Contracts.Client.IRecruitApiClient<Recruit.Contracts.Client.RecruitApiConfiguration>> recruitApiClient,
+        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
         [Greedy] TransferProviderVacancyToLegalEntityHandler sut)
     {
         // arrange
@@ -401,7 +402,7 @@ public class WhenHandlingTransferProviderVacancyToLegalEntity
         Mock<IGetProviderTransferableVacancyDetailsResult> data,
         List<VacancyReview> vacancyReviews,
         [Frozen] Mock<IRecruitGqlClient> recruitGqlClient,
-        [Frozen] Mock<Recruit.Contracts.Client.IRecruitApiClient<Recruit.Contracts.Client.RecruitApiConfiguration>> recruitApiClient,
+        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
         [Greedy] TransferProviderVacancyToLegalEntityHandler sut)
     {
         // arrange
@@ -457,7 +458,7 @@ public class WhenHandlingTransferProviderVacancyToLegalEntity
         Mock<IGetProviderTransferableVacancyDetailsResult> data,
         List<VacancyReview> vacancyReviews,
         [Frozen] Mock<IRecruitGqlClient> recruitGqlClient,
-        [Frozen] Mock<Recruit.Contracts.Client.IRecruitApiClient<Recruit.Contracts.Client.RecruitApiConfiguration>> recruitApiClient,
+        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
         [Greedy] TransferProviderVacancyToLegalEntityHandler sut)
     {
         // arrange
@@ -492,7 +493,7 @@ public class WhenHandlingTransferProviderVacancyToLegalEntity
         await sut.HandleAsync(vacancyId, TransferReason.EmployerRevokedPermission, CancellationToken.None);
 
         // assert
-        capturedPatchRequest!.Data.Operations.Should().ContainEquivalentOf(new Operation<VacancyReview>("replace", "/manualOutcome", null, nameof(Domain.ManualQaOutcome.Transferred)));
+        capturedPatchRequest!.Data.Operations.Should().ContainEquivalentOf(new Operation<VacancyReview>("replace", "/manualOutcome", null, ManualQaOutcome.Transferred));
         capturedPatchRequest.Data.Operations.Should().ContainEquivalentOf(new Operation<VacancyReview>("replace", "/status", null, ReviewStatus.Closed));
         var closedDate = capturedPatchRequest.Data.Operations.First(x => x.path == "/closedDate").value as DateTime?;
         closedDate.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromSeconds(5));
@@ -508,7 +509,7 @@ public class WhenHandlingTransferProviderVacancyToLegalEntity
         Mock<IGetProviderTransferableVacancyDetailsResult> data,
         List<VacancyReview> vacancyReviews,
         [Frozen] Mock<IRecruitGqlClient> recruitGqlClient,
-        [Frozen] Mock<Recruit.Contracts.Client.IRecruitApiClient<Recruit.Contracts.Client.RecruitApiConfiguration>> recruitApiClient,
+        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
         [Greedy] TransferProviderVacancyToLegalEntityHandler sut)
     {
         // arrange
@@ -550,7 +551,7 @@ public class WhenHandlingTransferProviderVacancyToLegalEntity
         MockVacancyDetails vacancyDetails,
         Mock<IGetProviderTransferableVacancyDetailsResult> data,
         [Frozen] Mock<IRecruitGqlClient> recruitGqlClient,
-        [Frozen] Mock<Recruit.Contracts.Client.IRecruitApiClient<Recruit.Contracts.Client.RecruitApiConfiguration>> recruitApiClient,
+        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
         [Greedy] TransferProviderVacancyToLegalEntityHandler sut)
     {
         // arrange

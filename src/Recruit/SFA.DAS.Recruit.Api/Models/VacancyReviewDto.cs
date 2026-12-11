@@ -1,11 +1,8 @@
-using SFA.DAS.Recruit.InnerApi.Recruit.Responses;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using SFA.DAS.SharedOuterApi.Types.Domain;
-using SFA.DAS.SharedOuterApi.Types.Domain.Recruit;
-using SFA.DAS.SharedOuterApi.Types.Models;
-using OwnerType = SFA.DAS.Recruit.Domain.Vacancy.OwnerType;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
+using SFA.DAS.Recruit.Extensions;
 
 namespace SFA.DAS.Recruit.Api.Models;
 
@@ -18,7 +15,7 @@ public class VacancyReviewDto
     public required DateTime SlaDeadLine { get; init; }
     public DateTime? ReviewedDate { get; init; }
     public required ReviewStatus Status { get; init; }
-    public byte SubmissionCount { get; init; }
+    public int SubmissionCount { get; init; }
     public string ReviewedByUserEmail { get; init; }
     public string? SubmittedByUserEmail { get; init; }
     public string SubmittedByUserId { get; init; }
@@ -35,88 +32,71 @@ public class VacancyReviewDto
     public OwnerType OwnerType { get; set; }
     public long AccountId { get; set; }
     public int Ukprn { get; set; }
+    public Guid VacancyId { get; set; }
     public string HashedAccountId { get; set; }
     public string EmployerName { get; set; }
-    public Guid VacancyId { get; set; }
     public List<Address> EmployerLocations { get; set; }
     public AvailableWhere EmployerLocationOption { get; set; }
 
-    public static explicit operator VacancyReviewDto(GetVacancyReviewResponse source)
+    public static VacancyReviewDto From(VacancyReview source)
     {
         return new VacancyReviewDto
         {
-            Id = source.Id,
-            VacancyReference = ParseVacancyReference(source.VacancyReference),
-            VacancyTitle =  source.VacancyTitle,
+            AccountId = source.AccountId,
+            AccountLegalEntityId = source.AccountLegalEntityId,
+            AutomatedQaOutcome = source.AutomatedQaOutcome,
+            AutomatedQaOutcomeIndicators = source.AutomatedQaOutcomeIndicators?.ToList(),
+            ClosedDate = source.ClosedDate,
             CreatedDate = source.CreatedDate,
-            SlaDeadLine = source.SlaDeadLine,
-            ReviewedDate = source.ReviewedDate,
-            Status = source.Status,
-            SubmissionCount = source.SubmissionCount,
+            DismissedAutomatedQaOutcomeIndicators = [.. source.DismissedAutomatedQaOutcomeIndicators],
+            Id = source.Id,
+            ManualOutcome = source.ManualOutcome?.ToString(),
+            ManualQaComment = source.ManualQaComment,
+            ManualQaFieldIndicators = [.. source.ManualQaFieldIndicators],
+            OwnerType = source.OwnerType.ToString().ToEnum<OwnerType>(),
             ReviewedByUserEmail = source.ReviewedByUserEmail,
+            ReviewedDate = source.ReviewedDate,
+            SlaDeadLine = source.SlaDeadLine,
+            Status = source.Status.ToString().ToEnum<ReviewStatus>(),
+            SubmissionCount = source.SubmissionCount,
             SubmittedByUserEmail = source.SubmittedByUserEmail,
             SubmittedByUserId = source.SubmittedByUserId.ToString(),
-            ClosedDate = source.ClosedDate,
-            ManualOutcome = source.ManualOutcome,
-            ManualQaComment = source.ManualQaComment,
-            ManualQaFieldIndicators = source.ManualQaFieldIndicators.ToList(),
-            AutomatedQaOutcome = source.AutomatedQaOutcome,
-            AutomatedQaOutcomeIndicators = source.AutomatedQaOutcomeIndicators,
-            DismissedAutomatedQaOutcomeIndicators = source.DismissedAutomatedQaOutcomeIndicators,
-            UpdatedFieldIdentifiers = source.UpdatedFieldIdentifiers,
+            Ukprn = (int)source.Ukprn,
+            UpdatedFieldIdentifiers = [.. source.UpdatedFieldIdentifiers],
+            VacancyReference = source.VacancyReference,
             VacancySnapshot = source.VacancySnapshot,
-            OwnerType = source.OwnerType,
-            VacancyId = source.Id
-        };
-    }
-
-    
-
-    public static explicit operator InnerApi.Recruit.Requests.VacancyReviewDto(VacancyReviewDto source)
-    {
-        return new InnerApi.Recruit.Requests.VacancyReviewDto
-        {
-            VacancyReference = source.VacancyReference.ToString(),
             VacancyTitle =  source.VacancyTitle,
-            CreatedDate = source.CreatedDate,
-            SlaDeadLine = source.SlaDeadLine,
-            ReviewedDate = source.ReviewedDate,
-            Status = source.Status,
-            SubmissionCount = source.SubmissionCount,
-            ReviewedByUserEmail = source.ReviewedByUserEmail,
-            SubmittedByUserEmail = source.SubmittedByUserEmail,
-            SubmittedByUserId = source.SubmittedByUserId,
-            ClosedDate = source.ClosedDate,
-            ManualOutcome = source.ManualOutcome,
-            ManualQaComment = source.ManualQaComment,
-            ManualQaFieldIndicators = source.ManualQaFieldIndicators.ToList(),
-            AutomatedQaOutcome = source.AutomatedQaOutcome,
-            AutomatedQaOutcomeIndicators = source.AutomatedQaOutcomeIndicators,
-            DismissedAutomatedQaOutcomeIndicators = source.DismissedAutomatedQaOutcomeIndicators,
-            UpdatedFieldIdentifiers = source.UpdatedFieldIdentifiers,
-            VacancySnapshot = source.VacancySnapshot,
-            Ukprn = source.Ukprn,
-            AccountId = source.AccountId,
-            OwnerType = source.OwnerType,
-            AccountLegalEntityId = source.AccountLegalEntityId,
-            EmployerName = source.EmployerName,
-            HashedAccountId = source.HashedAccountId,
-            EmployerLocations = source.EmployerLocations,
-            EmployerLocationOption = source.EmployerLocationOption,
-            VacancyId = source.VacancyId,
         };
     }
-
-    private static long ParseVacancyReference(string? reference)
+    
+    public static VacancyReview ToContract(VacancyReviewDto source)
     {
-        if (string.IsNullOrWhiteSpace(reference))
-            return 0;
-
-        reference = reference.ToUpperInvariant();
-
-        return reference.StartsWith("VAC") &&
-               long.TryParse(reference.AsSpan(3), out var result)
-            ? result
-            : 0;
+        return new VacancyReview
+        {
+            AccountId = source.AccountId,
+            AccountLegalEntityId = source.AccountLegalEntityId,
+            AutomatedQaOutcome = source.AutomatedQaOutcome,
+            AutomatedQaOutcomeIndicators = source.AutomatedQaOutcomeIndicators ?? [],
+            ClosedDate = source.ClosedDate,
+            CreatedDate = source.CreatedDate,
+            DismissedAutomatedQaOutcomeIndicators = [.. source.DismissedAutomatedQaOutcomeIndicators],
+            Id = source.Id,
+            ManualOutcome = source.ManualOutcome?.ToEnum<ManualQaOutcome>(),
+            ManualQaComment = source.ManualQaComment,
+            ManualQaFieldIndicators = [.. source.ManualQaFieldIndicators],
+            OwnerType = source.OwnerType.ToString().ToEnum<OwnerType>(),
+            ReviewedByUserEmail = source.ReviewedByUserEmail,
+            ReviewedDate = source.ReviewedDate,
+            SlaDeadLine = source.SlaDeadLine,
+            Status = source.Status.ToString().ToEnum<ReviewStatus>(),
+            SubmissionCount = source.SubmissionCount,
+            SubmittedByUserEmail = source.SubmittedByUserEmail,
+            SubmittedByUserId = Guid.TryParse(source.SubmittedByUserId, out var submittedByUserId) ? submittedByUserId : Guid.Empty,
+            Ukprn = source.Ukprn,
+            UpdatedFieldIdentifiers = [.. source.UpdatedFieldIdentifiers],
+            VacancyReference = source.VacancyReference,
+            VacancySnapshot = source.VacancySnapshot,
+            VacancyTitle =  source.VacancyTitle,
+        };
     }
 }

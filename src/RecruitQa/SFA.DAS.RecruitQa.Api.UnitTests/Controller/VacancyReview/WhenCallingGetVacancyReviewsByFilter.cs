@@ -20,7 +20,7 @@ public class WhenCallingGetVacancyReviewsByFilter
     {
         var fixture = new Fixture();
         innerResponses
-            .Select(r => r.VacancyReference = $"VAC{fixture.Create<long>()}")
+            .Select(r => r.VacancyReference = fixture.Create<long>())
             .ToList();
         mediator.Setup(x => x.Send(
                 It.Is<GetVacancyReviewsByFilterQuery>(c => c.Status == statuses && c.ExpiredAssignationDateTime == expiredAssignationDateTime),

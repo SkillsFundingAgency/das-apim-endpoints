@@ -1,4 +1,10 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using SFA.DAS.Apim.Shared.Exceptions;
@@ -7,27 +13,17 @@ using SFA.DAS.Recruit.Api.Extensions;
 using SFA.DAS.Recruit.Api.Models.Requests;
 using SFA.DAS.Recruit.Api.Models.Responses;
 using SFA.DAS.Recruit.Api.Models.Vacancies;
-using SFA.DAS.Recruit.Api.Models.Vacancies.Requests;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 using SFA.DAS.Recruit.Data.Models;
-using SFA.DAS.Recruit.Domain.Vacancy;
 using SFA.DAS.Recruit.GraphQL;
 using SFA.DAS.Recruit.GraphQL.RecruitInner.Mappers;
-using SFA.DAS.Recruit.InnerApi.Recruit.Requests;
-using SFA.DAS.Recruit.InnerApi.Recruit.Requests.VacancyAnalytics;
-using SFA.DAS.Recruit.InnerApi.Recruit.Responses;
-using SFA.DAS.Recruit.InnerApi.Recruit.Responses.VacancyAnalytics;
-using SFA.DAS.Recruit.InnerApi.Requests;
-using SFA.DAS.Recruit.InnerApi.Responses;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
 using StrawberryShake;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net;
-using System.Threading;
-using System.Threading.Tasks;
+using PageInfo = SFA.DAS.Recruit.Api.Models.Responses.PageInfo;
+using PostVacancyRequest = SFA.DAS.Recruit.Api.Models.Vacancies.Requests.PostVacancyRequest;
+using Vacancy = SFA.DAS.Recruit.Domain.Vacancy.Vacancy;
 using VacancyStatus = SFA.DAS.Recruit.GraphQL.VacancyStatus;
+using ValidationProblemDetails = Microsoft.AspNetCore.Mvc.ValidationProblemDetails;
 
 namespace SFA.DAS.Recruit.Api.Controllers;
 
@@ -41,9 +37,13 @@ public class VacanciesController(ILogger<VacanciesController> logger): Controlle
         [FromRoute] Guid vacancyId,
         [FromBody] PostVacancyRequest vacancy,
         [FromServices] VacancyMapper vacancyMapper,
-        [FromServices] IRecruitApiClient<RecruitApiConfiguration> recruitApiClient)
+        [FromServices] IRecruitApiClient recruitApiClient)
     {
-        var response = await recruitApiClient.PutWithResponseCode<PutVacancyResponse>(new PutVacancyRequest(vacancyId, vacancyMapper.ToInnerDto(vacancy)));
+        var response = await recruitApiClient.PutWithResponseCode<Contracts.ApiResponses.Vacancy>(new PutVacanciesByVacancyIdApiRequest
+        {
+            VacancyId = vacancyId,
+            Data = vacancyMapper.ToContract(vacancy)
+        });
         try
         {
             response.EnsureSuccessStatusCode();
@@ -98,9 +98,9 @@ public class VacanciesController(ILogger<VacanciesController> logger): Controlle
     [Route("{vacancyReference:long}/analytics")]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(GetOneVacancyAnalyticsResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(VacancyAnalyticsResponse), StatusCodes.Status200OK)]
     public async Task<IResult> GetOne(
-        [FromServices] IRecruitApiClient<RecruitApiConfiguration> recruitApiClient,
+        [FromServices] IRecruitApiClient recruitApiClient,
         [FromRoute] long vacancyReference,
         CancellationToken token = default)
     {
@@ -108,9 +108,9 @@ public class VacanciesController(ILogger<VacanciesController> logger): Controlle
         {
             logger.LogInformation("Recruit API: Received request to get vacancy analytics for vacancy reference: {VacancyReference}", vacancyReference);
 
-            var result = await recruitApiClient.Get<GetOneVacancyAnalyticsResponse>(new GetOneVacancyAnalyticsApiRequest(vacancyReference));
+            var result = await recruitApiClient.Get<VacancyAnalyticsResponse>(new GetVacancyanalyticsByVacancyReferenceApiRequest(vacancyReference));
 
-            var response = result ?? new GetOneVacancyAnalyticsResponse
+            var response = result ?? new VacancyAnalyticsResponse
             {
                 VacancyReference = vacancyReference,
                 Analytics = []
@@ -130,7 +130,7 @@ public class VacanciesController(ILogger<VacanciesController> logger): Controlle
     [HttpGet, Route("employer/{accountId:int}/all")]
     public async Task<IResult> GetEmployerAllVacanciesList(
         [FromServices] IRecruitGqlClient recruitGqlClient,
-        [FromServices] IRecruitApiClient<RecruitApiConfiguration> recruitApiClient,
+        [FromServices] IRecruitApiClient recruitApiClient,
         [FromRoute] long accountId,
         VacancyListFilterParams vacancyListFilterParams,
         SortParams<VacancySortColumn> sortParams,
@@ -159,9 +159,9 @@ public class VacanciesController(ILogger<VacanciesController> logger): Controlle
         
         var vacancyReferences = items
             .Where(x => x.VacancyReference is not null && x.Status is VacancyStatus.Live or VacancyStatus.Closed)
-            .Select(x => x.VacancyReference!.Value);
+            .Select(x => x.VacancyReference!.Value).ToList();
         
-        var statsResponse = await recruitApiClient.GetWithResponseCode<DataResponse<Dictionary<long, VacancyStatsItem>>>(new GetEmployerVacancyApplicationStatsRequest(accountId, vacancyReferences));
+        var statsResponse = await recruitApiClient.GetWithResponseCode<DataResponse<Dictionary<long, ApplicationReviewsStats>>>(new GetEmployerByAccountIdVacanciesStatsApiRequest(accountId, vacancyReferences));
         statsResponse.EnsureSuccessStatusCode();
         
         var data = items.AssignStatsToVacancies(statsResponse.Body.Data ?? []);
@@ -171,7 +171,7 @@ public class VacanciesController(ILogger<VacanciesController> logger): Controlle
     [HttpGet, Route("provider/{ukprn:int}/all")]
     public async Task<IResult> GetProviderAllVacanciesList(
         [FromServices] IRecruitGqlClient recruitGqlClient,
-        [FromServices] IRecruitApiClient<RecruitApiConfiguration> recruitApiClient,
+        [FromServices] IRecruitApiClient recruitApiClient,
         [FromRoute] int ukprn,
         VacancyListFilterParams vacancyListFilterParams,
         SortParams<VacancySortColumn> sortParams,
@@ -200,9 +200,9 @@ public class VacanciesController(ILogger<VacanciesController> logger): Controlle
         
         var vacancyReferences = items
             .Where(x => x.VacancyReference is not null && x.Status is VacancyStatus.Live or VacancyStatus.Closed)
-            .Select(x => x.VacancyReference!.Value);
+            .Select(x => x.VacancyReference!.Value).ToList();
         
-        var statsResponse = await recruitApiClient.GetWithResponseCode<DataResponse<Dictionary<long, VacancyStatsItem>>>(new GetProviderVacancyApplicationStatsRequest(ukprn, vacancyReferences));
+        var statsResponse = await recruitApiClient.GetWithResponseCode<DataResponse<Dictionary<long, ApplicationReviewsStats>>>(new GetProviderByUkprnVacanciesStatsApiRequest(ukprn, vacancyReferences));
         statsResponse.EnsureSuccessStatusCode();
 
         var data = items.AssignStatsToVacancies(statsResponse.Body.Data ?? []);
@@ -212,9 +212,9 @@ public class VacanciesController(ILogger<VacanciesController> logger): Controlle
     [HttpGet, Route("employer/{accountId:int}/{status:regex(^(draft|submitted|live|closed|referred|rejected|review|archived)$)}")]
     public async Task<IResult> GetEmployerVacanciesListByStatus(
         [FromServices] IRecruitGqlClient recruitGqlClient,
-        [FromServices] IRecruitApiClient<RecruitApiConfiguration> recruitApiClient,
+        [FromServices] IRecruitApiClient recruitApiClient,
         [FromRoute] long accountId,
-        [FromRoute] Domain.Vacancy.VacancyStatus status,
+        [FromRoute] Contracts.ApiResponses.VacancyStatus status,
         VacancyListFilterParams vacancyListFilterParams,
         SortParams<VacancySortColumn> sortParams,
         PageParams pageParams,
@@ -245,9 +245,9 @@ public class VacanciesController(ILogger<VacanciesController> logger): Controlle
 
         var vacancyReferences = items
             .Where(x => x.VacancyReference is not null && x.Status is VacancyStatus.Live or VacancyStatus.Closed or VacancyStatus.Archived)
-            .Select(x => x.VacancyReference!.Value);
+            .Select(x => x.VacancyReference!.Value).ToList();
 
-        var statsResponse = await recruitApiClient.GetWithResponseCode<DataResponse<Dictionary<long, VacancyStatsItem>>>(new GetEmployerVacancyApplicationStatsRequest(accountId, vacancyReferences));
+        var statsResponse = await recruitApiClient.GetWithResponseCode<DataResponse<Dictionary<long, ApplicationReviewsStats>>>(new GetEmployerByAccountIdVacanciesStatsApiRequest(accountId, vacancyReferences));
         statsResponse.EnsureSuccessStatusCode();
 
         var data = items.AssignStatsToVacancies(statsResponse.Body.Data ?? []);
@@ -258,9 +258,9 @@ public class VacanciesController(ILogger<VacanciesController> logger): Controlle
     [HttpGet, Route("provider/{ukprn:int}/{status:regex(^(draft|submitted|live|closed|referred|rejected|review|archived)$)}")]
     public async Task<IResult> GetProviderVacanciesListByStatus(
         [FromServices] IRecruitGqlClient recruitGqlClient,
-        [FromServices] IRecruitApiClient<RecruitApiConfiguration> recruitApiClient,
+        [FromServices] IRecruitApiClient recruitApiClient,
         [FromRoute] int ukprn,
-        [FromRoute] Domain.Vacancy.VacancyStatus status,
+        [FromRoute] Contracts.ApiResponses.VacancyStatus status,
         VacancyListFilterParams vacancyListFilterParams,
         SortParams<VacancySortColumn> sortParams,
         PageParams pageParams,
@@ -292,9 +292,9 @@ public class VacanciesController(ILogger<VacanciesController> logger): Controlle
 
         var vacancyReferences = items
             .Where(x => x.VacancyReference is not null && x.Status is VacancyStatus.Live or VacancyStatus.Closed or VacancyStatus.Archived)
-            .Select(x => x.VacancyReference!.Value);
+            .Select(x => x.VacancyReference!.Value).ToList();
 
-        var statsResponse = await recruitApiClient.GetWithResponseCode<DataResponse<Dictionary<long, VacancyStatsItem>>>(new GetProviderVacancyApplicationStatsRequest(ukprn, vacancyReferences));
+        var statsResponse = await recruitApiClient.GetWithResponseCode<DataResponse<Dictionary<long, ApplicationReviewsStats>>>(new GetProviderByUkprnVacanciesStatsApiRequest(ukprn, vacancyReferences));
         statsResponse.EnsureSuccessStatusCode();
 
         var data = items.AssignStatsToVacancies(statsResponse.Body.Data ?? []);

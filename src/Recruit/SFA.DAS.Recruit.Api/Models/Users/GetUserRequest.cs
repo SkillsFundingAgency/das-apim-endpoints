@@ -1,4 +1,4 @@
-﻿using SFA.DAS.Recruit.Enums;
+﻿using SFA.DAS.Recruit.Contracts.ApiResponses;
 
 namespace SFA.DAS.Recruit.Api.Models.Users;
 

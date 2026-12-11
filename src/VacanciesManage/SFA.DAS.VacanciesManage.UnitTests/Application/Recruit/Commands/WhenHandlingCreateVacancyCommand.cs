@@ -117,7 +117,7 @@ public class WhenHandlingCreateVacancyCommand
         postVacancyData.HasSubmittedAdditionalQuestions.Should().BeTrue();
 
         capturedVacancyReviewRequest.Should().NotBeNull();
-        capturedVacancyReviewRequest.Data.VacancyReference.Should().Be(apiResponse.Body.VacancyReference.ToString());
+        capturedVacancyReviewRequest.Data.VacancyReference.Should().Be(apiResponse.Body.VacancyReference);
         capturedVacancyReviewRequest.Data.VacancyTitle.Should().Be(apiResponse.Body.Title);
         capturedVacancyReviewRequest.Data.CreatedDate.Should().NotBeNull();
         capturedVacancyReviewRequest.Data.Status.Should().Be(ReviewStatus.New);

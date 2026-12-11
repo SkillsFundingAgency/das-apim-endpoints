@@ -1,28 +1,28 @@
+using System;
+using System.Net;
+using System.Threading;
+using System.Threading.Tasks;
 using MediatR;
 using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
 using SFA.DAS.Apim.Shared.Interfaces;
 using SFA.DAS.Apim.Shared.Models;
 using SFA.DAS.Notifications.Messages.Commands;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 using SFA.DAS.Recruit.Domain;
 using SFA.DAS.Recruit.Domain.Constants;
 using SFA.DAS.Recruit.Domain.EmailTemplates;
-using SFA.DAS.Recruit.Enums;
-using SFA.DAS.Recruit.InnerApi.Recruit.Requests;
-using SFA.DAS.Recruit.InnerApi.Recruit.Responses;
 using SFA.DAS.Recruit.InnerApi.Requests;
 using SFA.DAS.Recruit.InnerApi.Responses;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using System;
-using System.Net;
-using System.Threading;
-using System.Threading.Tasks;
+using ApplicationStatus = SFA.DAS.Recruit.Enums.ApplicationStatus;
 
 namespace SFA.DAS.Recruit.Application.Candidates.Commands.CandidateApplicationStatus;
 
 public class CandidateApplicationStatusCommandHandler(
     ICandidateApiClient<CandidateApiConfiguration> candidateApiClient,
-    IRecruitApiClient<RecruitApiConfiguration> recruitApiClient,
+    IRecruitApiClient recruitApiClient,
     INotificationService notificationService,
     EmailEnvironmentHelper emailEnvironmentHelper)
     : IRequestHandler<CandidateApplicationStatusCommand, Unit>
@@ -58,11 +58,20 @@ public class CandidateApplicationStatusCommandHandler(
         jsonPatchDocument.Replace(x => x.Status, applicationStatus);
         var patchRequest = new PatchApplicationApiRequest(request.ApplicationId, request.CandidateId, jsonPatchDocument);
 
-        var jsonPatchApplicationReviewDocument = new JsonPatchDocument<ApplicationReviewStatusData>();
+        var applicationReviewStatus = applicationStatus switch
+        {
+            ApplicationStatus.Successful => ApplicationReviewStatus.Successful,
+            _ => ApplicationReviewStatus.Unsuccessful
+        };
+        var jsonPatchApplicationReviewDocument = new JsonPatchDocument<Contracts.ApiResponses.ApplicationReview>();
         jsonPatchApplicationReviewDocument.Replace(x => x.CandidateFeedback, request.Feedback);
-        jsonPatchApplicationReviewDocument.Replace(x => x.Status, Enum.GetName(applicationStatus));
+        jsonPatchApplicationReviewDocument.Replace(x => x.Status, applicationReviewStatus);
         jsonPatchApplicationReviewDocument.Replace(x => x.StatusUpdatedDate, DateTime.UtcNow);
-        var patchApplicationReviewApiRequest = new PatchRecruitApplicationReviewStatusApiRequest(request.ApplicationId, jsonPatchApplicationReviewDocument);
+        var patchApplicationReviewApiRequest = new PatchApplicationreviewsByApplicationIdApiRequest
+        {
+            ApplicationId = request.ApplicationId,
+            Data = jsonPatchApplicationReviewDocument
+        };
         
         SendEmailCommand sendEmailCommand;
         if (applicationStatus == ApplicationStatus.Successful)
