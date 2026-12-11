@@ -1,6 +1,7 @@
 ﻿using System.Linq;
 using SFA.DAS.Recruit.Api.Extensions;
 using SFA.DAS.Recruit.Api.Models.Requests;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 using SFA.DAS.Recruit.GraphQL;
 
 namespace SFA.DAS.Recruit.Api.UnitTests.Extensions;

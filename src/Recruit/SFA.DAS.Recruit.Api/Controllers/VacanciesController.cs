@@ -22,7 +22,6 @@ using StrawberryShake;
 using PageInfo = SFA.DAS.Recruit.Api.Models.Responses.PageInfo;
 using PostVacancyRequest = SFA.DAS.Recruit.Api.Models.Vacancies.Requests.PostVacancyRequest;
 using Vacancy = SFA.DAS.Recruit.Domain.Vacancy.Vacancy;
-using VacancySortColumn = SFA.DAS.Recruit.Api.Models.Requests.VacancySortColumn;
 using VacancyStatus = SFA.DAS.Recruit.GraphQL.VacancyStatus;
 using ValidationProblemDetails = Microsoft.AspNetCore.Mvc.ValidationProblemDetails;
 

@@ -15,7 +15,6 @@ using SFA.DAS.Recruit.Contracts.ApiResponses;
 using SFA.DAS.Recruit.Data.Models;
 using SFA.DAS.Recruit.GraphQL;
 using StrawberryShake;
-using VacancySortColumn = SFA.DAS.Recruit.Api.Models.Requests.VacancySortColumn;
 
 namespace SFA.DAS.Recruit.Api.UnitTests.Controllers.Vacancies;
 
