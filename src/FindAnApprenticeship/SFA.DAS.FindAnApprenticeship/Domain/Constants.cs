@@ -1,4 +1,5 @@
-﻿using System.Diagnostics.CodeAnalysis;
+﻿using System;
+using System.Diagnostics.CodeAnalysis;
 using SFA.DAS.FindAnApprenticeship.Domain.Models;
 
 namespace SFA.DAS.FindAnApprenticeship.Domain
@@ -8,9 +9,9 @@ namespace SFA.DAS.FindAnApprenticeship.Domain
     {
         public static class SearchApprenticeships
         {
-            public static readonly int DefaultPageNumber = 1;
-            public static readonly int DefaultPageSize = 10;
-            public static readonly VacancySort DefaultSortOrder = VacancySort.DistanceAsc;
+            public const int DefaultPageNumber = 1;
+            public const int DefaultPageSize = 10;
+            public const VacancySort DefaultSortOrder = VacancySort.DistanceAsc;
         }
 
         public static class SectionStatus
@@ -31,6 +32,13 @@ namespace SFA.DAS.FindAnApprenticeship.Domain
             public const string VacancyStartedCounterName = "FindAnApprenticeship.vacancyReference.started";
             public const string VacancySubmittedCounterName = "FindAnApprenticeship.vacancyReference.submitted";
             public const string VacancySearchResultCounterName = "FindAnApprenticeship.vacancyReference.search";
+            public const string VacancySavedCounterName = "FindAnApprenticeship.vacancyReference.saved";
+        }
+
+        public static class EmailTemplate
+        {
+            public static readonly Guid SubmitApplicationEmailTemplateId = new("a07e4767-6cd6-44d1-8e65-044a83f434ad");
+            public static readonly Guid WithdrawApplicationEmailTemplateId = new("844b7dd8-c2cf-414c-ae10-45a6b42614b7");
         }
     }
 }

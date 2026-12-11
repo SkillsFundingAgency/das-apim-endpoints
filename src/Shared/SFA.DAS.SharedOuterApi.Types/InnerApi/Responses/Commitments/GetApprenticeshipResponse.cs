@@ -61,9 +61,16 @@ public class GetApprenticeshipResponse : IPartyResource
     public int? DurationReducedByHours { get; set; }
     public int? TrainingTotalHours { get; set; }
     public bool? IsDurationReducedByRpl { get; set; }
+
     [JsonConverter(typeof(StringEnumConverter))]
     public LearningType? LearningType { get; set; }
+
     public int? EmployerVerificationStatus { get; set; }
     public string EmployerVerificationNotes { get; set; }
+    public int? HiringPaymentStatus { get; set; }
     public bool HasChangeHistory { get; set; }
+    public bool HasUnacknowledgedInvalidIlrChanges { get; set; }
+    public bool HasUnacknowledgedDeclinedChanges { get; set; }
+    public Guid? PendingApprovalRequestId { get; set; }
+    public bool HasAutoApprovedRequests { get; set; }
 }

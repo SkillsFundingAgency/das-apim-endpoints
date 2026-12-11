@@ -14,6 +14,7 @@ public static class AddConfigurationOptionsExtension
         services.AddConfigurationOptions<LearningApiConfiguration>(configuration);
         services.AddConfigurationOptions<EarningsApiConfiguration>(configuration);
         services.AddConfigurationOptions<CollectionCalendarApiConfiguration>(configuration);
+        services.AddConfigurationOptions<SLDDataApiConfiguration>(configuration);
         services.AddConfigurationOptions<CoursesApiConfiguration>(configuration);
         services.AddConfigurationOptions<ProviderRelationshipsApiConfiguration>(configuration);
         services.AddConfigurationOptions<AccountsConfiguration>(configuration);
@@ -21,6 +22,7 @@ public static class AddConfigurationOptionsExtension
         services.AddConfigurationOptions<RoatpV2ApiConfiguration>(configuration);
         services.AddConfigurationOptions<PaymentsConfiguration>(configuration);
         services.AddConfigurationOptions<CacheConfiguration>(configuration);
+        services.AddConfigurationOptions<FeatureFlags>(configuration, nameof(FeatureFlags));
     }
 
     private static void AddConfigurationOptions<T>(this IServiceCollection services, IConfiguration configuration, string? name = null) where T : class

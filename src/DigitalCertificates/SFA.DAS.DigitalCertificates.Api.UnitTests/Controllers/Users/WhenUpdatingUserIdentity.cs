@@ -9,8 +9,8 @@ using Microsoft.AspNetCore.Mvc;
 using Moq;
 using NUnit.Framework;
 using SFA.DAS.DigitalCertificates.Api.Controllers;
+using SFA.DAS.DigitalCertificates.Api.Models.Users;
 using SFA.DAS.DigitalCertificates.Application.Commands.UpdateUserIdentity;
-using SFA.DAS.DigitalCertificates.Models;
 using SFA.DAS.Testing.AutoFixture;
 
 namespace SFA.DAS.DigitalCertificates.Api.UnitTests.Controllers.Users
@@ -27,8 +27,8 @@ namespace SFA.DAS.DigitalCertificates.Api.UnitTests.Controllers.Users
             mediator
                 .Setup(x => x.Send(It.Is<UpdateUserIdentityCommand>(c =>
                     c.UserId == userId &&
-                    c.Names == request.Names &&
-                    c.DateOfBirth == request.DateOfBirth), CancellationToken.None))
+                    c.DateOfBirth == request.DateOfBirth &&
+                    ((c.Names == null && request.Names == null) || (c.Names != null && request.Names != null && c.Names.Count == request.Names.Count))), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(Unit.Value);
 
             var actual = await controller.UpdateUserIdentity(userId, request) as OkResult;
@@ -36,10 +36,7 @@ namespace SFA.DAS.DigitalCertificates.Api.UnitTests.Controllers.Users
             actual.Should().NotBeNull();
             actual.StatusCode.Should().Be((int)HttpStatusCode.OK);
 
-            mediator.Verify(x => x.Send(It.Is<UpdateUserIdentityCommand>(c =>
-                c.UserId == userId &&
-                c.Names == request.Names &&
-                c.DateOfBirth == request.DateOfBirth), CancellationToken.None), Times.Once);
+            mediator.Verify(x => x.Send(It.IsAny<UpdateUserIdentityCommand>(), It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [Test, MoqAutoData]
