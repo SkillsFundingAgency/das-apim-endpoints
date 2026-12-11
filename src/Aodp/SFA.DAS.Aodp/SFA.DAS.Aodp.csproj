@@ -16,6 +16,11 @@
   </ItemGroup>
 
   <ItemGroup>
+	<!-- Pin transitive System.Drawing.Common (via SFA.DAS.Telemetry -> ApplicationInsights 2.21.0) to patched version: GHSA-rxg9-xrhp-64gj -->
+	<PackageReference Include="System.Drawing.Common" Version="4.7.2" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\Shared\SFA.DAS.SharedOuterApi.Types\SFA.DAS.SharedOuterApi.Types.csproj" />
   </ItemGroup>
 
