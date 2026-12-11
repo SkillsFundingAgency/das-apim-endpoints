@@ -1,4 +1,5 @@
 using System.Net.Http;
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Refit;
@@ -13,6 +14,15 @@ public interface IRoatpCMApiRestClient
         int ukprn,
         string larsCode,
         [Query] DeleteProviderCourseLocationOption options,
+        [Header(Constants.UserIdHeader)] string userId,
+        [Header(Constants.UserDisplayNameHeader)] string userDisplayName,
+        CancellationToken cancellationToken);
+
+    [Delete("/providers/{ukprn}/courses/{larsCode}/locations/{id}")]
+    Task<HttpResponseMessage> DeleteProviderCourseLocation(
+        int ukprn,
+        string larsCode,
+        Guid id,
         [Header(Constants.UserIdHeader)] string userId,
         [Header(Constants.UserDisplayNameHeader)] string userDisplayName,
         CancellationToken cancellationToken);
