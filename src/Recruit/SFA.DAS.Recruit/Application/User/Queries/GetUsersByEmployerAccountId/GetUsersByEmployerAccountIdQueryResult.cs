@@ -1,6 +1,6 @@
-﻿using SFA.DAS.Recruit.InnerApi.Responses;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 
 namespace SFA.DAS.Recruit.Application.User.Queries.GetUsersByEmployerAccountId;
 
-public sealed record GetUsersByEmployerAccountIdQueryResult(List<GetUserResponse> Users);
+public sealed record GetUsersByEmployerAccountIdQueryResult(List<RecruitUser> Users);
