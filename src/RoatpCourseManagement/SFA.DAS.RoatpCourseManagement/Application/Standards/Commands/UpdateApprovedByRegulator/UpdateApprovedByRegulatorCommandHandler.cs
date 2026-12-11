@@ -4,7 +4,6 @@ using System.Threading.Tasks;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using SFA.DAS.RoatpCourseManagement.Infrastructure;
-using SFA.DAS.RoatpCourseManagement.InnerApi.Requests;
 
 namespace SFA.DAS.RoatpCourseManagement.Application.Standards.Commands.UpdateApprovedByRegulator;
 
@@ -12,20 +11,10 @@ public class UpdateApprovedByRegulatorCommandHandler(IRoatpCMApiRestClient _roat
 {
     public async Task<Unit> Handle(UpdateApprovedByRegulatorCommand command, CancellationToken cancellationToken)
     {
-        var providerCourseUpdateModel = new ProviderCourseUpdateModel
-        {
-            Ukprn = command.Ukprn,
-            LarsCode = command.LarsCode,
-            UserId = command.UserId,
-            UserDisplayName = command.UserDisplayName,
-            IsApprovedByRegulator = command.IsApprovedByRegulator
-        };
-
-        var patchRequest = new PatchProviderCourseRequest(providerCourseUpdateModel);
         using HttpResponseMessage response = await _roatpCmApiRestClient.PatchProviderCourse(
             command.Ukprn,
             command.LarsCode,
-            patchRequest.Data,
+            command.GetPatchOperations(),
             command.UserId,
             command.UserDisplayName,
             cancellationToken);

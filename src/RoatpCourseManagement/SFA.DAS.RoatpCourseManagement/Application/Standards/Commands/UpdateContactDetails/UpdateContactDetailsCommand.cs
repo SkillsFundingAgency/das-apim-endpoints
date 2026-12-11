@@ -1,4 +1,6 @@
-﻿using MediatR;
+﻿using System.Collections.Generic;
+using MediatR;
+using SFA.DAS.RoatpCourseManagement.InnerApi.Requests;
 
 namespace SFA.DAS.RoatpCourseManagement.Application.Standards.Commands.UpdateContactDetails
 {
@@ -11,5 +13,21 @@ namespace SFA.DAS.RoatpCourseManagement.Application.Standards.Commands.UpdateCon
         public string ContactUsEmail { get; set; }
         public string ContactUsPhoneNumber { get; set; }
         public string StandardInfoUrl { get; set; }
+
+        public List<PatchOperation> GetPatchOperations()
+        {
+            var operations = new List<PatchOperation>();
+
+            if (ContactUsEmail != null)
+                operations.Add(new PatchOperation { Path = "ContactUsEmail", Value = ContactUsEmail, Op = "replace" });
+
+            if (ContactUsPhoneNumber != null)
+                operations.Add(new PatchOperation { Path = "ContactUsPhoneNumber", Value = ContactUsPhoneNumber, Op = "replace" });
+
+            if (StandardInfoUrl != null)
+                operations.Add(new PatchOperation { Path = "StandardInfoUrl", Value = StandardInfoUrl, Op = "replace" });
+
+            return operations;
+        }
     }
 }
