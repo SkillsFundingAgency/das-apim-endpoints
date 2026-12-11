@@ -1,15 +1,13 @@
-using System;
-using System.Net;
+using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using MediatR;
 using Microsoft.Extensions.Logging;
+using SFA.DAS.RoatpCourseManagement.Infrastructure;
 using SFA.DAS.RoatpCourseManagement.InnerApi.Requests;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
 
 namespace SFA.DAS.RoatpCourseManagement.Application.Standards.Commands.UpdateOnlineDeliveryOption;
-public class UpdateOnlineDeliveryOptionCommandHandler(IRoatpCourseManagementApiClient<RoatpV2ApiConfiguration> _innerApiClient, ILogger<UpdateOnlineDeliveryOptionCommand> _logger) : IRequestHandler<UpdateOnlineDeliveryOptionCommand, Unit>
+public class UpdateOnlineDeliveryOptionCommandHandler(IRoatpCMApiRestClient _roatpCmApiRestClient, ILogger<UpdateOnlineDeliveryOptionCommand> _logger) : IRequestHandler<UpdateOnlineDeliveryOptionCommand, Unit>
 {
     public async Task<Unit> Handle(UpdateOnlineDeliveryOptionCommand command, CancellationToken cancellationToken)
     {
@@ -23,12 +21,20 @@ public class UpdateOnlineDeliveryOptionCommandHandler(IRoatpCourseManagementApiC
         };
 
         var patchRequest = new PatchProviderCourseRequest(providerCourseUpdateModel);
-        var response = await _innerApiClient.PatchWithResponseCode(patchRequest);
-        if (response.StatusCode != HttpStatusCode.NoContent)
+        using HttpResponseMessage response = await _roatpCmApiRestClient.PatchProviderCourse(
+            command.Ukprn,
+            command.LarsCode,
+            patchRequest.Data,
+            command.UserId,
+            command.UserDisplayName,
+            cancellationToken);
+
+        if (!response.IsSuccessStatusCode)
         {
-            _logger.LogError("Update approved by regulator for larscode:{LarsCode} ukprn: {Ukprn} did not come back with successful response", command.LarsCode, command.Ukprn);
-            throw new InvalidOperationException($"Update approved by regulator for larscode: {command.LarsCode} did not come back with successful response for ukprn: {command.Ukprn}");
+            _logger.LogError("Update online delivery option for LarsCode:{LarsCode} Ukprn: {Ukprn} did not come back with successful response", command.LarsCode, command.Ukprn);
         }
+
+        response.EnsureSuccessStatusCode();
         return Unit.Value;
     }
 }

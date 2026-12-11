@@ -1,47 +1,43 @@
-﻿using System;
-using System.Net;
+﻿using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using MediatR;
 using Microsoft.Extensions.Logging;
+using SFA.DAS.RoatpCourseManagement.Infrastructure;
 using SFA.DAS.RoatpCourseManagement.InnerApi.Requests;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
 
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
+namespace SFA.DAS.RoatpCourseManagement.Application.Standards.Commands.UpdateContactDetails;
 
-namespace SFA.DAS.RoatpCourseManagement.Application.Standards.Commands.UpdateContactDetails
+public class UpdateContactDetailsCommandHandler(IRoatpCMApiRestClient _roatpCmApiRestClient, ILogger<UpdateContactDetailsCommandHandler> _logger) : IRequestHandler<UpdateContactDetailsCommand, Unit>
 {
-    public class UpdateContactDetailsCommandHandler : IRequestHandler<UpdateContactDetailsCommand, Unit>
+    public async Task<Unit> Handle(UpdateContactDetailsCommand command, CancellationToken cancellationToken)
     {
-        private readonly IRoatpCourseManagementApiClient<RoatpV2ApiConfiguration> _innerApiClient;
-        private readonly ILogger<UpdateContactDetailsCommandHandler> _logger;
-        public UpdateContactDetailsCommandHandler(IRoatpCourseManagementApiClient<RoatpV2ApiConfiguration> innerApiClient, ILogger<UpdateContactDetailsCommandHandler> logger)
+        var patchUpdateProviderCourse = new ProviderCourseUpdateModel
         {
-            _innerApiClient = innerApiClient;
-            _logger = logger;
+            Ukprn = command.Ukprn,
+            LarsCode = command.LarsCode,
+            UserId = command.UserId,
+            UserDisplayName = command.UserDisplayName,
+            ContactUsEmail = command.ContactUsEmail,
+            ContactUsPhoneNumber = command.ContactUsPhoneNumber,
+            StandardInfoUrl = command.StandardInfoUrl
+        };
+
+        var patchRequest = new PatchProviderCourseRequest(patchUpdateProviderCourse);
+        using HttpResponseMessage response = await _roatpCmApiRestClient.PatchProviderCourse(
+            command.Ukprn,
+            command.LarsCode,
+            patchRequest.Data,
+            command.UserId,
+            command.UserDisplayName,
+            cancellationToken);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            _logger.LogError("Update provider course details for LarsCode:{LarsCode} Ukprn: {Ukprn} did not come back with successful response", command.LarsCode, command.Ukprn);
         }
 
-        public async Task<Unit> Handle(UpdateContactDetailsCommand command, CancellationToken cancellationToken)
-        {
-            var patchUpdateProviderCourse = new ProviderCourseUpdateModel
-            {
-                Ukprn = command.Ukprn,
-                LarsCode = command.LarsCode,
-                UserId = command.UserId,
-                UserDisplayName = command.UserDisplayName,
-                ContactUsEmail = command.ContactUsEmail,
-                ContactUsPhoneNumber = command.ContactUsPhoneNumber,
-                StandardInfoUrl = command.StandardInfoUrl
-            };
-
-            var patchRequest = new PatchProviderCourseRequest(patchUpdateProviderCourse);
-            var response = await _innerApiClient.PatchWithResponseCode(patchRequest);
-            if (response.StatusCode != HttpStatusCode.NoContent)
-            {
-                _logger.LogError("Update provider course details for larscode:{larscode} ukprn: {ukprn} did not come back with successful response", command.LarsCode, command.Ukprn);
-                throw new InvalidOperationException($"Update provider course details for larscode: {command.LarsCode} did not come back with successful response for ukprn: {command.Ukprn}");
-            }
-            return Unit.Value;
-        }
+        response.EnsureSuccessStatusCode();
+        return Unit.Value;
     }
 }
