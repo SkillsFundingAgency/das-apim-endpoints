@@ -1,9 +1,8 @@
 using System.Collections.Generic;
 using SFA.DAS.Apim.Shared.Interfaces;
 using SFA.DAS.Recruit.Application.Report.Query.GetReportDataById;
-using SFA.DAS.Recruit.Domain.Reports;
-using SFA.DAS.Recruit.InnerApi.Recruit.Requests.Reports;
-using SFA.DAS.Recruit.InnerApi.Recruit.Responses.Reports;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 
 namespace SFA.DAS.Recruit.UnitTests.Application.Reports;
 
@@ -17,11 +16,11 @@ internal class WhenHandlingGetReportDataByIdQuery
         [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         [Greedy] GetReportDataByIdQueryHandler sut)
     {
-        var response = new GetReportDataResponse { Reports = reports };
-        GetReportDataRequest? capturedRequest = null;
+        var response = new GetApplicationSummaryReportResponse { Reports = reports };
+        GetReportsApplicationSummaryByReportIdDataApiRequest? capturedRequest = null;
         recruitApiClient
-            .Setup(x => x.Get<GetReportDataResponse>(It.IsAny<GetReportDataRequest>()))
-            .Callback<IGetApiRequest>(x => capturedRequest = x as GetReportDataRequest)
+            .Setup(x => x.Get<GetApplicationSummaryReportResponse>(It.IsAny<GetReportsApplicationSummaryByReportIdDataApiRequest>()))
+            .Callback<IGetApiRequest>(x => capturedRequest = x as GetReportsApplicationSummaryByReportIdDataApiRequest)
             .ReturnsAsync(response);
 
         var result = await sut.Handle(query, CancellationToken.None);
@@ -38,8 +37,8 @@ internal class WhenHandlingGetReportDataByIdQuery
         [Greedy] GetReportDataByIdQueryHandler sut)
     {
         recruitApiClient
-            .Setup(x => x.Get<GetReportDataResponse>(It.IsAny<GetReportDataRequest>()))
-            .ReturnsAsync((GetReportDataResponse?)null);
+            .Setup(x => x.Get<GetApplicationSummaryReportResponse>(It.IsAny<GetReportsApplicationSummaryByReportIdDataApiRequest>()))
+            .ReturnsAsync((GetApplicationSummaryReportResponse)null!);
 
         var result = await sut.Handle(query, CancellationToken.None);
 
