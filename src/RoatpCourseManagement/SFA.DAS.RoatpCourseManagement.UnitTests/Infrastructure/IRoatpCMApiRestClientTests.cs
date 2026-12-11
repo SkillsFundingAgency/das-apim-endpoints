@@ -16,7 +16,7 @@ namespace SFA.DAS.RoatpCourseManagement.UnitTests.Infrastructure
     public class IRoatpCMApiRestClientTests
     {
         [Test, MoqAutoData]
-        public async Task WhenBulkDeletingProviderCourseLocations_ThenSendsUserDetailsAsHeaders(int ukprn, string larsCode, string userId, string userDisplayName)
+        public async Task WhenBulkDeletingProviderCourseLocations_ThenInvokesApiClient(int ukprn, string larsCode, string userId, string userDisplayName)
         {
             string url = $"/providers/{ukprn}/courses/{larsCode}/locations";
             StubHttpMessageHandler handler = new();
@@ -45,7 +45,7 @@ namespace SFA.DAS.RoatpCourseManagement.UnitTests.Infrastructure
         }
 
         [Test, MoqAutoData]
-        public async Task WhenDeletingProviderCourse_ThenSendsUserDetailsAsHeaders(int ukprn, string larsCode, string userId, string userDisplayName)
+        public async Task WhenDeletingProviderCourse_ThenInvokesApiClient(int ukprn, string larsCode, string userId, string userDisplayName)
         {
             string url = $"/providers/{ukprn}/courses/{larsCode}";
             StubHttpMessageHandler handler = new();
