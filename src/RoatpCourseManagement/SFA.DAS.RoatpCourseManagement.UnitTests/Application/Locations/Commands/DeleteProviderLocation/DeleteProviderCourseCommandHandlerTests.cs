@@ -17,7 +17,7 @@ namespace SFA.DAS.RoatpCourseManagement.UnitTests.Application.Locations.Commands
     public class DeleteProviderLocationCommandHandlerTests
     {
         [Test, MoqAutoData]
-        public async Task WhenDeletingProviderLocation_ThenSendsUserDetailsAsHeaders(
+        public async Task WhenDeletingProviderLocation_ThenInvokesApiClient(
             [Frozen] Mock<IRoatpCMApiRestClient> apiClientMock,
             DeleteProviderLocationCommandHandler sut,
             DeleteProviderLocationCommand command)
