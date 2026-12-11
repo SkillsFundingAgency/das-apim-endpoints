@@ -32,6 +32,109 @@ public class ValidateSelectMultipleLearnerRecordsQueryHandlerTests
     }
 
     [Test, MoqAutoData]
+    public async Task Then_Throws_When_CohortId_Is_Supplied_Without_CohortReference(
+        ValidateSelectMultipleLearnerRecordsQuery query,
+        [Frozen] Mock<IInternalApiClient<LearnerDataInnerApiConfiguration>> learnerDataClient,
+        ValidateSelectMultipleLearnerRecordsQueryHandler handler)
+    {
+        query.LearnerIds = [1];
+        query.CohortId = 123;
+        query.CohortReference = null;
+
+        var act = () => handler.Handle(query, CancellationToken.None);
+
+        await act.Should().ThrowAsync<ArgumentException>()
+            .WithMessage("CohortId and CohortReference must be supplied together*");
+        learnerDataClient.Verify(
+            x => x.PostWithResponseCode<List<LearnerDataRecord>>(It.IsAny<IPostApiRequest>(), true),
+            Times.Never);
+    }
+
+    [Test, MoqAutoData]
+    public async Task Then_Throws_When_CohortReference_Is_Supplied_Without_CohortId(
+        ValidateSelectMultipleLearnerRecordsQuery query,
+        [Frozen] Mock<IInternalApiClient<LearnerDataInnerApiConfiguration>> learnerDataClient,
+        ValidateSelectMultipleLearnerRecordsQueryHandler handler)
+    {
+        query.LearnerIds = [1];
+        query.CohortId = null;
+        query.CohortReference = "COHORT-123";
+
+        var act = () => handler.Handle(query, CancellationToken.None);
+
+        await act.Should().ThrowAsync<ArgumentException>()
+            .WithMessage("CohortId and CohortReference must be supplied together*");
+        learnerDataClient.Verify(
+            x => x.PostWithResponseCode<List<LearnerDataRecord>>(It.IsAny<IPostApiRequest>(), true),
+            Times.Never);
+    }
+
+    [Test, MoqAutoData]
+    public async Task Then_Throws_When_CohortId_Is_Supplied_With_Whitespace_CohortReference(
+        ValidateSelectMultipleLearnerRecordsQuery query,
+        [Frozen] Mock<IInternalApiClient<LearnerDataInnerApiConfiguration>> learnerDataClient,
+        ValidateSelectMultipleLearnerRecordsQueryHandler handler)
+    {
+        query.LearnerIds = [1];
+        query.CohortId = 123;
+        query.CohortReference = "   ";
+
+        var act = () => handler.Handle(query, CancellationToken.None);
+
+        await act.Should().ThrowAsync<ArgumentException>()
+            .WithMessage("CohortId and CohortReference must be supplied together*");
+        learnerDataClient.Verify(
+            x => x.PostWithResponseCode<List<LearnerDataRecord>>(It.IsAny<IPostApiRequest>(), true),
+            Times.Never);
+    }
+
+    [Test, MoqAutoData]
+    public async Task Then_Maps_Cohort_And_TransferSender_To_Reservation_And_Csv_Requests(
+        ValidateSelectMultipleLearnerRecordsQuery query,
+        [Frozen] Mock<IInternalApiClient<LearnerDataInnerApiConfiguration>> learnerDataClient,
+        [Frozen] Mock<IReservationApiClient<ReservationApiConfiguration>> reservationApiClient,
+        [Frozen] Mock<IProviderCoursesOrStandardsService> providerCoursesService,
+        [Frozen] Mock<IBulkCourseMetadataService> bulkCourseMetadataService,
+        [Frozen] Mock<IAddCourseTypeDataToCsvService> courseTypesToCsvService,
+        [Frozen] Mock<ICommitmentsV2ApiClient<CommitmentsV2ApiConfiguration>> apiClient,
+        List<BulkUploadAddDraftApprenticeshipExtendedRequest> csvRecords,
+        ValidateSelectMultipleLearnerRecordsQueryHandler handler)
+    {
+        var learner = Learner(1);
+        query.LearnerIds = [learner.Id];
+        query.CohortId = 456;
+        query.CohortReference = "EXISTING-456";
+        query.TransferSenderAccountId = 789;
+        SetupLearnerData(learnerDataClient, learner);
+        SetupCourseData(providerCoursesService, bulkCourseMetadataService, courseTypesToCsvService, query.ProviderId, csvRecords);
+        IPostApiRequest reservationRequest = null;
+        reservationApiClient
+            .Setup(x => x.PostWithResponseCode<BulkReservationValidationResults>(It.IsAny<IPostApiRequest>(), true))
+            .Callback<IPostApiRequest, bool>((r, _) => reservationRequest = r)
+            .ReturnsAsync(new ApiResponse<BulkReservationValidationResults>(
+                new BulkReservationValidationResults(), HttpStatusCode.OK, string.Empty));
+        apiClient
+            .Setup(x => x.PostWithResponseCode<PostValidateSelectMultipleLearnersResponse>(It.IsAny<IPostApiRequest>(), true))
+            .ReturnsAsync(new ApiResponse<PostValidateSelectMultipleLearnersResponse>(
+                new PostValidateSelectMultipleLearnersResponse(), HttpStatusCode.OK, string.Empty));
+
+        await handler.Handle(query, CancellationToken.None);
+
+        var reservations = reservationRequest.Data.Should().BeAssignableTo<List<ReservationRequest>>().Subject;
+        reservations.Should().ContainSingle()
+            .Which.TransferSenderAccountId.Should().Be(789);
+
+        courseTypesToCsvService.Verify(
+            x => x.MapAndAddCourseTypeData(It.Is<List<BulkUploadAddDraftApprenticeshipRequest>>(
+                records =>
+                    records.Count == 1 &&
+                    records[0].CohortId == 456 &&
+                    records[0].CohortRef == "EXISTING-456" &&
+                    records[0].TransferSenderId == 789)),
+            Times.Once);
+    }
+
+    [Test, MoqAutoData]
     public async Task Then_Throws_When_LearnerData_ErrorContent_Is_Set(
         ValidateSelectMultipleLearnerRecordsQuery query,
         [Frozen] Mock<IInternalApiClient<LearnerDataInnerApiConfiguration>> learnerDataClient,
