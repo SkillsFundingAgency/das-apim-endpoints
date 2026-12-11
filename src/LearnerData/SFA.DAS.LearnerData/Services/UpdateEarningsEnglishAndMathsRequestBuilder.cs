@@ -28,11 +28,12 @@ public class UpdateEarningsEnglishAndMathsRequestBuilder : IUpdateEarningsEnglis
                 PauseDate = x.PauseDate,
                 WithdrawalDate = x.WithdrawalDate,
                 CompletionDate = x.CompletionDate,
-                PeriodsInLearning = GetPeriodsInLearning(x.LearnAimRef, command)
+                PeriodsInLearning = GetPeriodsInLearning(x.LearnAimRef, command),
+                LearningSupport = x.LearningSupport
             }).ToList()
         };
             
-        return new UpdateEnglishAndMathsApiPutRequest(command.LearningKey, body);
+        return new UpdateEnglishAndMathsApiPutRequest(learningApiPutResponse.LearningKey, body);
     }
 
     private List<PeriodInLearningItem> GetPeriodsInLearning(string learnAimRef, UpdateLearnerCommand command)

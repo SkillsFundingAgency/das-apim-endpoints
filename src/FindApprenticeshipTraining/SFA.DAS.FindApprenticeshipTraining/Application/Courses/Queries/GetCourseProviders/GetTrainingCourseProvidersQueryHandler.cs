@@ -7,26 +7,24 @@ using SFA.DAS.FindApprenticeshipTraining.InnerApi.Requests;
 using SFA.DAS.FindApprenticeshipTraining.InnerApi.Responses;
 using SFA.DAS.FindApprenticeshipTraining.Services;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
-using SFA.DAS.SharedOuterApi.Types.InnerApi.Requests.Courses;
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
 using SFA.DAS.SharedOuterApi.Types.Models;
 
 namespace SFA.DAS.FindApprenticeshipTraining.Application.Courses.Queries.GetCourseProviders;
 
-public class GetTrainingCourseProvidersQueryHandler(IRoatpCourseManagementApiClient<RoatpV2ApiConfiguration> _roatpCourseManagementApiClient, ICachedLocationLookupService _cachedLocationLookupService, ICoursesApiClient<CoursesApiConfiguration> _coursesApiClient) : IRequestHandler<GetCourseProvidersQuery, GetCourseProvidersResponse>
+public class GetTrainingCourseProvidersQueryHandler(IRoatpCourseManagementApiClient<RoatpV2ApiConfiguration> _roatpCourseManagementApiClient, ICachedLocationLookupService _cachedLocationLookupService, ICachedStandardDetailsService _cachedStandardDetailsService) : IRequestHandler<GetCourseProvidersQuery, GetCourseProvidersResponse>
 {
     public async Task<GetCourseProvidersResponse> Handle(GetCourseProvidersQuery request, CancellationToken cancellationToken)
     {
         LocationItem locationItem = null;
 
-        if (!string.IsNullOrWhiteSpace(request.Location))
+        if (!string.IsNullOrWhiteSpace(request.LocationName))
         {
-            locationItem = await _cachedLocationLookupService.GetCachedLocationInformation(request.Location);
+            locationItem = await _cachedLocationLookupService.GetCachedLocationInformation(request.LocationName);
 
             if (locationItem is null)
             {
-                GetStandardsListItem standard = await _coursesApiClient.Get<GetStandardsListItem>(new GetCourseLookupDetailsByIdRequest(request.LarsCode));
-
+                GetCourseLookupResponse standard = await _cachedStandardDetailsService.GetStandardDetails(request.LarsCode);
                 var standardName = standard != null ? $"{standard.Title} (level {standard.Level})" : string.Empty;
 
                 return new GetCourseProvidersResponse
@@ -38,6 +36,7 @@ public class GetTrainingCourseProvidersQueryHandler(IRoatpCourseManagementApiCli
                     QarPeriod = string.Empty,
                     ReviewPeriod = string.Empty,
                     StandardName = standardName,
+                    CourseDates = standard?.CourseDates,
                     TotalCount = 0,
                     TotalPages = 0
                 };
@@ -53,7 +52,7 @@ public class GetTrainingCourseProvidersQueryHandler(IRoatpCourseManagementApiCli
                     Distance = request.Distance,
                     Latitude = locationItem?.Latitude,
                     Longitude = locationItem?.Longitude,
-                    Location = request.Location,
+                    LocationName = request.LocationName,
                     DeliveryModes = request.DeliveryModes,
                     EmployerProviderRatings = request.EmployerProviderRatings,
                     ApprenticeProviderRatings = request.ApprenticeProviderRatings,
@@ -67,7 +66,15 @@ public class GetTrainingCourseProvidersQueryHandler(IRoatpCourseManagementApiCli
         if (response.StatusCode is HttpStatusCode.BadRequest or HttpStatusCode.NotFound)
             return null;
 
-        return response.StatusCode.IsSuccessStatusCode()
-            ? response.Body : new GetCourseProvidersResponse();
+        if (!response.StatusCode.IsSuccessStatusCode())
+            return new GetCourseProvidersResponse();
+
+        if (response.Body != null)
+        {
+            GetCourseLookupResponse standard = await _cachedStandardDetailsService.GetStandardDetails(request.LarsCode);
+            response.Body.CourseDates = standard?.CourseDates;
+        }
+
+        return response.Body;
     }
 }

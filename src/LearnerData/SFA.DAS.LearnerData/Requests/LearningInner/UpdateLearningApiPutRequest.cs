@@ -1,4 +1,5 @@
 using SFA.DAS.Apim.Shared.Interfaces;
+using SFA.DAS.Common.Domain.Types;
 using SFA.DAS.LearnerData.Shared;
 
 namespace SFA.DAS.LearnerData.Requests.LearningInner
@@ -9,19 +10,19 @@ namespace SFA.DAS.LearnerData.Requests.LearningInner
 
         public UpdateLearningRequestBody Data { get; set; }
 
-        public UpdateLearningApiPutRequest(Guid learningKey, UpdateLearningRequestBody data)
+        public UpdateLearningApiPutRequest(long ukprn, Guid learnerKey, UpdateLearningRequestBody data)
         {
-            PutUrl = learningKey.ToString();
+            PutUrl = $"{ukprn}/{learnerKey}";
             Data = data;
         }
     }
 
     public class UpdateLearningRequestBody
     {
+        public int AcademicYear { get; set; }
         public Delivery Delivery { get; set; }
         public LearningUpdateDetails Learner { get; set; }
         public List<MathsAndEnglishDetails> EnglishAndMathsCourses { get; set; }
-        public List<LearningSupport> LearningSupport { get; set; }
         public OnProgrammeDetails OnProgramme { get; set; }
     }
 
@@ -34,6 +35,7 @@ namespace SFA.DAS.LearnerData.Requests.LearningInner
         public DateTime DateOfBirth { get; set; }
         public long Uln { get; set; }
         public CareDetails Care { get; set; }
+        public string? LearnerRef { get; set; }
     }
 
     public class OnProgrammeDetails
@@ -43,6 +45,10 @@ namespace SFA.DAS.LearnerData.Requests.LearningInner
         public List<Cost> Costs { get; set; }
         public DateTime? PauseDate { get; set; }
         public List<BreakInLearning> BreaksInLearning { get; set; }
+        public List<LearningSupport> LearningSupport { get; set; }
+        public DateTime? WithdrawalDate { get; set; }
+        public short? WithdrawalReasonCode { get; set; }
+        public string TrainingCode { get; set; }
     }
 
     public class Cost
@@ -64,11 +70,12 @@ namespace SFA.DAS.LearnerData.Requests.LearningInner
         public decimal? CombinedFundingAdjustmentPercentage { get; set; }
         public decimal Amount { get; set; }
         public List<BreakInLearning> BreaksInLearning { get; set; }
+        public List<LearningSupport> LearningSupport { get; set; }
     }
 
     public class Delivery
     {
-        public DateTime? WithdrawalDate { get; set; }
+        public LearningType? LearningType { get; set; } //todo for now this is nullable because we are not sending it/using it on the PUT, but it will be needed when we implement that
     }
 
     public class BreakInLearning

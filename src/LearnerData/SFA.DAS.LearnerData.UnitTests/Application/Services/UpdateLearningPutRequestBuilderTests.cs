@@ -13,28 +13,28 @@ namespace SFA.DAS.LearnerData.UnitTests.Application.Services;
 public class UpdateLearningPutRequestBuilderTests
 {
     [Test]
-    public void Build_DelegatesToRequestBodyBuilder_And_ReturnsUpdateLearningApiPutRequest()
+    public async Task Build_DelegatesToRequestBodyBuilder_And_ReturnsUpdateLearningApiPutRequest()
     {
         // Arrange
         var fixture = new Fixture();
         var ukprn = fixture.Create<long>();
-        var learningKey = fixture.Create<Guid>();
+        var learnerKey = fixture.Create<Guid>();
         var updateLearnerRequest = fixture.Create<UpdateLearnerRequest>();
         var requestBody = fixture.Create<UpdateLearningRequestBody>();
 
         var mockBodyBuilder = new Mock<IUpdateLearningRequestBodyBuilder>();
         mockBodyBuilder
             .Setup(x => x.Build(ukprn, updateLearnerRequest))
-            .Returns(requestBody);
+            .ReturnsAsync(requestBody);
 
         var sut = new UpdateLearningPutRequestBuilder(mockBodyBuilder.Object);
 
         // Act
-        var result = sut.Build(ukprn, updateLearnerRequest, learningKey);
+        var result = await sut.Build(ukprn, updateLearnerRequest, learnerKey);
 
         // Assert
         result.Should().NotBeNull();
         result.Data.Should().BeSameAs(requestBody);
-        result.PutUrl.Should().Be(learningKey.ToString());
+        result.PutUrl.Should().Be($"{ukprn}/{learnerKey}");
     }
 }
