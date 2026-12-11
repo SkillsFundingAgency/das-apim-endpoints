@@ -7,7 +7,7 @@ using SFA.DAS.RoatpCourseManagement.Infrastructure;
 using SFA.DAS.RoatpCourseManagement.InnerApi.Requests;
 
 namespace SFA.DAS.RoatpCourseManagement.Application.Standards.Commands.UpdateOnlineDeliveryOption;
-public class UpdateOnlineDeliveryOptionCommandHandler(IRoatpCMApiRestClient _roatpCmApiRestClient, ILogger<UpdateOnlineDeliveryOptionCommand> _logger) : IRequestHandler<UpdateOnlineDeliveryOptionCommand, Unit>
+public class UpdateOnlineDeliveryOptionCommandHandler(IRoatpCMApiRestClient _roatpCmApiRestClient, ILogger<UpdateOnlineDeliveryOptionCommandHandler> _logger) : IRequestHandler<UpdateOnlineDeliveryOptionCommand, Unit>
 {
     public async Task<Unit> Handle(UpdateOnlineDeliveryOptionCommand command, CancellationToken cancellationToken)
     {

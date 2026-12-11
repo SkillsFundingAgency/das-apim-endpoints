@@ -8,7 +8,7 @@ using SFA.DAS.RoatpCourseManagement.InnerApi.Requests;
 
 namespace SFA.DAS.RoatpCourseManagement.Application.Standards.Commands.UpdateApprovedByRegulator;
 
-public class UpdateApprovedByRegulatorCommandHandler(IRoatpCMApiRestClient _roatpCmApiRestClient, ILogger<UpdateApprovedByRegulatorCommand> _logger) : IRequestHandler<UpdateApprovedByRegulatorCommand, Unit>
+public class UpdateApprovedByRegulatorCommandHandler(IRoatpCMApiRestClient _roatpCmApiRestClient, ILogger<UpdateApprovedByRegulatorCommandHandler> _logger) : IRequestHandler<UpdateApprovedByRegulatorCommand, Unit>
 {
     public async Task<Unit> Handle(UpdateApprovedByRegulatorCommand command, CancellationToken cancellationToken)
     {
