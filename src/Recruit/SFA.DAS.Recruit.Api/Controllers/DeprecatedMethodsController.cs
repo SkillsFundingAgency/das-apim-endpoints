@@ -9,11 +9,13 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using SFA.DAS.Recruit.Api.Models;
 using SFA.DAS.Recruit.Api.Models.Vacancies.Responses;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 using SFA.DAS.Recruit.Data.Models;
-using SFA.DAS.Recruit.Domain.Vacancy;
 using SFA.DAS.Recruit.GraphQL;
 using SFA.DAS.Recruit.GraphQL.RecruitInner.Mappers;
 using StrawberryShake;
+using Vacancy = SFA.DAS.Recruit.Domain.Vacancy.Vacancy;
 
 namespace SFA.DAS.Recruit.Api.Controllers;
 
@@ -197,7 +199,7 @@ public class DeprecatedMethodsController(ILogger<DeprecatedMethodsController> lo
         [FromServices] IRecruitApiClient recruitApiClient,
         CancellationToken cancellationToken)
     {
-        var response = await recruitApiClient.Get<DataResponse<int>>(new GetRequest($"/api/vacancies/count/user/{userId}"));
+        var response = await recruitApiClient.Get<DataResponseOfint>(new GetVacanciesCountUserByUserIdApiRequest(userId));
         return TypedResults.Ok(response);
     }
 }
