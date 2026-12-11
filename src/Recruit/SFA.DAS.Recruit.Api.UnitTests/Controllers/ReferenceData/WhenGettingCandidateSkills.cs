@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using Microsoft.AspNetCore.Http.HttpResults;
 using SFA.DAS.Recruit.Api.Controllers;
-using SFA.DAS.SharedOuterApi.Types.InnerApi.Requests.Recruit;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
 
 namespace SFA.DAS.Recruit.Api.UnitTests.Controllers.ReferenceData;
 
@@ -15,7 +15,7 @@ public class WhenGettingCandidateSkills
     {
         // arrange
         recruitApiClient
-            .Setup(x => x.Get<List<string>>(It.IsAny<GetCandidateSkillsRequest>()))
+            .Setup(x => x.Get<List<string>>(It.IsAny<GetReferencedataCandidateSkillsApiRequest>()))
             .ReturnsAsync(expectedSkills);
 
         // act
