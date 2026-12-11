@@ -13,7 +13,6 @@ public class WhenHandlingGetDashboardByUkprnQuery
     public async Task Then_The_Query_Is_Handled_And_Data_Returned(
         GetDashboardByAccountIdQuery query,
         EmployerDashboardModel apiResponse,
-        GetEmployerAlertsApiResponse alertsApiResponse,
         [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         GetDashboardByAccountIdQueryHandler handler)
     {
