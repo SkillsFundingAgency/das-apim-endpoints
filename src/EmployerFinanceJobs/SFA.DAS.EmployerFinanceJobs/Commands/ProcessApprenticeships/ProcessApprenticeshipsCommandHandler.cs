@@ -108,13 +108,7 @@ public class ProcessApprenticeshipsCommandHandler(
         if (result is null)
         {
             result = await commitmentsV2ApiClient.Get<GetCommittedLearnersCostByAccountIdResponse>(
-                new GetCommittedLearnersCostByAccountIdRequest(accountId,
-                    PageNumber: 1, PageItemCount: 1,
-                    null,
-                    null,
-                    ProviderId: providerId,
-                    SortField: "AgreedOn",
-                    ReverseSort: true));
+                new GetFirstApprovedApprenticeshipRequest(accountId, providerId));
 
             if (result is not null)
                 await cacheStorageService.SaveToCache(cacheKey, result, CacheExpiration);

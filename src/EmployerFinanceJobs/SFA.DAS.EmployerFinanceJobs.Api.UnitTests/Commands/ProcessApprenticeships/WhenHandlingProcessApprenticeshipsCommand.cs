@@ -116,7 +116,7 @@ internal class WhenHandlingProcessApprenticeshipsCommand
         var data = posted.Should().ContainSingle().Subject;
         data.ProviderOrder.Should().Be(3);
         data.FirstApprovalDate.Should().BeNull();
-        commitmentsClient.Verify(c => c.Get<GetCommittedLearnersCostByAccountIdResponse>(It.IsAny<GetCommittedLearnersCostByAccountIdRequest>()), Times.Never);
+        commitmentsClient.Verify(c => c.Get<GetCommittedLearnersCostByAccountIdResponse>(It.IsAny<GetFirstApprovedApprenticeshipRequest>()), Times.Never);
     }
 
     [Test, MoqAutoData]
@@ -135,11 +135,9 @@ internal class WhenHandlingProcessApprenticeshipsCommand
             .Setup(c => c.RetrieveFromCache<GetCommittedLearnersCostByAccountIdResponse>(It.IsAny<string>()))
             .ReturnsAsync((GetCommittedLearnersCostByAccountIdResponse)null!);
         commitmentsClient
-            .Setup(c => c.Get<GetCommittedLearnersCostByAccountIdResponse>(It.Is<GetCommittedLearnersCostByAccountIdRequest>(r =>
+            .Setup(c => c.Get<GetCommittedLearnersCostByAccountIdResponse>(It.Is<GetFirstApprovedApprenticeshipRequest>(r =>
                 r.AccountId == AccountId &&
-                r.ProviderId == learner.ProviderId &&
-                r.SortField == "AgreedOn" &&
-                r.ReverseSort == true)))
+                r.ProviderId == learner.ProviderId)))
             .ReturnsAsync(new GetCommittedLearnersCostByAccountIdResponse
             {
                 Apprenticeships = [new GetCommittedLearnersCostByAccountIdResponse.ApprenticeshipDetailsResponse { ApprovedOn = new DateTime(2023, 6, 1) }]
