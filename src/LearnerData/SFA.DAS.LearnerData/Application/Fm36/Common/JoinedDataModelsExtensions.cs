@@ -77,6 +77,8 @@ internal static class JoinedDataModelsExtensions
                 (joinedPriceEpisode.TotalPrice - GetUpperLimitAdjustment(joinedPriceEpisode)) * EarningsFM36Constants.CompletionElementMultiplier,
                 cappedRemainingTNPAmount));
 
+        var instalmentValue = joinedPriceEpisode.Instalments.FirstOrDefault()?.Amount ?? 0;
+
         //Total earnings are for the entire episode, irrespective of academic year
         var totalEpisodeEarnings = joinedLearnerData.Episodes
             .Single(x => x.EpisodePriceKey == joinedPriceEpisode.EpisodePriceKey)
@@ -109,8 +111,8 @@ internal static class JoinedDataModelsExtensions
 
             PriceEpisodeCompletionElement = completionElement,
             PriceEpisodePreviousEarnings = EarningsFM36Constants.PriceEpisodePreviousEarnings,
-            PriceEpisodeInstalmentValue = joinedPriceEpisode.Instalments.FirstOrDefault()?.Amount ?? 0,
-            PriceEpisodeOnProgPayment = EarningsFM36Constants.PriceEpisodeOnProgPayment,
+            PriceEpisodeInstalmentValue = instalmentValue,
+            PriceEpisodeOnProgPayment = instalmentValue,
             PriceEpisodeTotalEarnings = totalEpisodeEarnings,
             PriceEpisodeBalanceValue = EarningsFM36Constants.PriceEpisodeBalanceValue,
             PriceEpisodeBalancePayment = EarningsFM36Constants.PriceEpisodeBalancePayment,
@@ -156,7 +158,7 @@ internal static class JoinedDataModelsExtensions
             return joinedLearnerData.CompletionDate.EarliestOf(nextPEStartDate);
         }
 
-        return joinedLearnerData.CompletionDate;
+        return joinedLearnerData.CompletionDate ?? joinedLearnerData.GetAcademicYearEndIfStillInLearning(currentPriceEpisode);
 
     }
 
@@ -168,8 +170,19 @@ internal static class JoinedDataModelsExtensions
             return currentPriceEpisode.ActualEndDate.EarliestOf(dayBeforeNextPEStartDate);
         }
 
-        return currentPriceEpisode.ActualEndDate;
+        return currentPriceEpisode.ActualEndDate ?? joinedLearnerData.GetAcademicYearEndIfStillInLearning(currentPriceEpisode);
 
+    }
+
+    /// <summary>
+    /// A price episode that is still running at the end of the academic year (the learner has neither completed nor withdrawn)
+    /// is reported as ending when the academic year ends
+    /// </summary>
+    private static DateTime? GetAcademicYearEndIfStillInLearning(this JoinedLearnerData joinedLearnerData, JoinedPriceEpisode currentPriceEpisode)
+    {
+        var stillInLearning = joinedLearnerData.CompletionDate == null && joinedLearnerData.WithdrawnDate == null;
+
+        return stillInLearning && currentPriceEpisode.IsTerminatedByAcademicYearEnd ? currentPriceEpisode.EndDate : null;
     }
 
     internal static LearningDeliveryValues GetLearningDelivery(
