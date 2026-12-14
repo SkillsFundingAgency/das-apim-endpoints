@@ -10,8 +10,6 @@ public class LearningDeliveryPeriodisedTextValues
     [TestCase(TestScenario.SimpleApprenticeship, "2024-08-01", "2025-07-31", new byte[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 })]
     [TestCase(TestScenario.SimpleApprenticeship, "2024-08-01", "2025-01-31", new byte[] { 1, 2, 3, 4, 5, 6 })]
     [TestCase(TestScenario.ApprenticeshipWithPriceChange, "2024-08-01", "2025-07-31", new byte[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 })]
-    [TestCase(TestScenario.ApprenticeshipWithEnglish, "2024-08-01", "2025-07-31", new byte[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 })]
-    [TestCase(TestScenario.ApprenticeshipWithEnglish, "2024-12-01", "2025-01-31", new byte[] { 5, 6 })]
     public async Task ThenReturnsLearningDeliveryPeriodisedTextValuesForEachApprenticeship(
         TestScenario scenario, string startDate, string endDate, byte[] expectedPopulatedPeriods)
     {
@@ -40,6 +38,27 @@ public class LearningDeliveryPeriodisedTextValues
         learnDelContType.Should().NotBeNull();
         AssertTextValues(learnDelContType, expectedPopulatedPeriods, "Contract for services with the employer");
 
+    }
+
+    [TestCase("2024-08-01", "2025-07-31")]
+    [TestCase("2024-12-01", "2025-01-31")]
+    public async Task ThenEnglishAndMathsAimHasNoFundLineTypeOrContractType(string startDate, string endDate)
+    {
+        // Arrange
+        var scenario = TestScenario.ApprenticeshipWithEnglish;
+        var testFixture = new GetFm36QueryTestFixture(scenario, (context) => SetDateRange(scenario, context, startDate, endDate));
+
+        // Act
+        await testFixture.CallSubjectUnderTest(collectionYear: 2425);
+
+        // Assert
+        var learningDelivery = testFixture.GetLearningDelivery(scenario);
+
+        foreach (var attributeName in new[] { "FundLineType", "LearnDelContType" })
+        {
+            var textValues = learningDelivery.LearningDeliveryPeriodisedTextValues.Single(x => x.AttributeName == attributeName);
+            AssertTextValues(textValues, [], "not applicable to english and maths");
+        }
     }
 
     private void SetDateRange(TestScenario scenario, LearnerData.TestHelpers.Fm36TestContext context, string startDateString, string endDateString)

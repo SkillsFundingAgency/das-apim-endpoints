@@ -33,6 +33,12 @@ public class EarningsFM36Constants
     public const decimal CoInvestEmployerMultiplier = 0.05m;
     public const decimal CoInvestSfaMultiplier = 0.95m;
 
+    //English and maths aims are fully funded, so their ESFA contribution is 100% (the on programme aim uses the co-investment multiplier)
+    public const decimal EnglishAndMathsESFAContribPct = 1.00m;
+
+    //Used for values that do not apply to an aim (e.g. fund line type on an English and maths aim)
+    public const string NoValue = "None";
+
     //PriceEpisodeValues
     public const decimal CompletionElementMultiplier = 0.2m;
     public const decimal TNP3 = 0;

@@ -31,4 +31,29 @@ public static class LearningDeliveryPeriodisedTextValuesBuilder
             Period12 = instalments.Any(x => x.DeliveryPeriod == 12) ? value : "None"
         };
     }
+
+    /// <summary>
+    /// For aims where the value does not apply (e.g. English and maths aims have no fund line type or contract type), every period is "None"
+    /// </summary>
+    public static LearningDeliveryPeriodisedTextValues BuildWithNoValue(string attributeName)
+    {
+        const string none = EarningsFM36Constants.NoValue;
+
+        return new LearningDeliveryPeriodisedTextValues
+        {
+            AttributeName = attributeName,
+            Period1 = none,
+            Period2 = none,
+            Period3 = none,
+            Period4 = none,
+            Period5 = none,
+            Period6 = none,
+            Period7 = none,
+            Period8 = none,
+            Period9 = none,
+            Period10 = none,
+            Period11 = none,
+            Period12 = none
+        };
+    }
 }
