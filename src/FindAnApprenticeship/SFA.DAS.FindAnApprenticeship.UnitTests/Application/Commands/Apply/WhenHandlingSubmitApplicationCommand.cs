@@ -14,6 +14,7 @@ using SFA.DAS.Apim.Shared.Interfaces;
 using SFA.DAS.Apim.Shared.Models;
 using SFA.DAS.SharedOuterApi.Types.Models;
 using System.Net;
+using SFA.DAS.FindAnApprenticeship.Domain;
 using SFA.DAS.FindAnApprenticeship.InnerApi.RecruitV2Api.Requests;
 using SFA.DAS.FindAnApprenticeship.InnerApi.RecruitV2Api.Responses;
 using SFA.DAS.SharedOuterApi.Types.Domain;
@@ -287,7 +288,7 @@ public class WhenHandlingSubmitApplicationCommand
         notificationService.Verify(x=>x.Send(
             It.Is<SendEmailCommand>(c=>
                 c.RecipientsAddress == applicationApiResponse.Candidate.Email
-                && c.TemplateId == emailEnvironmentHelper.SubmitApplicationEmailTemplateId
+                && c.TemplateId == Constants.EmailTemplate.SubmitApplicationEmailTemplateId.ToString()
                 && c.Tokens["firstName"] == applicationApiResponse.Candidate.FirstName
                 && c.Tokens["vacancy"] == vacancyResponse.Title
                 && c.Tokens["employer"] == vacancyResponse.EmployerName 
@@ -361,7 +362,7 @@ public class WhenHandlingSubmitApplicationCommand
         notificationService.Verify(x => x.Send(
             It.Is<SendEmailCommand>(c =>
                 c.RecipientsAddress == applicationApiResponse.Candidate.Email
-                && c.TemplateId == emailEnvironmentHelper.SubmitApplicationEmailTemplateId
+                && c.TemplateId == Constants.EmailTemplate.SubmitApplicationEmailTemplateId.ToString()
                 && c.Tokens["firstName"] == applicationApiResponse.Candidate.FirstName
                 && c.Tokens["vacancy"] == vacancyResponse.Title
                 && c.Tokens["employer"] == vacancyResponse.EmployerName
@@ -441,7 +442,7 @@ public class WhenHandlingSubmitApplicationCommand
         notificationService.Verify(x => x.Send(
             It.Is<SendEmailCommand>(c =>
                 c.RecipientsAddress == applicationApiResponse.Candidate.Email
-                && c.TemplateId == emailEnvironmentHelper.SubmitApplicationEmailTemplateId
+                && c.TemplateId == Constants.EmailTemplate.SubmitApplicationEmailTemplateId.ToString()
                 && c.Tokens["firstName"] == applicationApiResponse.Candidate.FirstName
                 && c.Tokens["vacancy"] == vacancyResponse.Title
                 && c.Tokens["employer"] == vacancyResponse.EmployerName

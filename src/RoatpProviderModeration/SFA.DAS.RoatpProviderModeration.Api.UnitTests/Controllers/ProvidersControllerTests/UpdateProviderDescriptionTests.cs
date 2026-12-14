@@ -19,9 +19,13 @@ public class UpdateProviderDescriptionTests
     public async Task UpdateProviderDescription_Success_ReturnsNoContent(
         [Frozen] Mock<IMediator> mediator,
         [Greedy] ProvidersController sut,
-        int ukprn, UpdateProviderDescriptionCommand command)
+        int ukprn, 
+        UpdateProviderDescriptionCommand command)
     {
-        mediator.Setup(m => m.Send(It.Is<UpdateProviderDescriptionCommand>(c => c.Ukprn == ukprn), It.IsAny<CancellationToken>())).ReturnsAsync(Unit.Value);
+        mediator.Setup(m => m.Send(
+                It.Is<UpdateProviderDescriptionCommand>(c => c.Ukprn == ukprn),
+                It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
 
         var result = await sut.UpdateProviderDescription(ukprn, command);
 

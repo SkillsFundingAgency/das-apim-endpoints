@@ -25,6 +25,7 @@ public class CreateLearnerCommandHandler(
     ICreateDraftLearningApiPostRequestBuilder createDraftLearningApiPostRequestBuilder,
     IEarningsApiClient<EarningsApiConfiguration> earningsApiClient,
     IUpdateEarningsOnProgrammeRequestBuilder updateEarningsOnProgrammeRequestBuilder,
+    IUpdateEarningsEnglishAndMathsRequestBuilder updateEarningsEnglishAndMathsRequestBuilder,
     ICreateUnapprovedApprenticeshipLearningRequestBuilder createUnapprovedApprenticeshipLearningRequestBuilder,
     ICourseService courseService,
     IFurtherApprovalService furtherApprovalService,
@@ -37,6 +38,8 @@ public class CreateLearnerCommandHandler(
         logger.LogInformation("Handling CreateLearnerCommand for Ukprn {Ukprn}", command.Ukprn);
 
         await learnerDataCacheService.StoreLearner(command.Request, command.Ukprn, cancellationToken);
+
+        command.Request.Delivery.EnglishAndMaths.ApplyApprenticeshipWithdrawal(command.Request.Delivery.OnProgramme.Cast<OnProgrammeRequestDetails>().ToList());
 
         var learningType = await GetLearningType(command.Request.Delivery.OnProgramme.MinBy(x => x.StartDate)!.StandardCode);
 
@@ -66,6 +69,14 @@ public class CreateLearnerCommandHandler(
                     var furtherApprovalRequired = await furtherApprovalService.Resolve(command.Ukprn, command.Request.Learner.Uln, learningResponse.Body);
                     var earningsOnProgrammeApiRequest = await updateEarningsOnProgrammeRequestBuilder.Build(learningResponse.Body.LearningKey, command.Request, learningResponse.Body, (UpdateLearningRequestBody)postRequest.Data, furtherApprovalRequired);
                     await earningsApiClient.Put(earningsOnProgrammeApiRequest);
+
+                    // the reinstated learning's English and maths courses come back with it, so their earnings need recalculating too
+                    if (learningResponse.Body.Changes.HasEnglishAndMathsUpdate())
+                    {
+                        logger.LogInformation("Updating Earnings with English and Maths changes for reinstated learning {LearningKey}", learningResponse.Body.LearningKey);
+                        var englishAndMathsRequest = updateEarningsEnglishAndMathsRequestBuilder.Build(learningResponse.Body.LearningKey, command.Request, (UpdateLearningRequestBody)postRequest.Data);
+                        await earningsApiClient.Put(englishAndMathsRequest);
+                    }
 
                     if (learningResponse.Body.Changes.HasForceEarningsSync())
                     {
