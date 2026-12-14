@@ -39,6 +39,8 @@ public class UpdateLearnerCommandHandler(
 
         await learnerDataCacheService.StoreLearner(command.UpdateLearnerRequest, command.Ukprn, cancellationToken);
 
+        command.UpdateLearnerRequest.Delivery.EnglishAndMaths.ApplyApprenticeshipWithdrawal(command.UpdateLearnerRequest.Delivery.OnProgramme);
+
         logger.LogInformation("Feature toggle ApprenticeshipUpdateLearner is {ApprenticeshipUpdateLearner}", featureFlags.ApprenticeshipUpdateLearner);
         if (featureFlags.ApprenticeshipUpdateLearner)
         {

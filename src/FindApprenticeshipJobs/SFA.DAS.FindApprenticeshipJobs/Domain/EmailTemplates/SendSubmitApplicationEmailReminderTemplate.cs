@@ -4,9 +4,19 @@ namespace SFA.DAS.FindApprenticeshipJobs.Domain.EmailTemplates;
 
 public class SendSubmitApplicationEmailReminderTemplate : EmailTemplateArguments
 {
-    public SendSubmitApplicationEmailReminderTemplate(string templateId,string recipientEmail, string firstName, int daysRemaining, string vacancy, string vacancyUrl,string employer, string location, string continueApplicationUrl, DateTime closingDate, string settingsUrl)
+    public SendSubmitApplicationEmailReminderTemplate(Guid templateId,
+        string recipientEmail,
+        string firstName,
+        int daysRemaining,
+        string vacancy,
+        string vacancyUrl,
+        string employer,
+        string location,
+        string continueApplicationUrl,
+        DateTime closingDate,
+        string settingsUrl)
     {
-        TemplateId = templateId;
+        TemplateId = templateId.ToString();
         RecipientAddress = recipientEmail;
         Tokens = new Dictionary<string, string>
         {
