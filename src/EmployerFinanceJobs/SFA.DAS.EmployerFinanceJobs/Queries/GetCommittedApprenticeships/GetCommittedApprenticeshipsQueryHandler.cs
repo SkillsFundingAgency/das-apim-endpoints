@@ -23,9 +23,11 @@ public class GetCommittedApprenticeshipsQueryHandler(
                 [.. ImportLearnersRules.ActiveStatuses],
                 LastUpdated: ImportLearnersRules.GetLastUpdatedFilter(request.LastSuccessfulImportDate)));
 
-        // Learners funded by a transfer from another account are that account's cost, not this one's
+        // Learners funded by a transfer from another account are that account's cost, not this one's.
+        // Learners with no approved on date are skipped, as the projection needs an approval date
         var apprenticeships = (response?.Apprenticeships ?? [])
             .Where(a => request.IsTransferOut || a.TransferSenderId == null)
+            .Where(a => a.ApprovedOn != null)
             .Select(a => ImportLearnersApprenticeship.From(a, request.IsTransferOut))
             .ToList();
 

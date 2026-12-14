@@ -31,7 +31,7 @@ public sealed record ImportLearnersApprenticeship
             StartDate = source.StartDate,
             EndDate = source.EndDate,
             ProviderId = source.ProviderId,
-            ApprovedOn = source.ApprovedOn,
+            ApprovedOn = source.ApprovedOn!.Value,
             LearningType = source.LearningType,
             ApprenticeshipStatus = source.ApprenticeshipStatus,
             TotalAgreedPrice = source.TotalAgreedPrice,

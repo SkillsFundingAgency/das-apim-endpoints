@@ -166,6 +166,24 @@ internal class WhenHandlingGetCommittedApprenticeshipsQuery
     }
 
     [Test, MoqAutoData]
+    public async Task Then_Learners_With_No_Approved_On_Date_Are_Skipped(
+        [Frozen] Mock<ICommitmentsV2ApiClient<CommitmentsV2ApiConfiguration>> commitmentsClient,
+        [Greedy] GetCommittedApprenticeshipsQueryHandler handler)
+    {
+        // Arrange
+        var approved = CreateApprenticeship(1);
+        var notApproved = CreateApprenticeship(2);
+        notApproved.ApprovedOn = null;
+        SetupCommitments(commitmentsClient, [approved, notApproved]);
+
+        // Act
+        var result = await handler.Handle(new GetCommittedApprenticeshipsQuery(AccountId, false, null, 1, 100), CancellationToken.None);
+
+        // Assert
+        result.Apprenticeships.Should().ContainSingle().Which.Id.Should().Be(approved.Id);
+    }
+
+    [Test, MoqAutoData]
     public async Task Then_No_Apprenticeships_Are_Returned_When_Commitments_Returns_Nothing(
         [Frozen] Mock<ICommitmentsV2ApiClient<CommitmentsV2ApiConfiguration>> commitmentsClient,
         [Greedy] GetCommittedApprenticeshipsQueryHandler handler)
