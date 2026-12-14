@@ -48,7 +48,7 @@ public class UpsertVacancyReviewCommandHandler(
                 Status = command.VacancyReview.Status,
                 SubmissionCount = command.VacancyReview.SubmissionCount,
                 SubmittedByUserEmail = command.VacancyReview.SubmittedByUserEmail,
-                SubmittedByUserId = command.VacancyReview.SubmittedByUserEmail,
+                SubmittedByUserId = command.VacancyReview.SubmittedByUserId.ToString(),
                 Ukprn = command.VacancyReview.Ukprn,
                 UpdatedFieldIdentifiers = command.VacancyReview.UpdatedFieldIdentifiers,
                 VacancyReference = command.VacancyReview.VacancyReference,
