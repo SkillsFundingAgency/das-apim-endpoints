@@ -102,19 +102,18 @@ public class ProcessApprenticeshipsCommandHandler(
     {
         var cacheKey = string.Format(FirstApprovedDateCacheKeyPrefix, accountId, providerId);
 
-        var cached = await cacheStorageService.RetrieveFromCache<GetCommittedLearnersCostByAccountIdResponse>(cacheKey);
-        var result = cached;
+        var result = await cacheStorageService.RetrieveFromCache<GetFirstApprovedDateResponse>(cacheKey);
 
         if (result is null)
         {
-            result = await commitmentsV2ApiClient.Get<GetCommittedLearnersCostByAccountIdResponse>(
-                new GetFirstApprovedApprenticeshipRequest(accountId, providerId));
+            result = await commitmentsV2ApiClient.Get<GetFirstApprovedDateResponse>(
+                new GetFirstApprovedDateRequest(accountId, providerId));
 
             if (result is not null)
                 await cacheStorageService.SaveToCache(cacheKey, result, CacheExpiration);
         }
 
-        var approvedOn = result?.Apprenticeships.FirstOrDefault()?.ApprovedOn;
-        return approvedOn.HasValue ? DateOnly.FromDateTime(approvedOn.Value) : null;
+        var firstApprovedOn = result?.FirstApprovedOn;
+        return firstApprovedOn.HasValue ? DateOnly.FromDateTime(firstApprovedOn.Value) : null;
     }
 }

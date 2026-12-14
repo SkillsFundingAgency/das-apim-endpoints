@@ -116,7 +116,7 @@ internal class WhenHandlingProcessApprenticeshipsCommand
         var data = posted.Should().ContainSingle().Subject;
         data.ProviderOrder.Should().Be(3);
         data.FirstApprovalDate.Should().BeNull();
-        commitmentsClient.Verify(c => c.Get<GetCommittedLearnersCostByAccountIdResponse>(It.IsAny<GetFirstApprovedApprenticeshipRequest>()), Times.Never);
+        commitmentsClient.Verify(c => c.Get<GetFirstApprovedDateResponse>(It.IsAny<GetFirstApprovedDateRequest>()), Times.Never);
     }
 
     [Test, MoqAutoData]
@@ -132,16 +132,13 @@ internal class WhenHandlingProcessApprenticeshipsCommand
         SetupPayment(financeClient, learner.Id);
         var posted = CapturePutSummaries(fundingProjectionClient);
         cacheStorageService
-            .Setup(c => c.RetrieveFromCache<GetCommittedLearnersCostByAccountIdResponse>(It.IsAny<string>()))
-            .ReturnsAsync((GetCommittedLearnersCostByAccountIdResponse)null!);
+            .Setup(c => c.RetrieveFromCache<GetFirstApprovedDateResponse>(It.IsAny<string>()))
+            .ReturnsAsync((GetFirstApprovedDateResponse)null!);
         commitmentsClient
-            .Setup(c => c.Get<GetCommittedLearnersCostByAccountIdResponse>(It.Is<GetFirstApprovedApprenticeshipRequest>(r =>
+            .Setup(c => c.Get<GetFirstApprovedDateResponse>(It.Is<GetFirstApprovedDateRequest>(r =>
                 r.AccountId == AccountId &&
                 r.ProviderId == learner.ProviderId)))
-            .ReturnsAsync(new GetCommittedLearnersCostByAccountIdResponse
-            {
-                Apprenticeships = [new GetCommittedLearnersCostByAccountIdResponse.ApprenticeshipDetailsResponse { ApprovedOn = new DateTime(2023, 6, 1) }]
-            });
+            .ReturnsAsync(new GetFirstApprovedDateResponse { FirstApprovedOn = new DateTime(2023, 6, 1) });
 
         // Act
         await handler.Handle(CreateCommand([learner]), CancellationToken.None);
@@ -152,7 +149,7 @@ internal class WhenHandlingProcessApprenticeshipsCommand
         data.FirstApprovalDate.Should().Be(new DateOnly(2023, 6, 1));
         cacheStorageService.Verify(c => c.SaveToCache(
             $"GetFirstApprovedDate_{AccountId}_{learner.ProviderId}",
-            It.IsAny<GetCommittedLearnersCostByAccountIdResponse>(),
+            It.IsAny<GetFirstApprovedDateResponse>(),
             TimeSpan.FromDays(365)), Times.Once);
     }
 
