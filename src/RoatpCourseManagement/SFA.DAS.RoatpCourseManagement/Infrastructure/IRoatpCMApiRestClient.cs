@@ -1,3 +1,4 @@
+using System;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
@@ -8,11 +9,28 @@ namespace SFA.DAS.RoatpCourseManagement.Infrastructure;
 
 public interface IRoatpCMApiRestClient
 {
+    [Delete("/providers/{ukprn}/locations/{id}")]
+    Task<HttpResponseMessage> DeleteProviderLocation(
+        int ukprn,
+        Guid id,
+        [Header(Constants.UserIdHeader)] string userId,
+        [Header(Constants.UserDisplayNameHeader)] string userDisplayName,
+        CancellationToken cancellationToken);
+
     [Delete("/providers/{ukprn}/courses/{larsCode}/locations")]
     Task<HttpResponseMessage> BulkDeleteProviderCourseLocations(
         int ukprn,
         string larsCode,
         [Query] DeleteProviderCourseLocationOption options,
+        [Header(Constants.UserIdHeader)] string userId,
+        [Header(Constants.UserDisplayNameHeader)] string userDisplayName,
+        CancellationToken cancellationToken);
+
+    [Delete("/providers/{ukprn}/courses/{larsCode}/locations/{id}")]
+    Task<HttpResponseMessage> DeleteProviderCourseLocation(
+        int ukprn,
+        string larsCode,
+        Guid id,
         [Header(Constants.UserIdHeader)] string userId,
         [Header(Constants.UserDisplayNameHeader)] string userDisplayName,
         CancellationToken cancellationToken);
