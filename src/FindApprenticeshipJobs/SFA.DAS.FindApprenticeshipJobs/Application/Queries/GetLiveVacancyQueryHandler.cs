@@ -3,18 +3,17 @@ using MediatR;
 using Microsoft.Extensions.Logging;
 using Polly;
 using Polly.Retry;
+using SFA.DAS.Apim.Shared.Extensions;
 using SFA.DAS.FindApprenticeshipJobs.InnerApi.Requests;
 using SFA.DAS.FindApprenticeshipJobs.InnerApi.Responses;
 using SFA.DAS.FindApprenticeshipJobs.Interfaces;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
-
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
 using SFA.DAS.Apim.Shared.Models;
 
 namespace SFA.DAS.FindApprenticeshipJobs.Application.Queries;
 
-public class GetLiveVacancyQueryHandler(
-    IRecruitApiClient<RecruitApiV2Configuration> recruitApiClient,
+public class GetLiveVacancyQueryHandler(IRecruitApiClient<RecruitApiV2Configuration> recruitApiClient,
     ILiveVacancyMapper liveVacancyMapper,
     ICourseService courseService,
     ILogger<GetLiveVacancyQueryHandler> logger)
@@ -24,34 +23,56 @@ public class GetLiveVacancyQueryHandler(
     {
         var liveVacancyNotFoundPolicy = GetLiveVacancyNotFoundPolicy(request);
 
-        var vacancy = await liveVacancyNotFoundPolicy.ExecuteAsync(
-            () => recruitApiClient.GetWithResponseCode<GetLiveVacancyApiResponse>(
-                new GetLiveVacancyApiRequest(request.VacancyReference)));
+        var vacancyApiResponse = await liveVacancyNotFoundPolicy.ExecuteAsync(_ => recruitApiClient.GetWithResponseCode<GetLiveVacancyApiResponse>(
+                    new GetLiveVacancyApiRequest(request.VacancyReference)), cancellationToken); 
 
-        if (vacancy.StatusCode == HttpStatusCode.NotFound)
+        if (vacancyApiResponse.StatusCode == HttpStatusCode.NotFound)
         {
-            // Return empty result if not found after retries. FAI-2966
+            logger.LogWarning("GetLiveVacancyQueryHandler: Vacancy {VacancyReference} not found after all retries",
+                request.VacancyReference);
             return new GetLiveVacancyQueryResult();
         }
-        
-        var standards = await courseService.GetActiveStandards<GetStandardsListResponse>(nameof(GetStandardsListResponse));
-        
-        var result = liveVacancyMapper.Map(vacancy.Body, standards);
 
-        return new GetLiveVacancyQueryResult
+        if (!vacancyApiResponse.StatusCode.IsSuccessStatusCode())
         {
-            LiveVacancy = result
-        };
+            logger.LogError(
+                "GetLiveVacancyQueryHandler: Unexpected response {StatusCode} for vacancy {VacancyReference}",
+                vacancyApiResponse.StatusCode,
+                request.VacancyReference);
+            throw new InvalidOperationException(
+                $"Unexpected status code {vacancyApiResponse.StatusCode} retrieving vacancy {request.VacancyReference}");
+        }
 
+        var standardsTask = courseService.GetActiveStandards<GetStandardsListResponse>(
+            nameof(GetStandardsListResponse));
+
+        var standards = await standardsTask;
+
+        var result = liveVacancyMapper.Map(vacancyApiResponse.Body, standards);
+
+        return new GetLiveVacancyQueryResult { LiveVacancy = result };
     }
+
     private AsyncRetryPolicy<ApiResponse<GetLiveVacancyApiResponse>> GetLiveVacancyNotFoundPolicy(GetLiveVacancyQuery request)
     {
+        const int maxRetries = 3;
+        const int baseDelaySeconds = 2;
+
         return Policy
-            .HandleResult<ApiResponse<GetLiveVacancyApiResponse>>(r => r.StatusCode == HttpStatusCode.NotFound)
-            .WaitAndRetryAsync(3, _ => TimeSpan.FromSeconds(4), 
-                (_, _, retryCount, _) =>
+            .HandleResult<ApiResponse<GetLiveVacancyApiResponse>>(
+                r => r.StatusCode == HttpStatusCode.NotFound)
+            .WaitAndRetryAsync(
+                retryCount: maxRetries,
+                sleepDurationProvider: attempt =>
+                    TimeSpan.FromSeconds(baseDelaySeconds * Math.Pow(2, attempt - 1)), // 2s, 4s, 8s
+                onRetry: (_, timespan, retryCount, _) =>
                 {
-                    logger.LogInformation("GetLiveVacancyQueryHandler: Unable to find {RequestVacancyReference}. Retry {RetryCount} due to 404 response", request.VacancyReference, retryCount);
+                    logger.LogInformation(
+                        "GetLiveVacancyQueryHandler: Vacancy {VacancyReference} not found — retry {RetryCount}/{MaxRetries} in {Delay}s.",
+                        request.VacancyReference,
+                        retryCount,
+                        maxRetries,
+                        timespan.TotalSeconds);
                 });
     }
 }

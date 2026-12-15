@@ -1,11 +1,14 @@
 using System.Diagnostics.CodeAnalysis;
 using AngleSharp;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Refit;
 using SFA.DAS.Api.Common.Infrastructure;
 using SFA.DAS.Api.Common.Interfaces;
 using SFA.DAS.Apim.Shared.Infrastructure;
 using SFA.DAS.Apim.Shared.Interfaces;
+using SFA.DAS.RoatpCourseManagement.Infrastructure;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
 using SFA.DAS.SharedOuterApi.Types.Services;
@@ -22,6 +25,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IAzureClientCredentialHelper, AzureClientCredentialHelper>();
         services.AddTransient(typeof(IInternalApiClient<>), typeof(InternalApiClient<>));
         services.AddTransient<IRoatpCourseManagementApiClient<RoatpV2ApiConfiguration>, RoatpCourseManagementApiClient>();
+        AddRoatpCourseManagementRefitClient(services, configuration);
         services.AddTransient<IRoatpServiceApiClient<RoatpConfiguration>, RoatpServiceApiClient>();
         services.AddTransient<ICoursesApiClient<CoursesApiConfiguration>, CourseApiClient>();
         services.AddTransient<ILocationApiClient<LocationApiConfiguration>, LocationApiClient>();
@@ -30,6 +34,15 @@ public static class ServiceCollectionExtensions
         services.AddTransient<IApprenticeFeedbackApiClient<ApprenticeFeedbackApiConfiguration>, ApprenticeFeedbackApiClient>();
         services.AddTransient<IEmployerFeedbackApiClient<EmployerFeedbackApiConfiguration>, EmployerFeedbackApiClient>();
         services.AddTransient<IProviderAccountApiClient<ProviderAccountApiConfiguration>, ProviderAccountApiClient>();
+    }
+
+    private static void AddRoatpCourseManagementRefitClient(IServiceCollection services, IConfiguration configuration)
+    {
+        RoatpV2ApiConfiguration apiConfig = configuration.GetSection(nameof(RoatpV2ApiConfiguration)).Get<RoatpV2ApiConfiguration>();
+
+        services.AddRefitClient<IRoatpCMApiRestClient>()
+            .ConfigureHttpClient(client => client.BaseAddress = new System.Uri(apiConfig.Url))
+            .AddHttpMessageHandler(() => new InnerApiAuthenticationHeaderHandler(new AzureClientCredentialHelper(configuration), apiConfig.Identifier));
     }
 
     public static void AddConfigurationOptions(this IServiceCollection services, IConfiguration configuration)
