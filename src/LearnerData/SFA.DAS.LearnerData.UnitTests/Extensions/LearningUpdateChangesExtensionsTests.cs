@@ -20,6 +20,7 @@ namespace SFA.DAS.LearnerData.UnitTests.Extensions
         [TestCase(UpdateLearnerApiPutResponse.LearningUpdateChanges.DateOfBirthChanged)]
         [TestCase(UpdateLearnerApiPutResponse.LearningUpdateChanges.OnprogrammeLearningSupport)]
         [TestCase(UpdateLearnerApiPutResponse.LearningUpdateChanges.StartDate)]
+        [TestCase(UpdateLearnerApiPutResponse.LearningUpdateChanges.LearnerRef)]
         public void HasOnProgrammeUpdate_ReturnsTrue_ForOnProgrammeChanges(UpdateLearnerApiPutResponse.LearningUpdateChanges change)
         {
             var changes = new List<UpdateLearnerApiPutResponse.LearningUpdateChanges> { change };

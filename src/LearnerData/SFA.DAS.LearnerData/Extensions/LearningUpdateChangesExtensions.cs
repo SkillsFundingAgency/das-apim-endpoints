@@ -19,7 +19,8 @@ public static class LearningUpdateChangesExtensions
                || changes.Contains(UpdateLearnerApiPutResponse.LearningUpdateChanges.DateOfBirthChanged)
                || changes.Contains(UpdateLearnerApiPutResponse.LearningUpdateChanges.Care)
                || changes.Contains(UpdateLearnerApiPutResponse.LearningUpdateChanges.AchievementDateChanged)
-               || changes.Contains(UpdateLearnerApiPutResponse.LearningUpdateChanges.OnprogrammeLearningSupport);
+               || changes.Contains(UpdateLearnerApiPutResponse.LearningUpdateChanges.OnprogrammeLearningSupport)
+               || changes.Contains(UpdateLearnerApiPutResponse.LearningUpdateChanges.LearnerRef);
     }
 
     public static bool HasEnglishAndMathsUpdate(this List<UpdateLearnerApiPutResponse.LearningUpdateChanges> changes)

@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using SFA.DAS.Common.Domain.Types;
+using SFA.DAS.LearnerData.Enums;
 
 namespace SFA.DAS.LearnerData.Responses.LearningInner;
 
@@ -39,6 +40,9 @@ public abstract class BaseLearnerApiPutResponse
 
     public LearningType LearningType { get; set; }
     public List<EpisodePrice> Prices { get; set; } = [];
+    public long? EmployerAccountId { get; set; }
+    public long? FundingAccountId { get; set; }
+    public EmployerType EmployerType { get; set; }
 
     public class ChangeDetail
     {
