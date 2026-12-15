@@ -14,16 +14,8 @@ using SFA.DAS.SharedOuterApi.Types.Interfaces;
 
 namespace SFA.DAS.Roatp.CourseManagement.Application.Standards.Commands.UpdateStandardSubRegions;
 
-public class UpdateStandardSubRegionsCommandHandler : IRequestHandler<UpdateStandardSubRegionsCommand, HttpStatusCode>
+public class UpdateStandardSubRegionsCommandHandler(IRoatpCourseManagementApiClient<RoatpV2ApiConfiguration> _innerApiClient, IRoatpCMApiRestClient _roatpCmApiRestClient) : IRequestHandler<UpdateStandardSubRegionsCommand, HttpStatusCode>
 {
-    private readonly IRoatpCourseManagementApiClient<RoatpV2ApiConfiguration> _innerApiClient;
-    private readonly IRoatpCMApiRestClient _roatpCmApiRestClient;
-
-    public UpdateStandardSubRegionsCommandHandler(IRoatpCourseManagementApiClient<RoatpV2ApiConfiguration> innerApiClient, IRoatpCMApiRestClient roatpCmApiRestClient)
-    {
-        _innerApiClient = innerApiClient;
-        _roatpCmApiRestClient = roatpCmApiRestClient;
-    }
     public async Task<HttpStatusCode> Handle(UpdateStandardSubRegionsCommand command, CancellationToken cancellationToken)
     {
         var existingProviderLocation = await _innerApiClient.Get<List<ProviderLocationModel>>(new GetAllProviderLocationsQuery(command.Ukprn));
