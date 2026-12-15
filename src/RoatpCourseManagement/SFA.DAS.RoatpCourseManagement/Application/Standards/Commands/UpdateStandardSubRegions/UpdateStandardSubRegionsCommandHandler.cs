@@ -35,23 +35,20 @@ namespace SFA.DAS.Roatp.CourseManagement.Application.Standards.Commands.UpdateSt
             }
             await DeleteExistingProviderCourseLocationRegions(command, cancellationToken);
             await CreateProviderCourseLocationRegions(command);
-            await CleanUpUnusedProviderLocations(command);
+            await CleanUpUnusedProviderLocations(command, cancellationToken);
 
             return HttpStatusCode.NoContent;
         }
 
-        private async Task CleanUpUnusedProviderLocations(UpdateStandardSubRegionsCommand command)
+        private async Task CleanUpUnusedProviderLocations(UpdateStandardSubRegionsCommand command, CancellationToken cancellationToken)
         {
-            var providerLocationBulkDeleteModel = new ProviderLocationBulkDeleteModel
-            {
-                Ukprn = command.Ukprn,
-                LarsCode = command.LarsCode,
-                UserId = command.UserId,
-                UserDisplayName = command.UserDisplayName,
-            };
+            using HttpResponseMessage response = await _roatpCmApiRestClient.CleanUpProviderLocations(
+                command.Ukprn,
+                command.UserId,
+                command.UserDisplayName,
+                cancellationToken);
 
-            var providerLocationBulkDeleteRequest = new ProviderLocationBulkDeleteRequest(providerLocationBulkDeleteModel);
-            await _innerApiClient.Delete(providerLocationBulkDeleteRequest);
+            response.EnsureSuccessStatusCode();
         }
 
         private async Task CreateProviderCourseLocationRegions(UpdateStandardSubRegionsCommand command)

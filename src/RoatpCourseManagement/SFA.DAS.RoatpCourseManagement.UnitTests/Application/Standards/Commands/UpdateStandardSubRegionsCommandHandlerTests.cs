@@ -41,6 +41,9 @@ namespace SFA.DAS.RoatpCourseManagement.UnitTests.Application.Standards.Commands
             roatpCmApiRestClientMock
                 .Setup(client => client.BulkDeleteProviderCourseLocations(command.Ukprn, command.LarsCode, DeleteProviderCourseLocationOption.DeleteEmployerLocations, command.UserId, command.UserDisplayName, cancellationToken))
                 .ReturnsAsync(CreateResponse());
+            roatpCmApiRestClientMock
+                .Setup(client => client.CleanUpProviderLocations(command.Ukprn, command.UserId, command.UserDisplayName, cancellationToken))
+                .ReturnsAsync(CreateResponse());
 
             var result = await sut.Handle(command, cancellationToken);
 
@@ -56,7 +59,11 @@ namespace SFA.DAS.RoatpCourseManagement.UnitTests.Application.Standards.Commands
                     command.UserDisplayName,
                     cancellationToken), Times.Once);
                 apiClientMock.Verify(a => a.PostWithResponseCode<ProviderCourseLocationBulkInsertRequest>(It.IsAny<ProviderCourseLocationBulkInsertRequest>(), false), Times.Once);
-                apiClientMock.Verify(a => a.Delete(It.IsAny<ProviderLocationBulkDeleteRequest>()), Times.Once);
+                roatpCmApiRestClientMock.Verify(client => client.CleanUpProviderLocations(
+                    command.Ukprn,
+                    command.UserId,
+                    command.UserDisplayName,
+                    cancellationToken), Times.Once);
                 result.Should().Be(System.Net.HttpStatusCode.NoContent);
             }
         }
