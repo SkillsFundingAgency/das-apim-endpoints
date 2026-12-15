@@ -1,4 +1,4 @@
-﻿global using AutoFixture.NUnit3;
+﻿global using AutoFixture.NUnit4;
 global using FluentAssertions;
 global using Moq;
 global using NUnit.Framework;

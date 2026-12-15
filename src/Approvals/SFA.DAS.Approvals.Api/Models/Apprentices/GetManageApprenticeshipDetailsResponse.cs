@@ -81,6 +81,7 @@ public class GetManageApprenticeshipDetailsResponse
         public LearningType? LearningType { get; set; }
         public int? EmployerVerificationStatus { get; set; }
         public string EmployerVerificationNotes { get; set; }
+        public int? HiringPaymentStatus { get; set; }
         public bool HasChangeHistory {  get; set; }
         public bool HasUnacknowledgedInvalidIlrChanges { get; set; }
         public bool HasUnacknowledgedDeclinedChanges { get; set; }
@@ -208,13 +209,4 @@ public class GetManageApprenticeshipDetailsResponse
         public string ReasonFrozen { get; set; }
         public DateTime? PaymentFreezeDate { get; set; }
     }
-}
-
-public class LearnerStatusDetails
-{
-    public LearnerStatus LearnerStatus { get; set; }
-    public DateTime? WithdrawalChangedDate { get; set; }
-    public string WithdrawalReason { get; set; }
-    public DateTime? LastCensusDateOfLearning { get; set; }
-    public DateTime? LastDayOfLearning { get; set; }
 }
