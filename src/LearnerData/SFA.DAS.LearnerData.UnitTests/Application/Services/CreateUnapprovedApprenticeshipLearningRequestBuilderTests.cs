@@ -1,4 +1,5 @@
 using AutoFixture;
+using SFA.DAS.Common.Domain.Types;
 using SFA.DAS.LearnerData.Requests;
 using SFA.DAS.LearnerData.Requests.LearningInner;
 using SFA.DAS.LearnerData.Responses.LearningInner;
@@ -77,6 +78,45 @@ public class CreateUnapprovedApprenticeshipLearningRequestBuilderTests
         payload.Learner.Uln.Should().Be(requestBody.Learner.Uln.ToString());
         payload.Prices.Should().HaveCount(learningResponse.Prices.Count);
         payload.IsNewApprenticeshipLearner.Should().BeFalse();
+    }
+
+    [TestCase(LearningType.Apprenticeship)]
+    [TestCase(LearningType.FoundationApprenticeship)]
+    public async Task Build_Should_Set_OnProgramme_LearningType_From_Request_Body(LearningType learningType)
+    {
+        // Arrange
+        var learningResponse = _fixture.Build<CreateDraftLearnerApiPutResponse>()
+            .With(x => x.Changes, new List<BaseLearnerApiPutResponse.LearningUpdateChanges>())
+            .Create();
+        var request = _fixture.Create<CreateLearnerRequest>();
+        var requestBody = _fixture.Create<UpdateLearningRequestBody>();
+        requestBody.Delivery.LearningType = learningType;
+
+        // Act
+        var result = await _sut.Build(_fixture.Create<long>(), request, learningResponse, requestBody);
+
+        // Assert
+        var payload = (SFA.DAS.LearnerData.Requests.EarningsInner.CreateUnapprovedApprenticeshipLearningRequest)result.Data;
+        payload.OnProgramme.LearningType.Should().Be(learningType);
+    }
+
+    [Test]
+    public async Task Build_Should_Default_OnProgramme_LearningType_To_Apprenticeship_When_Not_Set()
+    {
+        // Arrange
+        var learningResponse = _fixture.Build<CreateDraftLearnerApiPutResponse>()
+            .With(x => x.Changes, new List<BaseLearnerApiPutResponse.LearningUpdateChanges>())
+            .Create();
+        var request = _fixture.Create<CreateLearnerRequest>();
+        var requestBody = _fixture.Create<UpdateLearningRequestBody>();
+        requestBody.Delivery.LearningType = null;
+
+        // Act
+        var result = await _sut.Build(_fixture.Create<long>(), request, learningResponse, requestBody);
+
+        // Assert
+        var payload = (SFA.DAS.LearnerData.Requests.EarningsInner.CreateUnapprovedApprenticeshipLearningRequest)result.Data;
+        payload.OnProgramme.LearningType.Should().Be(LearningType.Apprenticeship);
     }
 
     [Test]

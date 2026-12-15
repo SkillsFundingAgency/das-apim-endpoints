@@ -1,6 +1,7 @@
 using AutoFixture;
 using FluentAssertions;
 using Newtonsoft.Json;
+using SFA.DAS.Common.Domain.Types;
 using SFA.DAS.LearnerData.Requests;
 using SFA.DAS.LearnerData.Requests.EarningsInner;
 using SFA.DAS.LearnerData.Responses.LearningInner;
@@ -22,6 +23,7 @@ internal class CreateLearnerSteps(TestContext testContext, ScenarioContext scena
     private const string UkprnKey = "CreateLearnerUkprnKey";
     private const string EnglishAndMathsKey = "CreateLearnerEnglishAndMathsKey";
     private const string OuterApiResponseKey = "CreateLearnerOuterApiResponse";
+    private const string ApprenticeshipTypeKey = "CreateLearnerApprenticeshipTypeKey";
 
     private const int StandardCode = 91;
     private const string LearnAimRef = "60075880";
@@ -87,6 +89,12 @@ internal class CreateLearnerSteps(TestContext testContext, ScenarioContext scena
         scenarioContext.Set(items, EnglishAndMathsKey);
     }
 
+    [Given(@"the standard is a foundation apprenticeship")]
+    public void GivenTheStandardIsAFoundationApprenticeship()
+    {
+        scenarioContext.Set("FoundationApprenticeship", ApprenticeshipTypeKey);
+    }
+
     [When(@"the apprenticeship learner is created")]
     public async Task WhenTheApprenticeshipLearnerIsCreated()
     {
@@ -94,6 +102,20 @@ internal class CreateLearnerSteps(TestContext testContext, ScenarioContext scena
         ConfigureLearningInnerApi();
         ConfigureEarningsInnerApiToRespondOkToEverything();
         await CallCreateLearnerEndpoint();
+    }
+
+    [Then(@"the earnings domain receives a learning type of (.*)")]
+    public void ThenTheEarningsDomainReceivesALearningTypeOf(LearningType learningType)
+    {
+        var response = scenarioContext.Get<HttpResponseMessage>(OuterApiResponseKey);
+        response.StatusCode.Should().Be(HttpStatusCode.Accepted, "the outer API should accept the create request");
+
+        var entry = testContext.EarningsApi.MockServer.LogEntries
+            .Single(x => x.RequestMessage.Method == "POST" && x.RequestMessage.Path == "/learning");
+
+        var body = JsonConvert.DeserializeObject<CreateUnapprovedApprenticeshipLearningRequest>(entry.RequestMessage.Body!);
+
+        body!.OnProgramme.LearningType.Should().Be(learningType);
     }
 
     [Then(@"the earnings domain receives the following English and maths periods in learning:")]
@@ -127,7 +149,7 @@ internal class CreateLearnerSteps(TestContext testContext, ScenarioContext scena
     {
         var response = new StandardDetailResponse
         {
-            ApprenticeshipType = "Apprenticeship",
+            ApprenticeshipType = scenarioContext.TryGetValue(ApprenticeshipTypeKey, out string apprenticeshipType) ? apprenticeshipType : "Apprenticeship",
             ApprenticeshipFunding =
             [
                 new ApprenticeshipFunding
@@ -185,7 +207,7 @@ internal class CreateLearnerSteps(TestContext testContext, ScenarioContext scena
     private async Task CallCreateLearnerEndpoint()
     {
         var ukprn = scenarioContext.Get<long>(UkprnKey);
-        var englishAndMaths = scenarioContext.Get<List<MathsAndEnglish>>(EnglishAndMathsKey);
+        var englishAndMaths = scenarioContext.TryGetValue(EnglishAndMathsKey, out List<MathsAndEnglish> items) ? items : [];
 
         var request = new CreateLearnerRequest
         {
