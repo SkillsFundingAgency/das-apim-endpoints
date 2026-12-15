@@ -16,6 +16,7 @@ using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
 using SFA.DAS.SharedOuterApi.Types.Models;
+using System;
 
 namespace SFA.DAS.ApprenticeFeedback.Api.UnitTests.Controllers
 {
@@ -57,6 +58,27 @@ namespace SFA.DAS.ApprenticeFeedback.Api.UnitTests.Controllers
             var result = await _controller.CreateOutcomeRecordedFeedbackTransaction(command);
 
             result.Should().BeOfType<NotFoundResult>();
+        }
+
+        [Test]
+        public async Task And_MediatorThrows_Then_ReturnInternalServerError()
+        {
+            // Arrange
+            var command = new CreateOutcomeRecordedFeedbackTransactionCommand
+            {
+                ApprenticeshipId = 1
+            };
+
+            _mockMediator
+                .Setup(m => m.Send(command, It.IsAny<CancellationToken>()))
+                .ThrowsAsync(new InvalidOperationException("Inner API call failed"));
+
+            // Act
+            var result = await _controller.CreateOutcomeRecordedFeedbackTransaction(command);
+
+            // Assert
+            result.Should().BeOfType<StatusCodeResult>()
+                .Which.StatusCode.Should().Be((int)HttpStatusCode.InternalServerError);
         }
 
         [Test, MoqAutoData]
