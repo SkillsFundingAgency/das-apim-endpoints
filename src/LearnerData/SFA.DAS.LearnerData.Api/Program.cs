@@ -58,6 +58,12 @@ builder.Services.AddSingleton<IMessageSession>(provider =>
     endpointConfiguration.SendOnly();
     var nsbConnection = configuration["NServiceBusConfiguration:NServiceBusConnectionString"];
     var transport = endpointConfiguration.UseTransport<AzureServiceBusTransport>();
+    var useWebSockets = configuration["UseWebSockets"]?.ToLower() == "true";
+    if (useWebSockets)
+    {
+        transport.UseWebSockets();
+    }
+
     var fullyQualifiedNamespace = new Uri(
         nsbConnection.Split(';')
             .First(p => p.StartsWith("Endpoint=", StringComparison.OrdinalIgnoreCase))
