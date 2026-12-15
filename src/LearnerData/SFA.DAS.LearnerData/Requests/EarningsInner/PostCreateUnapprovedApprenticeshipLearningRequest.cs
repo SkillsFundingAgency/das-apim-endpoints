@@ -1,4 +1,5 @@
 using SFA.DAS.Apim.Shared.Interfaces;
+using SFA.DAS.Common.Domain.Types;
 
 namespace SFA.DAS.LearnerData.Requests.EarningsInner;
 
@@ -47,6 +48,7 @@ public class DraftApprenticeshipOnProgrammeRequest
     public string LegalEntityName { get; set; } = string.Empty;
     public ApprenticeshipFundingType EmployerType { get; set; }
     public int? FundingBandMaximum { get; set; }
+    public LearningType LearningType { get; set; }
 }
 
 public class ApprenticeshipPeriodInLearningItem

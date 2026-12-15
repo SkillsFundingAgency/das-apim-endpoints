@@ -61,3 +61,14 @@ Scenario: English and maths period in learning after a break starts on the learn
 		| StartDate  | EndDate    | OriginalExpectedEndDate |
 		| 2026-08-01 | 2026-09-30 | 2026-11-30              |
 		| 2027-02-01 | 2027-03-15 | 2027-05-31              |
+
+Scenario: The learning type of a foundation apprenticeship is sent to the earnings domain
+	Given a provider is creating an apprenticeship learner
+	And the standard is a foundation apprenticeship
+	When the apprenticeship learner is created
+	Then the earnings domain receives a learning type of FoundationApprenticeship
+
+Scenario: The learning type of an apprenticeship is sent to the earnings domain
+	Given a provider is creating an apprenticeship learner
+	When the apprenticeship learner is created
+	Then the earnings domain receives a learning type of Apprenticeship

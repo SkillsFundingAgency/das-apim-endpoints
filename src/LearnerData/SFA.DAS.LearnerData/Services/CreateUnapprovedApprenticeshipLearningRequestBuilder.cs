@@ -1,3 +1,4 @@
+using SFA.DAS.Common.Domain.Types;
 using SFA.DAS.LearnerData.Requests;
 using SFA.DAS.LearnerData.Requests.EarningsInner;
 using SFA.DAS.LearnerData.Requests.LearningInner;
@@ -54,7 +55,8 @@ public class CreateUnapprovedApprenticeshipLearningRequestBuilder(ICourseService
                 FundingEmployerAccountId = null,
                 LegalEntityName = string.Empty,
                 EmployerType = ApprenticeshipFundingType.Levy,
-                FundingBandMaximum = fundingBandMaximum
+                FundingBandMaximum = fundingBandMaximum,
+                LearningType = requestBody.Delivery.LearningType ?? LearningType.Apprenticeship
             },
             CompletionDate = requestBody.Learner.CompletionDate,
             WithdrawalDate = requestBody.OnProgramme.WithdrawalDate,
