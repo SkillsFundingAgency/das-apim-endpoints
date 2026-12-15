@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading;
@@ -20,11 +21,28 @@ public interface IRoatpCMApiRestClient
         [Header(Constants.UserDisplayNameHeader)] string userDisplayName,
         CancellationToken cancellationToken);
 
+    [Delete("/providers/{ukprn}/locations/{id}")]
+    Task<HttpResponseMessage> DeleteProviderLocation(
+        int ukprn,
+        Guid id,
+        [Header(Constants.UserIdHeader)] string userId,
+        [Header(Constants.UserDisplayNameHeader)] string userDisplayName,
+        CancellationToken cancellationToken);
+
     [Delete("/providers/{ukprn}/courses/{larsCode}/locations")]
     Task<HttpResponseMessage> BulkDeleteProviderCourseLocations(
         int ukprn,
         string larsCode,
         [Query] DeleteProviderCourseLocationOption options,
+        [Header(Constants.UserIdHeader)] string userId,
+        [Header(Constants.UserDisplayNameHeader)] string userDisplayName,
+        CancellationToken cancellationToken);
+
+    [Delete("/providers/{ukprn}/courses/{larsCode}/locations/{id}")]
+    Task<HttpResponseMessage> DeleteProviderCourseLocation(
+        int ukprn,
+        string larsCode,
+        Guid id,
         [Header(Constants.UserIdHeader)] string userId,
         [Header(Constants.UserDisplayNameHeader)] string userDisplayName,
         CancellationToken cancellationToken);
