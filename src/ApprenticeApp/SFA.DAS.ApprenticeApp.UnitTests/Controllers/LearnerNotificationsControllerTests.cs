@@ -51,19 +51,26 @@ namespace SFA.DAS.ApprenticeApp.UnitTests.Controllers
         }
 
         [Test, MoqAutoData]
-        public async Task GetLearnerNotifications_Returns_NotFound_When_Null(
+        public async Task GetLearnerNotifications_Returns_Ok_With_Empty_List_When_Notifications_Are_Null(
             [Frozen] Mock<IMediator> mediatorMock,
             [Greedy] LearnerNotificationsController controller)
         {
             // Arrange
-            controller.ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() };
+            controller.ControllerContext = new ControllerContext
+            {
+                HttpContext = new DefaultHttpContext()
+            };
 
             var accountIdentifier = Guid.NewGuid();
-            var expectedResult = new GetLearnerNotificationsQueryResult { Notifications = null };
+            var expectedResult = new GetLearnerNotificationsQueryResult
+            {
+                Notifications = null
+            };
 
             mediatorMock
                 .Setup(m => m.Send(
-                    It.Is<GetLearnerNotificationsQuery>(q => q.AccountIdentifier == accountIdentifier),
+                    It.Is<GetLearnerNotificationsQuery>(
+                        q => q.AccountIdentifier == accountIdentifier),
                     It.IsAny<CancellationToken>()))
                 .ReturnsAsync(expectedResult);
 
@@ -71,7 +78,14 @@ namespace SFA.DAS.ApprenticeApp.UnitTests.Controllers
             var actionResult = await controller.GetLearnerNotifications(accountIdentifier);
 
             // Assert
-            actionResult.Should().BeOfType<NotFoundResult>();
+            var okResult = actionResult.Should()
+                .BeOfType<OkObjectResult>()
+                .Subject;
+
+            okResult.Value.Should()
+                .BeAssignableTo<IEnumerable<LearnerNotification>>()
+                .Which.Should()
+                .BeEmpty();
         }
 
         [Test, MoqAutoData]
@@ -232,5 +246,34 @@ namespace SFA.DAS.ApprenticeApp.UnitTests.Controllers
                     It.IsAny<CancellationToken>()),
                 Times.Once);
         }
+
+        [Test, MoqAutoData]
+        public async Task AddApprenticeshipProgress_Returns_Ok_And_Sends_Command(
+       [Frozen] Mock<IMediator> mediatorMock,
+       [Greedy] LearnerNotificationsController controller)
+        {
+            // Arrange
+            controller.ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() };
+
+            var accountIdentifier = Guid.NewGuid();
+
+            mediatorMock
+                .Setup(m => m.Send(
+                    It.IsAny<AddApprenticeshipProgressCommand>(),
+                    It.IsAny<CancellationToken>()))
+                .ReturnsAsync(Unit.Value);
+
+            // Act
+            var actionResult = await controller.AddApprenticeshipProgress(accountIdentifier);
+
+            // Assert
+            actionResult.Should().BeOfType<OkResult>();
+
+            mediatorMock.Verify(m => m.Send(
+                    It.Is<AddApprenticeshipProgressCommand>(c => c.ApprenticeId == accountIdentifier),
+                    It.IsAny<CancellationToken>()),
+                Times.Once);
+        }
+    
     }
 }

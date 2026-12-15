@@ -9,6 +9,7 @@ using SFA.DAS.SharedOuterApi.Types.Configuration;
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
 using SFA.DAS.Apim.Shared.Interfaces;
 using System.Threading;
+using SFA.DAS.Recruit.Domain.Constants;
 
 namespace SFA.DAS.Recruit.UnitTests.Application.ApplicationReviews.Command;
 
@@ -59,7 +60,7 @@ internal class WhenHandlingApplicationReviewSharedCommand
 
         notificationService.Verify(x => x.Send(
             It.Is<SendEmailCommand>(c =>
-                c.TemplateId == emailEnvironmentHelper.ApplicationReviewSharedEmailTemplatedId
+                c.TemplateId == EmailTemplate.ApplicationReviewSharedEmailTemplatedId.ToString()
                 && c.RecipientsAddress == userApiResponse1.Email
                 && c.Tokens["firstName"] == userApiResponse1.FirstName
                 && c.Tokens["trainingProvider"] == command.TrainingProvider

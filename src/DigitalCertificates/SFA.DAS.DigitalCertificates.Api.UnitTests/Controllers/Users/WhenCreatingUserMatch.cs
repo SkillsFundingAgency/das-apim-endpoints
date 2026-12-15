@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 using Moq;
 using NUnit.Framework;
 using SFA.DAS.DigitalCertificates.Api.Controllers;
+using SFA.DAS.DigitalCertificates.Api.Models.Users;
 using SFA.DAS.DigitalCertificates.Application.Commands.CreateUserMatch;
 using SFA.DAS.Testing.AutoFixture;
 
@@ -36,11 +37,12 @@ namespace SFA.DAS.DigitalCertificates.Api.UnitTests.Controllers.Users
                     c.ProviderName == command.ProviderName &&
                     c.Ukprn == command.Ukprn &&
                     c.IsMatched == command.IsMatched &&
+                    c.IsUlnMatched == command.IsUlnMatched &&
                     c.IsFailed == command.IsFailed), CancellationToken.None))
                 .ReturnsAsync(Unit.Value);
 
             // Act
-            var apiRequest = new Models.Users.CreateUserMatchRequest
+            var apiRequest = new CreateUserMatchRequest
             {
                 Uln = command.Uln,
                 UserIdentityId = command.UserIdentityId,
@@ -52,6 +54,7 @@ namespace SFA.DAS.DigitalCertificates.Api.UnitTests.Controllers.Users
                 ProviderName = command.ProviderName,
                 Ukprn = command.Ukprn,
                 IsMatched = command.IsMatched,
+                IsUlnMatched = command.IsUlnMatched,
                 IsFailed = command.IsFailed
             };
 
@@ -76,7 +79,7 @@ namespace SFA.DAS.DigitalCertificates.Api.UnitTests.Controllers.Users
                 .ThrowsAsync(new Exception());
 
             // Act
-            var apiRequest = new Models.Users.CreateUserMatchRequest
+            var apiRequest = new CreateUserMatchRequest
             {
                 Uln = command.Uln,
                 UserIdentityId = command.UserIdentityId,
@@ -88,6 +91,7 @@ namespace SFA.DAS.DigitalCertificates.Api.UnitTests.Controllers.Users
                 ProviderName = command.ProviderName,
                 Ukprn = command.Ukprn,
                 IsMatched = command.IsMatched,
+                IsUlnMatched = command.IsUlnMatched,
                 IsFailed = command.IsFailed
             };
 
