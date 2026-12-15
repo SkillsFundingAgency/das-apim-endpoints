@@ -45,6 +45,16 @@ internal class CreateLearnerSteps(TestContext testContext, ScenarioContext scena
         ]);
     }
 
+    [Given(@"the reinstating submission reinstates the English and maths courses")]
+    public void GivenTheReinstatingSubmissionReinstatesTheEnglishAndMathsCourses()
+    {
+        scenarioContext.Get<List<BaseLearnerApiPutResponse.LearningUpdateChanges>>(ChangesKey).AddRange(
+        [
+            BaseLearnerApiPutResponse.LearningUpdateChanges.EnglishAndMaths,
+            BaseLearnerApiPutResponse.LearningUpdateChanges.EnglishAndMathsLearningSupport
+        ]);
+    }
+
     [When(@"the learner is reinstated")]
     public async Task WhenTheLearnerIsReinstated()
     {
