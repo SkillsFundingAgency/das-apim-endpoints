@@ -53,5 +53,6 @@ public class GetApprenticeshipsQueryResult
         public string EmployerVerificationNotes { get; set; }
         public bool? IsOnFlexiPaymentPilot { get; set; }
         public Guid? PendingApprovalRequestId { get; set; }
+        public bool IlrWithdrawalReverted { get; set; }
     }
 }

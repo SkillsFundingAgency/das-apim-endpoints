@@ -112,6 +112,7 @@ public class GetApprenticeshipsQueryHandlerTests
     public async Task Handle_when_apprenticeships_are_returned_For_Employer()
     {
         _query.ProviderId = null;
+        _apprenticeships.Apprenticeships.First().IlrWithdrawalReverted = true;
         var result = await _handler.Handle(_query, CancellationToken.None);
 
         result.Should().NotBeNull();
