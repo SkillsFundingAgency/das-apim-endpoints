@@ -29,6 +29,14 @@ public interface IRoatpCMApiRestClient
         [Header(Constants.UserDisplayNameHeader)] string userDisplayName,
         CancellationToken cancellationToken);
 
+    [Delete("/providers/{ukprn}/courses/{larsCode}")]
+    Task<HttpResponseMessage> DeleteProviderCourse(
+        int ukprn,
+        string larsCode,
+        [Header(Constants.UserIdHeader)] string userId,
+        [Header(Constants.UserDisplayNameHeader)] string userDisplayName,
+        CancellationToken cancellationToken);
+
     [Delete("/providers/{ukprn}/courses/{larsCode}/locations")]
     Task<HttpResponseMessage> BulkDeleteProviderCourseLocations(
         int ukprn,
