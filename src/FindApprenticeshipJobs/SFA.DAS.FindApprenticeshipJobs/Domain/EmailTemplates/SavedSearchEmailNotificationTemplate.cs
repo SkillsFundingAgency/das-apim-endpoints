@@ -4,7 +4,7 @@ namespace SFA.DAS.FindApprenticeshipJobs.Domain.EmailTemplates
 {
     public class SavedSearchEmailNotificationTemplate : EmailTemplateArguments
     {
-        public SavedSearchEmailNotificationTemplate(string templateId,
+        public SavedSearchEmailNotificationTemplate(Guid templateId,
             string recipientEmail,
             string firstName,
             string newApprenticeships,
@@ -15,7 +15,7 @@ namespace SFA.DAS.FindApprenticeshipJobs.Domain.EmailTemplates
             string searchParams,
             string showSearchLink)
         {
-            TemplateId = templateId;
+            TemplateId = templateId.ToString();
             RecipientAddress = recipientEmail;
             Tokens = new Dictionary<string, string>
             {

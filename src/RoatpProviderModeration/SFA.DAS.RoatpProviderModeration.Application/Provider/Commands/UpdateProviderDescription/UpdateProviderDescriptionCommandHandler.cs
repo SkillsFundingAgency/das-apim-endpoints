@@ -1,12 +1,12 @@
-﻿using MediatR;
+﻿using System.Web;
+using MediatR;
 using SFA.DAS.RoatpProviderModeration.Application.Infrastructure;
 using SFA.DAS.RoatpProviderModeration.Application.InnerApi.Requests;
-using System.Web;
 
 
 namespace SFA.DAS.RoatpProviderModeration.Application.Provider.Commands.UpdateProviderDescription;
 
-public class UpdateProviderDescriptionCommandHandler : IRequestHandler<UpdateProviderDescriptionCommand, Unit>
+public class UpdateProviderDescriptionCommandHandler : IRequestHandler<UpdateProviderDescriptionCommand>
 {
     private readonly IRoatpV2ApiClient _innerApiClient;
     public UpdateProviderDescriptionCommandHandler(IRoatpV2ApiClient innerApiClient)
@@ -14,7 +14,7 @@ public class UpdateProviderDescriptionCommandHandler : IRequestHandler<UpdatePro
         _innerApiClient = innerApiClient;
     }
 
-    public async Task<Unit> Handle(UpdateProviderDescriptionCommand command, CancellationToken cancellationToken)
+    public async Task Handle(UpdateProviderDescriptionCommand command, CancellationToken cancellationToken)
     {
         var patchOperations = BuildDataPatchFromModel(command.ProviderDescription);
 
@@ -25,7 +25,6 @@ public class UpdateProviderDescriptionCommandHandler : IRequestHandler<UpdatePro
                 patchOperations,
                 cancellationToken);
 
-        return Unit.Value;
     }
 
     private List<PatchOperation> BuildDataPatchFromModel(string providerDescription)

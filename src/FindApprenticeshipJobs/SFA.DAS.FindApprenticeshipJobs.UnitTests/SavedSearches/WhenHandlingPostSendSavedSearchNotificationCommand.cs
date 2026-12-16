@@ -14,6 +14,7 @@ using SFA.DAS.Apim.Shared.Models;
 using SFA.DAS.SharedOuterApi.Types.Models;
 using SFA.DAS.Testing.AutoFixture;
 using System.Net;
+using SFA.DAS.FindApprenticeshipJobs.Domain.Constants;
 using PatchSavedSearch = SFA.DAS.FindApprenticeshipJobs.Domain.Models.PatchSavedSearch;
 
 namespace SFA.DAS.FindApprenticeshipJobs.UnitTests.SavedSearches;
@@ -55,7 +56,7 @@ public class WhenHandlingPostSendSavedSearchNotificationCommand
         notificationService.Verify(x => x.Send(
             It.Is<SendEmailCommand>(c =>
                 c.RecipientsAddress == command.User.Email
-                && c.TemplateId == emailEnvironmentHelper.SavedSearchEmailNotificationTemplateId
+                && c.TemplateId == EmailTemplate.SavedSearchEmailNotificationTemplateId.ToString()
                 && c.Tokens["firstName"] == command.User.FirstName 
                 && c.Tokens["newApprenticeships"] == $"{command.Vacancies.Count.ToString()} new {(command.Vacancies.Count == 1 ? "apprenticeship" : "apprenticeships")}"
                 && c.Tokens["searchAlertDescriptor"] == $"{command.SearchTerm} in {command.Location}"
@@ -101,7 +102,7 @@ public class WhenHandlingPostSendSavedSearchNotificationCommand
         notificationService.Verify(x => x.Send(
             It.Is<SendEmailCommand>(c =>
                 c.RecipientsAddress == command.User.Email
-                && c.TemplateId == emailEnvironmentHelper.SavedSearchEmailNotificationTemplateId
+                && c.TemplateId == EmailTemplate.SavedSearchEmailNotificationTemplateId.ToString()
                 && c.Tokens["firstName"] == command.User.FirstName 
                 && c.Tokens["newApprenticeships"] == $"{command.Vacancies.Count.ToString()} new {(command.Vacancies.Count == 1 ? "apprenticeship" : "apprenticeships")}"
                 && c.Tokens["searchAlertDescriptor"] == $"{command.SearchTerm} in {command.Location}"
