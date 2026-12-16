@@ -28,7 +28,7 @@ public static class ApplicationReviewExtensions
                 Status = source.Status.ToString(),
                 StatusUpdatedDate = source.StatusUpdatedDate,
                 SubmittedDate = source.SubmittedDate,
-                TemporaryReviewStatus = source.TemporaryReviewStatus.ToString(),
+                TemporaryReviewStatus = source.TemporaryReviewStatus?.ToString(),
                 Ukprn = source.Ukprn,
                 VacancyReference = source.VacancyReference,
                 VacancyTitle = source.VacancyTitle,
