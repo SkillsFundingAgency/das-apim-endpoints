@@ -15,6 +15,7 @@ using SFA.DAS.Apim.Shared.AppStart;
 using SFA.DAS.Apim.Shared.Infrastructure.HealthCheck;
 using SFA.DAS.MsaBrokerage.Api.AppStart;
 using SFA.DAS.MsaBrokerage.Configuration;
+using SFA.DAS.MsaBrokerage.Application.Queries.GetApplicants;
 using SFA.DAS.MsaBrokerage.Infrastructure.HealthCheck;
 using SFA.DAS.SharedOuterApi.Types.Infrastructure.HealthCheck;
 
@@ -58,7 +59,6 @@ public class Startup
                 .AddCheck<CoursesApiHealthCheck>(CoursesApiHealthCheck.HealthCheckResultDescription);
         }
 
-        // Course lookups are cached (see CourseService). In-memory locally; Redis elsewhere, as FAA does.
         if (_configuration.IsLocalOrDev())
         {
             services.AddDistributedMemoryCache();
@@ -75,7 +75,7 @@ public class Startup
             });
         }
 
-        services.AddMediatR(c => c.RegisterServicesFromAssembly(typeof(MsaBrokerageConfiguration).Assembly));
+        services.AddMediatR(c => c.RegisterServicesFromAssembly(typeof(GetApplicantsQuery).Assembly));
 
         services.AddServiceRegistration();
 
@@ -143,7 +143,6 @@ public class Startup
         }
         else
         {
-            // HSTS configured to 90 days in ConfigureServices.
             app.UseHsts();
         }
 

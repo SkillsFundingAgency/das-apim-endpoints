@@ -18,7 +18,6 @@ public static class AddConfigurationOptionsExtension
         services.Configure<MsaBrokerageConfiguration>(configuration.GetSection(nameof(MsaBrokerageConfiguration)));
         services.Configure<FindApprenticeshipApiConfiguration>(configuration.GetSection(nameof(FindApprenticeshipApiConfiguration)));
         services.Configure<CoursesApiConfiguration>(configuration.GetSection(nameof(CoursesApiConfiguration)));
-        // Same section name FAA uses for the Recruit (v2) API.
         services.Configure<RecruitApiV2Configuration>(configuration.GetSection("RecruitAltApiConfiguration"));
 
         services.AddSingleton(cfg => cfg.GetService<IOptions<CandidateApiConfiguration>>().Value);

@@ -6,6 +6,7 @@ using SFA.DAS.Apim.Shared.Infrastructure;
 using SFA.DAS.Apim.Shared.Infrastructure.Services;
 using SFA.DAS.Apim.Shared.Interfaces;
 using SFA.DAS.Apim.Shared.Services;
+using SFA.DAS.MsaBrokerage.Services;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
 using SFA.DAS.SharedOuterApi.Types.Services;
@@ -28,5 +29,6 @@ public static class AddServiceRegistrationExtension
 
         services.AddTransient<ICacheStorageService, CacheStorageService>();
         services.AddTransient<ICourseService, CourseService>();
+        services.AddTransient<IVacancyDetailsService, VacancyDetailsService>();
     }
 }
