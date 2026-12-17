@@ -1,7 +1,9 @@
 ﻿using System.Net;
 using AutoFixture.NUnit3;
 using FluentAssertions;
+using FluentAssertions.Execution;
 using Moq;
+using SFA.DAS.AdminRoatp.Application.Commands.CreateProvider;
 using SFA.DAS.AdminRoatp.Application.Commands.PostOrganisation;
 using SFA.DAS.AdminRoatp.Infrastructure;
 using SFA.DAS.AdminRoatp.InnerApi.Models;
@@ -146,7 +148,7 @@ public class PostOrganisationCommandHandlerTests
     [RecursiveMoqInlineAutoData(HttpStatusCode.BadRequest, ProviderType.Main, 0)]
     [RecursiveMoqInlineAutoData(HttpStatusCode.Created, ProviderType.Employer, 0)]
     [RecursiveMoqInlineAutoData(HttpStatusCode.Created, ProviderType.Supporting, 0)]
-    public async Task Handle_CallsCreateProvider(
+    public async Task WhenPostingOrganisation_ThenCreatesProvider(
         HttpStatusCode postOrganisationStatus,
         ProviderType providerType,
         int callsPostProvidersCount,
@@ -175,25 +177,30 @@ public class PostOrganisationCommandHandlerTests
 
         var actualResponse = await sut.Handle(command, cancellationToken);
 
-        actualResponse.Should().Be(response.StatusCode);
-        roatpServiceRestApiClientMock.Verify(api => api.PostOrganisation(It.Is<PostOrganisationRequest>(
-            c => c.Ukprn == command.Ukprn
-                 && c.Ukprn == ukprn
-                 && c.LegalName == command.LegalName
-                 && c.TradingName == command.TradingName
-                 && c.CompanyNumber == command.CompanyNumber
-                 && c.CharityNumber == command.CharityNumber
-                 && c.ProviderType == command.ProviderType
-                 && c.OrganisationTypeId == command.OrganisationTypeId
-                 && c.RequestingUserId == command.RequestingUserDisplayName
-        ), cancellationToken), Times.Once);
+        using (new AssertionScope())
+        {
+            actualResponse.Should().Be(response.StatusCode);
+            roatpServiceRestApiClientMock.Verify(api => api.PostOrganisation(It.Is<PostOrganisationRequest>(
+                c => c.Ukprn == command.Ukprn
+                     && c.Ukprn == ukprn
+                     && c.LegalName == command.LegalName
+                     && c.TradingName == command.TradingName
+                     && c.CompanyNumber == command.CompanyNumber
+                     && c.CharityNumber == command.CharityNumber
+                     && c.ProviderType == command.ProviderType
+                     && c.OrganisationTypeId == command.OrganisationTypeId
+                     && c.RequestingUserId == command.RequestingUserDisplayName
+            ), cancellationToken), Times.Once);
 
-        roatpV2ApiClientMock.Verify(c => c.PostWithResponseCode<int>(It.Is<PostProviderRequest>(
-            c => c.UserId == command.RequestingUserId
-            && c.UserDisplayName == command.RequestingUserDisplayName
-            && c.PostUrl == $"providers?userId={command.RequestingUserId}&userDisplayName={command.RequestingUserDisplayName}"
-        ), true), Times.Exactly(callsPostProvidersCount));
-
+            roatpV2ApiClientMock.Verify(c => c.PostWithResponseCode<int>(It.Is<PostProviderRequest>(
+                c => c.PostUrl == "providers"
+                && ((CreateProviderModel)c.Data).UserId == command.RequestingUserId
+                && ((CreateProviderModel)c.Data).UserDisplayName == command.RequestingUserDisplayName
+                && ((CreateProviderModel)c.Data).Ukprn == command.Ukprn
+                && ((CreateProviderModel)c.Data).LegalName == command.LegalName
+                && ((CreateProviderModel)c.Data).TradingName == command.TradingName
+            ), true), Times.Exactly(callsPostProvidersCount));
+        }
     }
 
     [Test]

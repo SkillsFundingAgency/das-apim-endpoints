@@ -13,7 +13,7 @@ namespace SFA.DAS.RoatpOversight.UnitTests.Commands.CreateProvider;
 public class CreateProviderCommandHandlerTests
 {
     [Test, MoqAutoData]
-    public async Task Handler_WhenProviderDoesNotExist_InvokesCreateApi(
+    public async Task WhenCreatingProvider_AndProviderDoesNotExist_ThenInvokesApiClient(
         [Frozen] Mock<IRoatpV2ApiClient> apiClientMock,
         CreateProviderCommandHandler sut,
         CreateProviderCommand command,
@@ -22,7 +22,7 @@ public class CreateProviderCommandHandlerTests
         apiClientMock.Setup(x => x.GetProvider(command.Ukprn)).ReturnsAsync(new HttpResponseMessage
         { StatusCode = HttpStatusCode.BadRequest });
 
-        apiClientMock.Setup(c => c.CreateProvider(command.UserId, command.UserDisplayName, command, cancellationToken))
+        apiClientMock.Setup(c => c.CreateProvider(command, cancellationToken))
             .ReturnsAsync(new HttpResponseMessage { StatusCode = HttpStatusCode.Created, Version = new Version() });
 
         apiClientMock.Setup(c => c.AddCourseTypes(command.Ukprn, It.IsAny<AddCourseTypesModel>(), cancellationToken))
@@ -30,11 +30,11 @@ public class CreateProviderCommandHandlerTests
 
         await sut.Handle(command, cancellationToken);
 
-        apiClientMock.Verify(c => c.CreateProvider(command.UserId, command.UserDisplayName, command, cancellationToken), Times.Once);
+        apiClientMock.Verify(c => c.CreateProvider(command, cancellationToken), Times.Once);
     }
 
     [Test, MoqAutoData]
-    public async Task Handler_WhenProviderExists_DoesNotInvokeCreateApi(
+    public async Task WhenCreatingProvider_AndProviderExists_ThenDoesNotInvokeApiClient(
         [Frozen] Mock<IRoatpV2ApiClient> apiClientMock,
         CreateProviderCommandHandler sut,
         CreateProviderCommand command,
@@ -45,11 +45,11 @@ public class CreateProviderCommandHandlerTests
 
         await sut.Handle(command, cancellationToken);
 
-        apiClientMock.Verify(c => c.CreateProvider(command.UserId, command.UserDisplayName, command, cancellationToken), Times.Never);
+        apiClientMock.Verify(c => c.CreateProvider(command, cancellationToken), Times.Never);
     }
 
     [Test, MoqAutoData]
-    public async Task Handler_UnexpectedApiResponse_ThrowsInvalidOperation(
+    public async Task WhenCreatingProvider_AndApiReturnsError_ThenThrowsInvalidOperationException(
         [Frozen] Mock<IRoatpV2ApiClient> apiClientMock,
         CreateProviderCommandHandler sut,
         CreateProviderCommand command,
@@ -58,7 +58,7 @@ public class CreateProviderCommandHandlerTests
         apiClientMock.Setup(x => x.GetProvider(command.Ukprn)).ReturnsAsync(new HttpResponseMessage
         { StatusCode = HttpStatusCode.BadRequest });
 
-        apiClientMock.Setup(c => c.CreateProvider(command.UserId, command.UserDisplayName, command, cancellationToken))
+        apiClientMock.Setup(c => c.CreateProvider(command, cancellationToken))
             .ReturnsAsync(new HttpResponseMessage { StatusCode = HttpStatusCode.BadRequest, Version = new Version() });
 
 
@@ -68,7 +68,7 @@ public class CreateProviderCommandHandlerTests
     }
 
     [Test, MoqAutoData]
-    public async Task Handler_WhenProviderAdded_ThenAddsApprenticeshipCourseType(
+    public async Task WhenCreatingProvider_AndProviderDoesNotExist_ThenAddsApprenticeshipCourseType(
         [Frozen] Mock<IRoatpV2ApiClient> apiClientMock,
         CreateProviderCommandHandler sut,
         CreateProviderCommand command,
@@ -77,7 +77,7 @@ public class CreateProviderCommandHandlerTests
         apiClientMock.Setup(x => x.GetProvider(command.Ukprn)).ReturnsAsync(new HttpResponseMessage
         { StatusCode = HttpStatusCode.BadRequest });
 
-        apiClientMock.Setup(c => c.CreateProvider(command.UserId, command.UserDisplayName, command, cancellationToken))
+        apiClientMock.Setup(c => c.CreateProvider(command, cancellationToken))
             .ReturnsAsync(new HttpResponseMessage { StatusCode = HttpStatusCode.Created, Version = new Version() });
 
         apiClientMock.Setup(c => c.AddCourseTypes(command.Ukprn, It.IsAny<AddCourseTypesModel>(), cancellationToken))
@@ -89,7 +89,7 @@ public class CreateProviderCommandHandlerTests
     }
 
     [Test, MoqAutoData]
-    public async Task Handler_WhenAddCourseTypesIsNotSuccessful_ThenThrowsException(
+    public async Task WhenCreatingProvider_AndAddCourseTypesIsNotSuccessful_ThenThrowsHttpRequestException(
         [Frozen] Mock<IRoatpV2ApiClient> apiClientMock,
         CreateProviderCommandHandler sut,
         CreateProviderCommand command,
@@ -105,7 +105,7 @@ public class CreateProviderCommandHandlerTests
         apiClientMock.Setup(x => x.GetProvider(command.Ukprn)).ReturnsAsync(new HttpResponseMessage
         { StatusCode = HttpStatusCode.BadRequest });
 
-        apiClientMock.Setup(c => c.CreateProvider(command.UserId, command.UserDisplayName, command, cancellationToken))
+        apiClientMock.Setup(c => c.CreateProvider(command, cancellationToken))
             .ReturnsAsync(new HttpResponseMessage { StatusCode = HttpStatusCode.Created, Version = new Version() });
 
         apiClientMock.Setup(c => c.AddCourseTypes(command.Ukprn, addCourseTypesCommand, cancellationToken))

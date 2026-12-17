@@ -1,5 +1,6 @@
 ﻿using System.Net;
 using AutoFixture.NUnit3;
+using FluentAssertions.Execution;
 using Microsoft.AspNetCore.JsonPatch;
 using Moq;
 using SFA.DAS.AdminRoatp.Application.Commands.CreateProvider;
@@ -77,7 +78,7 @@ public class PatchOrganisationCommandHandlerTests
     }
 
     [Test, MoqInlineAutoData]
-    public async Task Handle_CallsApiClientPatchOrganisation_ChangingProviderTypeToMain(
+    public async Task WhenPatchingOrganisation_AndProviderTypeChangesToMain_ThenCreatesProvider(
         [Frozen] Mock<IRoatpServiceRestApiClient> roatpServiceRestApiClientMock,
         [Frozen] Mock<IRoatpCourseManagementApiClient<RoatpV2ApiConfiguration>> roatpV2ApiClientMock,
         [Frozen] Mock<IRoatpServiceApiClient<RoatpConfiguration>> roatpServiceApiClientMock,
@@ -107,16 +108,18 @@ public class PatchOrganisationCommandHandlerTests
 
         await sut.Handle(command, cancellationToken);
 
-        roatpServiceRestApiClientMock.Verify(api => api.PatchOrganisation(ukprn, userName, patchDoc, cancellationToken), Times.Once);
-        roatpServiceApiClientMock.Verify(api => api.GetWithResponseCode<OrganisationResponse>(It.Is<GetOrganisationRequest>(x => x.Ukprn == ukprn)), Times.Once);
-        roatpV2ApiClientMock.Verify(api => api.PostWithResponseCode<int>(It.Is<PostProviderRequest>(
-            x => ((CreateProviderModel)x.Data).Ukprn == ukprn
-                 && ((CreateProviderModel)x.Data).LegalName == organisationResponse.LegalName
-                 && ((CreateProviderModel)x.Data).TradingName == organisationResponse.TradingName
-                 && ((CreateProviderModel)x.Data).UserId == userId
-                 && ((CreateProviderModel)x.Data).UserDisplayName == userName
-                 && x.UserDisplayName == userName
-                 && x.UserId == userId
-            ), true), Times.Once);
+        using (new AssertionScope())
+        {
+            roatpServiceRestApiClientMock.Verify(api => api.PatchOrganisation(ukprn, userName, patchDoc, cancellationToken), Times.Once);
+            roatpServiceApiClientMock.Verify(api => api.GetWithResponseCode<OrganisationResponse>(It.Is<GetOrganisationRequest>(x => x.Ukprn == ukprn)), Times.Once);
+            roatpV2ApiClientMock.Verify(api => api.PostWithResponseCode<int>(It.Is<PostProviderRequest>(
+                x => x.PostUrl == "providers"
+                     && ((CreateProviderModel)x.Data).Ukprn == ukprn
+                     && ((CreateProviderModel)x.Data).LegalName == organisationResponse.LegalName
+                     && ((CreateProviderModel)x.Data).TradingName == organisationResponse.TradingName
+                     && ((CreateProviderModel)x.Data).UserId == userId
+                     && ((CreateProviderModel)x.Data).UserDisplayName == userName
+                ), true), Times.Once);
+        }
     }
 }
