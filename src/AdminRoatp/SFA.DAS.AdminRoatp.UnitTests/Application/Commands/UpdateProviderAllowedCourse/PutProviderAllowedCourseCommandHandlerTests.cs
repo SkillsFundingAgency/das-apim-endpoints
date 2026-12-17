@@ -1,4 +1,4 @@
-﻿using AutoFixture.NUnit3;
+using AutoFixture.NUnit4;
 using Moq;
 using SFA.DAS.AdminRoatp.Application.Commands.UpdateProviderAllowedCourse;
 using SFA.DAS.AdminRoatp.InnerApi.Models;
