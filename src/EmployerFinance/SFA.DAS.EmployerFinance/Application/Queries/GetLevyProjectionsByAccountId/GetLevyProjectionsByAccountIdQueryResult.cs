@@ -13,4 +13,5 @@ public sealed record GetLevyProjectionsByAccountIdQueryResult
     public DateTime? DateEstimateEntersCoinvestment { get; set; }
     public LevyProjectionsSummary Summary { get; set; }
     public List<MonthlyFundingBreakdown> Projections { get; init; } = [];
+    public DateTime UpdatedDate { get; set; }
 }
