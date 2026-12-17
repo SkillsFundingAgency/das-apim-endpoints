@@ -1,26 +1,24 @@
-﻿using System.Threading;
+﻿using System.Net.Http;
+using System.Threading;
 using System.Threading.Tasks;
 using MediatR;
-using SFA.DAS.RoatpCourseManagement.InnerApi.Requests;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
+using SFA.DAS.RoatpCourseManagement.Infrastructure;
 
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
+namespace SFA.DAS.RoatpCourseManagement.Application.Standards.Commands.DeleteProviderCourse;
 
-namespace SFA.DAS.RoatpCourseManagement.Application.Standards.Commands.DeleteProviderCourse
+public class DeleteProviderCourseCommandHandler(IRoatpCMApiRestClient _roatpCmApiRestClient) : IRequestHandler<DeleteProviderCourseCommand, Unit>
 {
-    public class DeleteProviderCourseCommandHandler : IRequestHandler<DeleteProviderCourseCommand, Unit>
+    public async Task<Unit> Handle(DeleteProviderCourseCommand request, CancellationToken cancellationToken)
     {
-        private readonly IRoatpCourseManagementApiClient<RoatpV2ApiConfiguration> _innerApiClient;
+        using HttpResponseMessage response = await _roatpCmApiRestClient.DeleteProviderCourse(
+            request.Ukprn,
+            request.LarsCode,
+            request.UserId,
+            request.UserDisplayName,
+            cancellationToken);
 
-        public DeleteProviderCourseCommandHandler(IRoatpCourseManagementApiClient<RoatpV2ApiConfiguration> innerApiClient)
-        {
-            _innerApiClient = innerApiClient;
-        }
+        response.EnsureSuccessStatusCode();
 
-        public async Task<Unit> Handle(DeleteProviderCourseCommand request, CancellationToken cancellationToken)
-        {
-            await _innerApiClient.Delete((DeleteProviderCourseRequest)request);
-            return Unit.Value;
-        }
+        return Unit.Value;
     }
 }
