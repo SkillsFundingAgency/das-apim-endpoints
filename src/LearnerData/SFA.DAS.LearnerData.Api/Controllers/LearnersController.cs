@@ -2,6 +2,7 @@
 using SFA.DAS.LearnerData.Application.CreateLearner;
 using SFA.DAS.LearnerData.Application.Fm36;
 using SFA.DAS.LearnerData.Application.GetLearners;
+using SFA.DAS.LearnerData.Application.SyncOptedOutProviders;
 using SFA.DAS.LearnerData.Application.RemoveLearner;
 using SFA.DAS.LearnerData.Application.UpdateLearner;
 using SFA.DAS.LearnerData.Extensions;
@@ -149,6 +150,30 @@ public class LearnersController(
         catch (Exception e)
         {
             logger.LogError(e, $"Internal error occurred when removing learner {learnerKey}");
+            return new StatusCodeResult((int)HttpStatusCode.InternalServerError);
+        }
+    }
+
+    /// <summary>
+    /// FLP-2287 option 2 spike: finds providers that have earnings but are no longer in the opt-in configuration, removes their future
+    /// earnings from a cut-off date (telling Payments), keeps earlier ones and moves them to SLD funding. Returns the ukprns that were synced.
+    /// TODO (FLP-2287): this is an admin operation on an SLD-facing API. Decide how it is secured/exposed before this goes beyond a spike.
+    /// </summary>
+    [HttpPost]
+    [Route("/providers/opt-out/sync")]
+    public async Task<IActionResult> SyncOptedOutProviders()
+    {
+        logger.LogInformation("SyncOptedOutProviders");
+
+        try
+        {
+            var synced = await mediator.Send(new SyncOptedOutProvidersCommand());
+
+            return Ok(synced);
+        }
+        catch (Exception e)
+        {
+            logger.LogError(e, "Internal error occurred when syncing opted out providers");
             return new StatusCodeResult((int)HttpStatusCode.InternalServerError);
         }
     }
