@@ -108,6 +108,45 @@ Scenario: New subsequent apprenticeship is sent to Approvals (via LearnerData)
 	When the learner is updated
 	Then a LearnerDataEvent is published
 
+Scenario: Learner paid via our earnings calc is sent to Approvals as on-service payments
+	Given there is a learner
+	And the learner submits an OnProgramme item for a subsequent apprenticeship
+	And that apprenticeship is not yet approved
+	And Learning reports the learner as paid through our earnings calc
+	When the learner is updated
+	Then a LearnerDataEvent is published
+	And the LearnerDataEvent says the learner is paid through our earnings calc
+
+Scenario: Withdrawn learner paid via our earnings calc is sent to Approvals with the withdrawal date
+	Given there is a learner
+	And the learner submits an OnProgramme item for a subsequent apprenticeship
+	And that apprenticeship is not yet approved
+	And that apprenticeship was withdrawn on 2026-03-01
+	And Learning reports the learner as paid through our earnings calc
+	When the learner is updated
+	Then the LearnerDataEvent says the learner is paid through our earnings calc
+	And the LearnerDataEvent has a WithdrawalDate of 2026-03-01
+
+Scenario: Completed learner paid via our earnings calc is sent to Approvals with the completion date
+	Given there is a learner
+	And the learner submits an OnProgramme item for a subsequent apprenticeship
+	And that apprenticeship is not yet approved
+	And that apprenticeship was completed on 2026-07-31
+	And Learning reports the learner as paid through our earnings calc
+	When the learner is updated
+	Then the LearnerDataEvent says the learner is paid through our earnings calc
+	And the LearnerDataEvent has a CompletionDate of 2026-07-31
+
+Scenario: Learner not paid via our earnings calc is sent to Approvals without on-service payments
+	Given there is a learner
+	And the learner submits an OnProgramme item for a subsequent apprenticeship
+	And that apprenticeship is not yet approved
+	And that apprenticeship was withdrawn on 2026-03-01
+	And Learning reports the learner as not paid through our earnings calc
+	When the learner is updated
+	Then the LearnerDataEvent says the learner is not paid through our earnings calc
+	And the LearnerDataEvent has no WithdrawalDate or CompletionDate
+
 Scenario: LearnerRef is passed through to the learning domain
 	Given there is a learner
 	And the CompletionDate passed is different to the value in the learners domain

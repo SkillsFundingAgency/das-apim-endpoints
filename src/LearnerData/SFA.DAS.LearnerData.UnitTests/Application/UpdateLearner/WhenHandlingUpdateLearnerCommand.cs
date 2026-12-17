@@ -137,7 +137,7 @@ public class WhenHandlingUpdateLearnerCommand
 
         var evt = _fixture.Create<LearnerDataEvent>();
         _learnerDataEventMapper
-            .Setup(x => x.Build(command.Ukprn, command.UpdateLearnerRequest.Learner, onProgramme, LearningType.Apprenticeship, command.CorrelationId, command.ReceivedOn, command.UpdateLearnerRequest.ConsumerReference))
+            .Setup(x => x.Build(command.Ukprn, command.UpdateLearnerRequest.Learner, onProgramme, onProgramme, LearningType.Apprenticeship, command.CorrelationId, command.ReceivedOn, command.UpdateLearnerRequest.ConsumerReference, null, false))
             .Returns(evt);
 
         // Act
@@ -684,7 +684,7 @@ public class WhenHandlingUpdateLearnerCommand
 
         var evt = _fixture.Create<LearnerDataEvent>();
         _learnerDataEventMapper
-            .Setup(x => x.Build(command.Ukprn, command.UpdateLearnerRequest.Learner, onProgramme, LearningType.Apprenticeship, command.CorrelationId, command.ReceivedOn, command.UpdateLearnerRequest.ConsumerReference))
+            .Setup(x => x.Build(command.Ukprn, command.UpdateLearnerRequest.Learner, onProgramme, onProgramme, LearningType.Apprenticeship, command.CorrelationId, command.ReceivedOn, command.UpdateLearnerRequest.ConsumerReference, Guid.Empty, false))
             .Returns(evt);
 
         // Act
@@ -734,7 +734,7 @@ public class WhenHandlingUpdateLearnerCommand
 
         var evt = _fixture.Create<LearnerDataEvent>();
         _learnerDataEventMapper
-            .Setup(x => x.Build(command.Ukprn, command.UpdateLearnerRequest.Learner, earlierOnProgramme, LearningType.Apprenticeship, command.CorrelationId, command.ReceivedOn, command.UpdateLearnerRequest.ConsumerReference))
+            .Setup(x => x.Build(command.Ukprn, command.UpdateLearnerRequest.Learner, earlierOnProgramme, laterOnProgramme, LearningType.Apprenticeship, command.CorrelationId, command.ReceivedOn, command.UpdateLearnerRequest.ConsumerReference, Guid.Empty, false))
             .Returns(evt);
 
         // Act
@@ -798,7 +798,7 @@ public class WhenHandlingUpdateLearnerCommand
 
         var evt = _fixture.Create<LearnerDataEvent>();
         _learnerDataEventMapper
-            .Setup(x => x.Build(command.Ukprn, command.UpdateLearnerRequest.Learner, newOnProgramme, LearningType.Apprenticeship, command.CorrelationId, command.ReceivedOn, command.UpdateLearnerRequest.ConsumerReference))
+            .Setup(x => x.Build(command.Ukprn, command.UpdateLearnerRequest.Learner, newOnProgramme, newOnProgramme, LearningType.Apprenticeship, command.CorrelationId, command.ReceivedOn, command.UpdateLearnerRequest.ConsumerReference, null, false))
             .Returns(evt);
 
         // Act
@@ -807,6 +807,100 @@ public class WhenHandlingUpdateLearnerCommand
         // Assert - only the genuinely new (StandardCode, AgreementId) combination gets published
         _messageSession.Verify(x => x.Publish(evt, It.IsAny<PublishOptions>()), Times.Once);
         _courseService.Verify(x => x.GetStandardDetailsById("1"), Times.Never);
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task Then_The_LearnerDataEvent_Carries_The_LearningKey_And_Whether_The_Learner_Is_Paid_Through_Our_Calc(bool isPaidByDas)
+    {
+        // Arrange
+        var onProgramme = BuildOnProgramme(standardCode: 1, agreementId: "A1", startDate: new DateTime(2025, 9, 1));
+        var command = BuildCommand(onProgramme);
+        var learningResponse = new UpdateLearnerApiPutResponse { LearningKey = Guid.NewGuid(), IsPaidByDas = isPaidByDas };
+        MockLearningApiResponse(_learningApiClient, learningResponse, HttpStatusCode.OK);
+        MockLearningPutRequestBuilder(command);
+
+        _approvedApprenticeshipExistsChecker
+            .Setup(x => x.Exists(It.IsAny<long>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<DateTime>()))
+            .ReturnsAsync(false);
+
+        _courseService.Setup(x => x.GetStandardDetailsById("1"))
+            .ReturnsAsync(new StandardDetailResponse { ApprenticeshipType = "Apprenticeship" });
+
+        var evt = _fixture.Create<LearnerDataEvent>();
+        _learnerDataEventMapper
+            .Setup(x => x.Build(command.Ukprn, command.UpdateLearnerRequest.Learner, onProgramme, onProgramme, LearningType.Apprenticeship, command.CorrelationId, command.ReceivedOn, command.UpdateLearnerRequest.ConsumerReference, learningResponse.LearningKey, isPaidByDas))
+            .Returns(evt);
+
+        // Act
+        await _sut.Handle(command, CancellationToken.None);
+
+        // Assert
+        _messageSession.Verify(x => x.Publish(evt, It.IsAny<PublishOptions>()), Times.Once);
+    }
+
+    [Test]
+    public async Task Then_A_Subsequent_Apprenticeship_Is_Not_Sent_As_Paid_Through_Our_Calc()
+    {
+        // Arrange - the Learning PUT is for the first apprenticeship, which Learning says is paid by DAS
+        var approvedOnProgramme = BuildOnProgramme(standardCode: 1, agreementId: "A1", startDate: new DateTime(2025, 9, 1));
+        var newOnProgramme = BuildOnProgramme(standardCode: 2, agreementId: "A2", startDate: new DateTime(2026, 1, 1));
+        var command = BuildCommand(approvedOnProgramme, newOnProgramme);
+        MockLearningApiResponse(_learningApiClient, new UpdateLearnerApiPutResponse { LearningKey = Guid.NewGuid(), IsPaidByDas = true }, HttpStatusCode.OK);
+        MockLearningPutRequestBuilder(command);
+
+        _approvedApprenticeshipExistsChecker
+            .Setup(x => x.Exists(command.Ukprn, command.UpdateLearnerRequest.Learner.Uln.ToString(), 1, new DateTime(2025, 9, 1)))
+            .ReturnsAsync(true);
+        _approvedApprenticeshipExistsChecker
+            .Setup(x => x.Exists(command.Ukprn, command.UpdateLearnerRequest.Learner.Uln.ToString(), 2, new DateTime(2026, 1, 1)))
+            .ReturnsAsync(false);
+
+        _courseService.Setup(x => x.GetStandardDetailsById("2"))
+            .ReturnsAsync(new StandardDetailResponse { ApprenticeshipType = "Apprenticeship" });
+
+        var evt = _fixture.Create<LearnerDataEvent>();
+        _learnerDataEventMapper
+            .Setup(x => x.Build(command.Ukprn, command.UpdateLearnerRequest.Learner, newOnProgramme, newOnProgramme, LearningType.Apprenticeship, command.CorrelationId, command.ReceivedOn, command.UpdateLearnerRequest.ConsumerReference, null, false))
+            .Returns(evt);
+
+        // Act
+        await _sut.Handle(command, CancellationToken.None);
+
+        // Assert
+        _messageSession.Verify(x => x.Publish(evt, It.IsAny<PublishOptions>()), Times.Once);
+    }
+
+    [Test]
+    public async Task Then_The_LearnerDataEvent_Is_Built_With_The_Latest_OnProgramme_After_A_Break_In_Learning()
+    {
+        // Arrange - the BiL return item is the one that carries the withdrawal
+        var earlierOnProgramme = BuildOnProgramme(standardCode: 1, agreementId: "A1", startDate: new DateTime(2025, 9, 1));
+        var laterOnProgramme = BuildOnProgramme(standardCode: 1, agreementId: "A1", startDate: new DateTime(2026, 1, 1));
+        laterOnProgramme.WithdrawalDate = new DateTime(2026, 3, 1);
+        // supplied out of order to prove the latest is picked by start date
+        var command = BuildCommand(laterOnProgramme, earlierOnProgramme);
+        var learningResponse = new UpdateLearnerApiPutResponse { LearningKey = Guid.NewGuid(), IsPaidByDas = true };
+        MockLearningApiResponse(_learningApiClient, learningResponse, HttpStatusCode.OK);
+        MockLearningPutRequestBuilder(command);
+
+        _approvedApprenticeshipExistsChecker
+            .Setup(x => x.Exists(It.IsAny<long>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<DateTime>()))
+            .ReturnsAsync(false);
+
+        _courseService.Setup(x => x.GetStandardDetailsById("1"))
+            .ReturnsAsync(new StandardDetailResponse { ApprenticeshipType = "Apprenticeship" });
+
+        var evt = _fixture.Create<LearnerDataEvent>();
+        _learnerDataEventMapper
+            .Setup(x => x.Build(command.Ukprn, command.UpdateLearnerRequest.Learner, earlierOnProgramme, laterOnProgramme, LearningType.Apprenticeship, command.CorrelationId, command.ReceivedOn, command.UpdateLearnerRequest.ConsumerReference, learningResponse.LearningKey, true))
+            .Returns(evt);
+
+        // Act
+        await _sut.Handle(command, CancellationToken.None);
+
+        // Assert
+        _messageSession.Verify(x => x.Publish(evt, It.IsAny<PublishOptions>()), Times.Once);
     }
 
     [Test]
