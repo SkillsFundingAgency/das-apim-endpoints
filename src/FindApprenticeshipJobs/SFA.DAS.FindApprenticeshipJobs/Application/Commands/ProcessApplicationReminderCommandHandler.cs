@@ -46,7 +46,7 @@ public class ProcessApplicationReminderCommandHandler(
         };
 
         foreach (var email in candidates.Candidates.Select(candidate => new SendSubmitApplicationEmailReminderTemplate(
-                     helper.ApplicationReminderEmailTemplateId,
+                     EmailTemplate.ApplicationReminderEmailTemplateId,
                      candidate.Candidate.Email,
                      candidate.Candidate.FirstName,
                      request.DaysUntilClosing,

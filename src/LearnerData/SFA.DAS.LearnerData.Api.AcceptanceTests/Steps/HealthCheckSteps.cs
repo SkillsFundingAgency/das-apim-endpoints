@@ -1,6 +1,7 @@
 ﻿using System.Net;
 using FluentAssertions;
 using TechTalk.SpecFlow;
+using SFA.DAS.LearnerData.Api.AcceptanceTests.Bindings;
 using WireMock.RequestBuilders;
 using WireMock.ResponseBuilders;
 
@@ -64,6 +65,22 @@ public class HealthCheckSteps(TestContext context)
                 Response.Create()
                     .WithStatusCode(status)
             );
+    }
+
+    [Given(@"the SLD Data Api status is (.*)")]
+    public void GivenTheSldDataApiIs(HttpStatusCode status)
+    {
+        var response = Response.Create().WithStatusCode(status);
+        if (status == HttpStatusCode.OK)
+        {
+            response = response.WithBodyAsJson(InnerApis.DefaultEnglishAndMathsValue);
+        }
+
+        context.SldDataApi.MockServer
+            .Given(
+                Request.Create().WithPath("/api/v1.0/lars/get-em-value/60346498/2025-05-01")
+                    .UsingGet())
+            .RespondWith(response);
     }
 
     [When(@"I request the service status")]
