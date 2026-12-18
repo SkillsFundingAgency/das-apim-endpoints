@@ -1,8 +1,8 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using SFA.DAS.FindAnApprenticeship.Api.Models.Applications;
-using SFA.DAS.FindAnApprenticeship.Application.Commands.Apply.PatchApplication;
 using System.Threading;
+using SFA.DAS.FindAnApprenticeship.Application.Commands.Apply.PatchApplicationWorkHistory;
 
 namespace SFA.DAS.FindAnApprenticeship.Api.UnitTests.Controllers.ApplicationController
 {

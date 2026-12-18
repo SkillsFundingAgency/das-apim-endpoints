@@ -7,18 +7,11 @@ using SFA.DAS.SharedOuterApi.Types.Configuration;
 
 using SFA.DAS.Apim.Shared.Infrastructure;
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using SFA.DAS.Apim.Shared.Interfaces;
 
 namespace SFA.DAS.FindAnApprenticeship.Application.Commands.Users.DateOfBirth;
-public class UpsertDateOfBirthCommandHandler : IRequestHandler<UpsertDateOfBirthCommand, Unit>
+public class UpsertDateOfBirthCommandHandler(ICandidateApiClient<CandidateApiConfiguration> candidateApiClient)
+    : IRequestHandler<UpsertDateOfBirthCommand, Unit>
 {
-    private readonly ICandidateApiClient<CandidateApiConfiguration> _candidateApiClient;
-
-    public UpsertDateOfBirthCommandHandler(ICandidateApiClient<CandidateApiConfiguration> candidateApiClient)
-    {
-        _candidateApiClient = candidateApiClient;
-    }
-
     public async Task<Unit> Handle(UpsertDateOfBirthCommand command, CancellationToken cancellationToken)
     {
         var putData = new PutCandidateApiRequestData
@@ -29,7 +22,7 @@ public class UpsertDateOfBirthCommandHandler : IRequestHandler<UpsertDateOfBirth
 
         var putRequest = new PutCandidateApiRequest(command.CandidateId, putData);
 
-        var response = await _candidateApiClient.PutWithResponseCode<NullResponse>(putRequest);
+        var response = await candidateApiClient.PutWithResponseCode<NullResponse>(putRequest);
 
         if ((int)response.StatusCode > 300)
         {
