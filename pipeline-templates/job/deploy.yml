@@ -124,13 +124,3 @@ jobs:
               -Verbose
             azurePowerShellVersion: LatestVersion
             pwsh: true
-        # The shared Swagger import replaces the API policy on each deployment.
-        - ${{ if eq(parameters.DeploymentName, 'Deploy_Approvals') }}:
-          - task: AzurePowerShell@5
-            displayName: Apply Approvals response headers
-            inputs:
-              azureSubscription: ${{ parameters.ServiceConnection }}
-              ScriptPath: '$(Pipeline.Workspace)/ApimEndpointsArtifacts/azure/Set-ApprovalsResponseHeaders.ps1'
-              ScriptArguments: '-ApimResourceGroup "$(ApimResourceGroup)" -InstanceName "$(InstanceName)"'
-              azurePowerShellVersion: LatestVersion
-              pwsh: true

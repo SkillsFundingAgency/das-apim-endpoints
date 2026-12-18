@@ -1,6 +1,8 @@
+using System;
 using System.Collections.Generic;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
+using Microsoft.ApplicationInsights.AspNetCore.Extensions;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Authorization;
@@ -34,6 +36,11 @@ namespace SFA.DAS.Approvals.Api
         public void ConfigureServices(IServiceCollection services)
         {
             services.AddSingleton(_env);
+            services.AddHsts(options =>
+            {
+                options.MaxAge = TimeSpan.FromDays(365);
+                options.IncludeSubDomains = true;
+            });
 
             services.AddConfigurationOptions(_configuration);
 
@@ -85,6 +92,8 @@ namespace SFA.DAS.Approvals.Api
             });
 
             services.AddOpenTelemetryRegistration(_configuration["APPLICATIONINSIGHTS_CONNECTION_STRING"]);
+            services.Configure<ApplicationInsightsServiceOptions>(options =>
+                options.RequestCollectionOptions.InjectResponseHeaders = false);
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
@@ -94,6 +103,10 @@ namespace SFA.DAS.Approvals.Api
             {
                 app.UseDeveloperExceptionPage();
             }
+            else
+            {
+                app.UseHsts();
+            }
 
             app.UseMiddleware<SecurityHeadersMiddleware>();
 
@@ -101,10 +114,15 @@ namespace SFA.DAS.Approvals.Api
             {
                 context.Response.OnStarting(() =>
                 {
-                    if (context.Response.Headers.ContainsKey("X-Powered-By"))
-                    {
-                        context.Response.Headers.Remove("X-Powered-By");
-                    }
+                    var headers = context.Response.Headers;
+                    headers.Remove("X-Powered-By");
+                    headers.Remove("Request-Context");
+                    headers["Referrer-Policy"] = "no-referrer";
+                    headers["Permissions-Policy"] = "geolocation=(), microphone=(), camera=()";
+                    headers.ContentSecurityPolicy = context.Request.Path.Equals("/index.html")
+                        ? "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'"
+                        : "default-src 'none'; frame-ancestors 'none'";
+
                     return Task.CompletedTask;
                 });
                 await next();
