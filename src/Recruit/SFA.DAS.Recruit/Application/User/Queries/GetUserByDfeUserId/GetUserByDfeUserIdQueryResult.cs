@@ -1,5 +1,5 @@
-using SFA.DAS.Recruit.InnerApi.Responses;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 
 namespace SFA.DAS.Recruit.Application.User.Queries.GetUserByDfeUserId;
 
-public record GetUserByDfeUserIdQueryResult(GetUserResponse User);
+public record GetUserByDfeUserIdQueryResult(RecruitUser User);

@@ -1,4 +1,4 @@
-﻿using SFA.DAS.Recruit.InnerApi.Responses;
+﻿using SFA.DAS.Recruit.Contracts.ApiResponses;
 
 namespace SFA.DAS.Recruit.Application.Queries.GetDashboardByAccountId;
 
@@ -23,7 +23,7 @@ public record GetDashboardByAccountIdQueryResult
 
 
     public static GetDashboardByAccountIdQueryResult FromResponses(
-        GetEmployerDashboardApiResponse source)
+        EmployerDashboardModel source)
     {
         return new GetDashboardByAccountIdQueryResult
         {
@@ -40,9 +40,10 @@ public record GetDashboardByAccountIdQueryResult
             ReferredVacanciesCount = source.ReferredVacanciesCount,
             LiveVacanciesCount = source.LiveVacanciesCount,
             SubmittedVacanciesCount = source.SubmittedVacanciesCount,
-            ClosingSoonVacanciesCount = source.ClosingSoonVacanciesCount,
-            ClosingSoonWithNoApplications = source.ClosingSoonWithNoApplications,
             ArchivedVacanciesCount = source.ArchivedVacanciesCount,
+            // currently not used
+            ClosingSoonVacanciesCount = 0,
+            ClosingSoonWithNoApplications = 0,
         };
     }
 }
