@@ -1,6 +1,5 @@
 ﻿using SFA.DAS.FindAnApprenticeship.Domain;
-using SFA.DAS.FindAnApprenticeship.Domain.Models;
-using SFA.DAS.FindAnApprenticeship.InnerApi.RecruitApi.Responses;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 
 namespace SFA.DAS.FindAnApprenticeship.UnitTests.Domain;
 
@@ -47,7 +46,7 @@ public class WageExtensionsTests
             DurationUnit = (DurationUnit)durationUnit,
             FixedWageYearlyAmount = amount,
             WageType = (WageType)wageType,
-            WeeklyHours = (decimal?)weeklyHours,
+            WeeklyHours = weeklyHours,
         };
 
         // act

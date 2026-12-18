@@ -2,13 +2,8 @@
 
 namespace SFA.DAS.FindAnApprenticeship.Application.Queries.GetGeoPoint
 {
-    public class GetGeoPointQuery : IRequest<GetGeoPointQueryResult>
+    public class GetGeoPointQuery(string postcode) : IRequest<GetGeoPointQueryResult>
     {
-        public string Postcode { get; }
-        
-        public GetGeoPointQuery(string postcode)
-        {
-            Postcode = postcode;
-        }
+        public string Postcode { get; } = postcode;
     }
 }
