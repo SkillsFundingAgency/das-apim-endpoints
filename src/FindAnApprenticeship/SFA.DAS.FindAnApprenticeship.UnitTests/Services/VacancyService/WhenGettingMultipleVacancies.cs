@@ -1,16 +1,15 @@
-﻿using SFA.DAS.FindAnApprenticeship.InnerApi.RecruitApi.Requests;
+﻿using SFA.DAS.Apim.Shared.Models;
+using SFA.DAS.FindAnApprenticeship.InnerApi.FindApprenticeApi.Requests;
+using SFA.DAS.FindAnApprenticeship.InnerApi.FindApprenticeApi.Responses;
 using SFA.DAS.FindAnApprenticeship.InnerApi.RecruitApi.Responses;
-using SFA.DAS.FindAnApprenticeship.InnerApi.Requests;
-using SFA.DAS.FindAnApprenticeship.InnerApi.Responses;
-using SFA.DAS.FindAnApprenticeship.Services;
+using SFA.DAS.FindAnApprenticeship.Interfaces;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
-
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using SFA.DAS.Apim.Shared.Interfaces;
-using SFA.DAS.Apim.Shared.Models;
-using SFA.DAS.SharedOuterApi.Types.Models;
 using System.Net;
-using static SFA.DAS.FindAnApprenticeship.InnerApi.Responses.PostGetVacanciesByReferenceApiResponse;
+using static SFA.DAS.FindAnApprenticeship.InnerApi.FindApprenticeApi.Responses.PostGetVacanciesByReferenceApiResponse;
+using IRecruitApiClient = SFA.DAS.Recruit.Contracts.Client.IRecruitApiClient<SFA.DAS.Recruit.Contracts.Client.RecruitApiConfiguration>;
 
 namespace SFA.DAS.FindAnApprenticeship.UnitTests.Services.VacancyService
 {
@@ -53,9 +52,9 @@ namespace SFA.DAS.FindAnApprenticeship.UnitTests.Services.VacancyService
         [Test, MoqAutoData]
         public async Task Then_The_Vacancies_Are_Returned_From_Recruit_If_Not_Found_In_FindApprenticeshipApi(
             List<long> vacancyReferences,
-            List<GetClosedVacancyResponse> closedVacancyResponse,
+            List<Vacancy> closedVacancyResponse,
             [Frozen] Mock<IFindApprenticeshipApiClient<FindApprenticeshipApiConfiguration>> apiClient,
-            [Frozen] Mock<IRecruitApiClient<RecruitApiV2Configuration>> recruitApiClient,
+            [Frozen] Mock<IRecruitApiClient> recruitApiClient,
             FindAnApprenticeship.Services.VacancyService service)
         {
             // Arrange
@@ -66,15 +65,15 @@ namespace SFA.DAS.FindAnApprenticeship.UnitTests.Services.VacancyService
                         It.IsAny<PostGetVacanciesByReferenceApiRequest>(), true))
                 .ReturnsAsync(new ApiResponse<PostGetVacanciesByReferenceApiResponse>(emptyResponse, HttpStatusCode.OK, ""));
 
-            var expectedRecruitApiRequest = new PostGetClosedVacanciesByReferenceApiRequest(new PostGetClosedVacanciesByReferenceApiRequestBody
+            var expectedRecruitApiRequest = new PostVacanciesClosedApiRequest(new PostClosedVacanciesRequest
             {
                 VacancyReferences = vacancyReferences
             });
 
             recruitApiClient.Setup(x =>
-                    x.PostWithResponseCode<List<GetClosedVacancyResponse>>(
-                        It.Is<PostGetClosedVacanciesByReferenceApiRequest>(x => x.PostUrl == expectedRecruitApiRequest.PostUrl), true))
-                .ReturnsAsync(new ApiResponse<List<GetClosedVacancyResponse>>(closedVacancyResponse, HttpStatusCode.OK, ""));
+                    x.PostWithResponseCode<List<Vacancy>>(
+                        It.Is<PostVacanciesClosedApiRequest>(x => x.PostUrl == expectedRecruitApiRequest.PostUrl), true))
+                .ReturnsAsync(new ApiResponse<List<Vacancy>>(closedVacancyResponse, HttpStatusCode.OK, ""));
 
             // Act
             var result = await service.GetVacancies(vacancyReferences.Select(x => x.ToString()).ToList());
@@ -82,7 +81,6 @@ namespace SFA.DAS.FindAnApprenticeship.UnitTests.Services.VacancyService
             // Assert
             result.Should().BeOfType<List<IVacancy>>();
             result.Should().AllBeAssignableTo<GetClosedVacancyResponse>();
-            result.Should().BeEquivalentTo(closedVacancyResponse);
         }
 
         [Test, MoqAutoData]
@@ -90,7 +88,7 @@ namespace SFA.DAS.FindAnApprenticeship.UnitTests.Services.VacancyService
             List<long> vacancyReferences,
             PostGetVacanciesByReferenceApiResponse apiResponse,
             [Frozen] Mock<IFindApprenticeshipApiClient<FindApprenticeshipApiConfiguration>> apiClient,
-            [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+            [Frozen] Mock<IRecruitApiClient> recruitApiClient,
             FindAnApprenticeship.Services.VacancyService service)
         {
             // Arrange

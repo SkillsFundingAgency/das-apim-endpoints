@@ -11,23 +11,17 @@ using SFA.DAS.SharedOuterApi.Types.InnerApi.Responses.Location;
 
 namespace SFA.DAS.FindAnApprenticeship.Application.Queries.GetAddresses
 {
-    public class GetAddressesQueryHandler : IRequestHandler<GetAddressesQuery, GetAddressesQueryResult>
+    public class GetAddressesQueryHandler(
+        ILocationApiClient<LocationApiConfiguration> locationApiClient,
+        FindAnApprenticeshipConfiguration config)
+        : IRequestHandler<GetAddressesQuery, GetAddressesQueryResult>
     {
-        private readonly ILocationApiClient<LocationApiConfiguration> _locationApiClient;
-        private readonly FindAnApprenticeshipConfiguration _config;
-
-        public GetAddressesQueryHandler(ILocationApiClient<LocationApiConfiguration> locationApiClient, FindAnApprenticeshipConfiguration config)
-        {
-            _locationApiClient = locationApiClient;
-            _config = config;
-        }
-
         public async Task<GetAddressesQueryResult> Handle(GetAddressesQuery request, CancellationToken cancellationToken)
         {
             if (string.IsNullOrEmpty(request.Postcode)) throw new ArgumentException($"Query is required", nameof(GetAddressesQuery.Postcode));
 
             var postcode = HttpUtility.UrlDecode(request.Postcode);
-            var addressesResponse = await _locationApiClient.Get<GetAddressesListResponse>(new GetAddressesQueryRequest(postcode, _config.LocationsApiMinMatch));
+            var addressesResponse = await locationApiClient.Get<GetAddressesListResponse>(new GetAddressesQueryRequest(postcode, config.LocationsApiMinMatch));
 
             return new GetAddressesQueryResult(addressesResponse);
         }
