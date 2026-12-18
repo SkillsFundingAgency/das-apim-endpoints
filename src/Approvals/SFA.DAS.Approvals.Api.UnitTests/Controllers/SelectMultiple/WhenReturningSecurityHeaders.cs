@@ -3,12 +3,14 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.ApplicationInsights.AspNetCore.Extensions;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
+using SFA.DAS.Approvals.Api.AppStart;
 using SFA.DAS.Approvals.Application.SelectMultiple.Commands;
 using SFA.DAS.Approvals.Application.SelectMultiple.Queries;
 using SFA.DAS.Approvals.ErrorHandling;
@@ -44,6 +46,8 @@ public class WhenReturningSecurityHeaders
         headers.StrictTransportSecurity.ToString().Should().Be("max-age=31536000; includeSubDomains");
         headers.XFrameOptions.ToString().Should().Be("DENY");
         headers.XContentTypeOptions.ToString().Should().Be("nosniff");
+        headers["X-Permitted-Cross-Domain-Policies"].ToString().Should().Be("none");
+        headers.XXSSProtection.ToString().Should().Be("0");
         headers.ContentSecurityPolicy.ToString().Should().Be("default-src 'none'; frame-ancestors 'none'");
         headers["Referrer-Policy"].ToString().Should().Be("no-referrer");
         headers["Permissions-Policy"].ToString().Should().Be("geolocation=(), microphone=(), camera=()");
@@ -63,6 +67,32 @@ public class WhenReturningSecurityHeaders
         response.Headers.Contains("Strict-Transport-Security").Should().BeFalse();
         response.Headers.GetValues("Content-Security-Policy").Should().ContainSingle()
             .Which.Should().Contain("default-src 'self'").And.Contain("frame-ancestors 'none'");
+    }
+
+    [Test]
+    public async Task Then_Development_Responses_Skip_Hsts_And_Remove_Headers_Added_Downstream()
+    {
+        using var host = await new HostBuilder().ConfigureWebHost(web => web
+            .UseEnvironment(Environments.Development)
+            .UseTestServer()
+            .Configure(app =>
+            {
+                app.UseApprovalsSecurityHeaders();
+                app.Run(context =>
+                {
+                    context.Response.Headers["X-Powered-By"] = "ASP.NET";
+                    context.Response.Headers["Request-Context"] = "appId=example";
+                    return Task.CompletedTask;
+                });
+            })).StartAsync();
+        using var client = host.GetTestClient();
+
+        using var response = await client.GetAsync("https://approvals.example.org/");
+
+        response.EnsureSuccessStatusCode();
+        response.Headers.Contains("Strict-Transport-Security").Should().BeFalse();
+        response.Headers.Contains("X-Powered-By").Should().BeFalse();
+        response.Headers.Contains("Request-Context").Should().BeFalse();
     }
 
     [Test]

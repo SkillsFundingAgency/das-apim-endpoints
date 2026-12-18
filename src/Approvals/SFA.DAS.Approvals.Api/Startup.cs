@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Text.Json.Serialization;
-using System.Threading.Tasks;
 using Microsoft.ApplicationInsights.AspNetCore.Extensions;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -103,31 +102,8 @@ namespace SFA.DAS.Approvals.Api
             {
                 app.UseDeveloperExceptionPage();
             }
-            else
-            {
-                app.UseHsts();
-            }
 
-            app.UseMiddleware<SecurityHeadersMiddleware>();
-
-            app.Use(async (context, next) =>
-            {
-                context.Response.OnStarting(() =>
-                {
-                    var headers = context.Response.Headers;
-                    headers.Remove("X-Powered-By");
-                    headers.Remove("Request-Context");
-                    headers["Referrer-Policy"] = "no-referrer";
-                    headers["Permissions-Policy"] = "geolocation=(), microphone=(), camera=()";
-                    headers.ContentSecurityPolicy = context.Request.Path.Equals("/index.html")
-                        ? "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'"
-                        : "default-src 'none'; frame-ancestors 'none'";
-
-                    return Task.CompletedTask;
-                });
-                await next();
-            });
-
+            app.UseApprovalsSecurityHeaders();
             app.UseAuthentication();
 
             app.UseRouting();
