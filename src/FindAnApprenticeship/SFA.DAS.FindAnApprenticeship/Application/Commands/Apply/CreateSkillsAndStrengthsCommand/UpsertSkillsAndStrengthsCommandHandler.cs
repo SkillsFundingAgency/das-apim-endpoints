@@ -9,20 +9,13 @@ using SFA.DAS.SharedOuterApi.Types.Configuration;
 
 using SFA.DAS.Apim.Shared.Infrastructure;
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using SFA.DAS.Apim.Shared.Interfaces;
 
 namespace SFA.DAS.FindAnApprenticeship.Application.Commands.Apply.CreateSkillsAndStrengthsCommand;
-public class UpsertSkillsAndStrengthsCommandHandler : IRequestHandler<UpsertSkillsAndStrengthsCommand, UpsertSkillsAndStrengthsCommandResult>
+public class UpsertSkillsAndStrengthsCommandHandler(
+    ICandidateApiClient<CandidateApiConfiguration> apiClient,
+    ILogger<UpsertSkillsAndStrengthsCommandHandler> logger)
+    : IRequestHandler<UpsertSkillsAndStrengthsCommand, UpsertSkillsAndStrengthsCommandResult>
 {
-    private readonly ICandidateApiClient<CandidateApiConfiguration> _apiClient;
-    private readonly ILogger<UpsertSkillsAndStrengthsCommandHandler> _logger;
-
-    public UpsertSkillsAndStrengthsCommandHandler(ICandidateApiClient<CandidateApiConfiguration> apiClient, ILogger<UpsertSkillsAndStrengthsCommandHandler> logger)
-    {
-        _apiClient = apiClient;
-        _logger = logger;
-    }
-
     public async Task<UpsertSkillsAndStrengthsCommandResult> Handle(UpsertSkillsAndStrengthsCommand command, CancellationToken cancellationToken)
     {
         var jsonPatchDocument = new JsonPatchDocument<Domain.Models.Application>();
@@ -33,10 +26,10 @@ public class UpsertSkillsAndStrengthsCommandHandler : IRequestHandler<UpsertSkil
         }
 
         var patchRequest = new PatchApplicationApiRequest(command.ApplicationId, command.CandidateId, jsonPatchDocument);
-        var patchResult = await _apiClient.PatchWithResponseCode(patchRequest);
+        var patchResult = await apiClient.PatchWithResponseCode(patchRequest);
         if (patchResult.StatusCode != System.Net.HttpStatusCode.OK)
         {
-            _logger.LogError("Unable to patch application for candidate Id {command.CandidateId}", command.CandidateId);
+            logger.LogError("Unable to patch application for candidate Id {command.CandidateId}", command.CandidateId);
             throw new HttpRequestContentException($"Unable to patch application for candidate Id {command.CandidateId}", patchResult.StatusCode, patchResult.ErrorContent);
         }
 
