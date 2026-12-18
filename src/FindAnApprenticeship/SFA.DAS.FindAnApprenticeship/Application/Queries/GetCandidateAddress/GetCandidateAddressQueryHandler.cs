@@ -8,17 +8,11 @@ using SFA.DAS.SharedOuterApi.Types.Configuration;
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
 
 namespace SFA.DAS.FindAnApprenticeship.Application.Queries.GetCandidateAddress;
-public class GetCandidateAddressQueryHandler : IRequestHandler<GetCandidateAddressQuery, GetCandidateAddressQueryResult>
+public class GetCandidateAddressQueryHandler(ICandidateApiClient<CandidateApiConfiguration> candidateApiClient)
+    : IRequestHandler<GetCandidateAddressQuery, GetCandidateAddressQueryResult>
 {
-    private readonly ICandidateApiClient<CandidateApiConfiguration> _candidateApiClient;
-
-    public GetCandidateAddressQueryHandler(ICandidateApiClient<CandidateApiConfiguration> candidateApiClient)
-    {
-        _candidateApiClient = candidateApiClient;
-    }
-
     public async Task<GetCandidateAddressQueryResult> Handle(GetCandidateAddressQuery request, CancellationToken cancellationToken)
     {
-        return await _candidateApiClient.Get<GetCandidateAddressApiResponse>(new GetCandidateAddressApiRequest(request.CandidateId));
+        return await candidateApiClient.Get<GetCandidateAddressApiResponse>(new GetCandidateAddressApiRequest(request.CandidateId));
     }
 }

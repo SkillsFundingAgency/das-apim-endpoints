@@ -2,7 +2,7 @@
 using SFA.DAS.Apim.Shared.Interfaces;
 using System;
 using System.Collections.Generic;
-using SFA.DAS.SharedOuterApi.Types.Domain;
+using ApprenticeshipTypes = SFA.DAS.Recruit.Contracts.ApiResponses.ApprenticeshipTypes;
 
 namespace SFA.DAS.FindAnApprenticeship.InnerApi.CandidateApi.Requests
 {

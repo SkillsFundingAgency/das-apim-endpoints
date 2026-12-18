@@ -1,7 +1,5 @@
 using SFA.DAS.FindAnApprenticeship.InnerApi.RecruitApi.Responses;
-using SFA.DAS.FindAnApprenticeship.InnerApi.Responses;
 using SFA.DAS.SharedOuterApi.Types.InnerApi.Responses;
-using SFA.DAS.SharedOuterApi.Types.InnerApi.Responses.Courses;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,14 +7,12 @@ using Humanizer;
 using Microsoft.OpenApi.Extensions;
 using SFA.DAS.FindAnApprenticeship.Domain;
 using SFA.DAS.FindAnApprenticeship.Domain.Models;
-using SFA.DAS.FindAnApprenticeship.Services;
-
 using SFA.DAS.Apim.Shared.Extensions;
-using SFA.DAS.Apim.Shared.Models;
-using SFA.DAS.SharedOuterApi.Types.Domain;
 using SFA.DAS.SharedOuterApi.Types.Models;
-using SFA.DAS.SharedOuterApi.Types.Models;
-
+using AvailableWhere = SFA.DAS.Recruit.Contracts.ApiResponses.AvailableWhere;
+using ApprenticeshipTypes = SFA.DAS.Recruit.Contracts.ApiResponses.ApprenticeshipTypes;
+using SFA.DAS.FindAnApprenticeship.Interfaces;
+using SFA.DAS.FindAnApprenticeship.InnerApi.FindApprenticeApi.Responses;
 
 namespace SFA.DAS.FindAnApprenticeship.Application.Queries.SearchByVacancyReference
 {
@@ -162,8 +158,8 @@ namespace SFA.DAS.FindAnApprenticeship.Application.Queries.SearchByVacancyRefere
                     EmployerDescription = source.EmployerDescription,
                     EmployerName = source.EmployerName,
                     EmployerWebsiteUrl = source.EmployerWebsiteUrl,
-                    ExpectedDuration = durationUnit.GetDisplayName().ToLower().ToQuantity(source.Wage.Duration),
-                    HoursPerWeek = source.Wage.WeeklyHours,
+                    ExpectedDuration = durationUnit.GetDisplayName().ToLower().ToQuantity(Convert.ToInt32(source.Wage.Duration)),
+                    HoursPerWeek = (decimal?) source.Wage.WeeklyHours,
                     Id = source.VacancyReference.TrimVacancyReference(),
                     IsClosed = source.ClosedDate.HasValue,
                     IsDisabilityConfident = source.IsDisabilityConfident,
