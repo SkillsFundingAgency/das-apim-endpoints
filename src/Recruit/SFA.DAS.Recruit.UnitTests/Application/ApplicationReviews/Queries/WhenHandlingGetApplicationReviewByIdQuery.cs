@@ -40,7 +40,9 @@ public class WhenHandlingGetApplicationReviewByIdQuery
         var actual = await handler.Handle(query, CancellationToken.None);
 
         //Assert
-        actual.ApplicationReview.Should().BeEquivalentTo(apiResponse, options => options.ExcludingMissingMembers());
+        actual.ApplicationReview.Should().BeEquivalentTo(apiResponse, options => options.ExcludingMissingMembers().Excluding(x => x.Status).Excluding(x => x.TemporaryReviewStatus));
+        actual.ApplicationReview.Status.Should().Be(apiResponse.Status.ToString());
+        actual.ApplicationReview.TemporaryReviewStatus.Should().Be(apiResponse.TemporaryReviewStatus.ToString());
         recruitApiClient.Verify(x => x.Get<GetApplicationReviewResponse>(It.IsAny<GetApplicationreviewsByApplicationIdApiRequest>()), Times.Once);
         candidateApiClient.Verify(x => x.Get<Recruit.Domain.Application>(It.IsAny<GetApplicationByIdApiRequest>()), Times.Once);
     }
@@ -68,7 +70,9 @@ public class WhenHandlingGetApplicationReviewByIdQuery
         var actual = await handler.Handle(query, CancellationToken.None);
 
         //Assert
-        actual.ApplicationReview.Should().BeEquivalentTo(apiResponse, options => options.ExcludingMissingMembers());
+        actual.ApplicationReview.Should().BeEquivalentTo(apiResponse, options => options.ExcludingMissingMembers().Excluding(x => x.Status).Excluding(x => x.TemporaryReviewStatus));
+        actual.ApplicationReview.Status.Should().Be(apiResponse.Status.ToString());
+        actual.ApplicationReview.TemporaryReviewStatus.Should().Be(apiResponse.TemporaryReviewStatus.ToString());
         recruitApiClient.Verify(x => x.Get<GetApplicationReviewResponse>(It.IsAny<GetApplicationreviewsByApplicationIdApiRequest>()), Times.Once);
         candidateApiClient.Verify(x => x.Get<Recruit.Domain.Application>(It.IsAny<GetApplicationByIdApiRequest>()), Times.Never);
     }

@@ -29,7 +29,7 @@ public class GetApplicationReviewByIdQueryHandler(IRecruitApiClient recruitApiCl
 
         return new GetApplicationReviewByIdQueryResult
         {
-            ApplicationReview = recruitApiResponse
+            ApplicationReview = applicationReviewDetails
         };
     }
 }
