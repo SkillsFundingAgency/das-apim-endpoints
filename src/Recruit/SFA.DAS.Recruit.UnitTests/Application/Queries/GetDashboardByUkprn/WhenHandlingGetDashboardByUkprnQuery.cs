@@ -1,38 +1,33 @@
-﻿using SFA.DAS.Recruit.Application.Queries.GetDashboardByUkprn;
-using SFA.DAS.Recruit.InnerApi.Requests;
-using SFA.DAS.Recruit.InnerApi.Responses;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
+﻿using SFA.DAS.Apim.Shared.Interfaces;
+using SFA.DAS.Recruit.Application.Queries.GetDashboardByUkprn;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using SFA.DAS.Apim.Shared.Interfaces;
-using System.Threading;
-using SFA.DAS.Recruit.InnerApi.Recruit.Requests;
-using SFA.DAS.Recruit.InnerApi.Recruit.Responses;
+namespace SFA.DAS.Recruit.UnitTests.Application.Queries.GetDashboardByUkprn;
 
-namespace SFA.DAS.Recruit.UnitTests.Application.Queries.GetDashboardByUkprn
+[TestFixture]
+public class WhenHandlingGetDashboardByUkprnQuery
 {
-    [TestFixture]
-    public class WhenHandlingGetDashboardByUkprnQuery
+    [Test, MoqAutoData]
+    public async Task Then_The_Query_Is_Handled_And_Data_Returned(
+        GetDashboardByUkprnQuery query,
+        ProviderDashboardModel apiResponse,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
+        GetDashboardByUkprnQueryHandler handler)
     {
-        [Test, MoqAutoData]
-        public async Task Then_The_Query_Is_Handled_And_Data_Returned(
-            GetDashboardByUkprnQuery query,
-            GetProviderDashboardApiResponse apiResponse,
-            [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
-            GetDashboardByUkprnQueryHandler handler)
-        {
-            //Arrange
-            var expectedGetUrl = new GetDashboardByUkprnApiRequest(query.Ukprn);
-            recruitApiClient
-                .Setup(x => x.Get<GetProviderDashboardApiResponse>(
-                    It.Is<GetDashboardByUkprnApiRequest>(c => c.GetUrl.Equals(expectedGetUrl.GetUrl))))
-                .ReturnsAsync(apiResponse);
+        //Arrange
+        GetProviderByUkprnApplicationreviewsDashboardApiRequest? capturedRequest = null;
+        recruitApiClient
+            .Setup(x => x.Get<ProviderDashboardModel>(It.IsAny<GetProviderByUkprnApplicationreviewsDashboardApiRequest>()))
+            .Callback<IGetApiRequest>(x => capturedRequest = x as GetProviderByUkprnApplicationreviewsDashboardApiRequest)
+            .ReturnsAsync(apiResponse);
 
-            //Act
-            var actual = await handler.Handle(query, CancellationToken.None);
+        //Act
+        var actual = await handler.Handle(query, CancellationToken.None);
 
-            //Assert
-            actual.Should().BeEquivalentTo(apiResponse, options => options.ExcludingMissingMembers());
-        }
+        //Assert
+        capturedRequest.Should().NotBeNull();
+        capturedRequest.Ukprn.Should().Be(query.Ukprn);
+        actual.Should().BeEquivalentTo(apiResponse, options => options.ExcludingMissingMembers());
     }
 }

@@ -1,53 +1,51 @@
-﻿using MediatR;
-using SFA.DAS.Recruit.InnerApi.Requests;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using MediatR;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
+using SFA.DAS.Recruit.Extensions;
+using SFA.DAS.Recruit.InnerApi.Requests;
+using SFA.DAS.SharedOuterApi.Types.Configuration;
+using SFA.DAS.SharedOuterApi.Types.Interfaces;
 
 namespace SFA.DAS.Recruit.Application.ApplicationReview.Queries.GetApplicationReviewsByIds;
+
 public class GetApplicationReviewsByIdsQueryHandler(
-    IRecruitApiClient<RecruitApiConfiguration> recruitApiClient, ICandidateApiClient<CandidateApiConfiguration> candidateApiClient)
+    IRecruitApiClient recruitApiClient, ICandidateApiClient<CandidateApiConfiguration> candidateApiClient)
     : IRequestHandler<GetApplicationReviewsByIdsQuery, GetApplicationReviewsByIdsQueryResult>
 {
-    public async Task<GetApplicationReviewsByIdsQueryResult> Handle(GetApplicationReviewsByIdsQuery request, CancellationToken cancellationToken)
+    public async Task<GetApplicationReviewsByIdsQueryResult> Handle(GetApplicationReviewsByIdsQuery query, CancellationToken cancellationToken)
     {
-        var recruitApiResponse = await recruitApiClient.PostWithResponseCode<List<Domain.ApplicationReview>>(
-            new GetApplicationReviewsByIdsApiRequest(request.ApplicationIds));
+        var request = new PostApplicationreviewsApiRequest { Data = query.ApplicationIds };
+        var recruitApiResponse = await recruitApiClient.PostWithResponseCode<List<Guid>, List<GetApplicationReviewResponse>>(request);
 
         // If the API itself failed or returned nothing
-        if (recruitApiResponse?.Body == null ||
-            recruitApiResponse.Body.Count == 0)
+        if (recruitApiResponse.Body is not { Count: > 0 })
         {
-            return new GetApplicationReviewsByIdsQueryResult
-            {
-                ApplicationReviews = []
-            };
+            return new GetApplicationReviewsByIdsQueryResult { ApplicationReviews = [] };
         }
-
-        foreach (var applicationReview in recruitApiResponse.Body)
+        
+        var applicationReviews = recruitApiResponse.Body.Select(Domain.ApplicationReview.From).ToList();
+        foreach (var applicationReview in applicationReviews)
         {
             if (applicationReview?.ApplicationId == null)
+            {
                 continue;
+            }
 
             var candidateApiResponse = await candidateApiClient.Get<Domain.Application>(
-                new GetApplicationByIdApiRequest(
-                    applicationReview.ApplicationId.Value,
-                    applicationReview.CandidateId));
+                new GetApplicationByIdApiRequest(applicationReview.ApplicationId.Value, applicationReview.CandidateId));
 
-            var target = recruitApiResponse.Body
-                .FirstOrDefault(x => x.ApplicationId == applicationReview.ApplicationId);
-
-            if (target != null)
-                target.Application = candidateApiResponse;
+            var target = applicationReviews.FirstOrDefault(x => x.ApplicationId == applicationReview.ApplicationId);
+            target?.Application = candidateApiResponse;
         }
 
         return new GetApplicationReviewsByIdsQueryResult
         {
-            ApplicationReviews = recruitApiResponse.Body ?? []
+            ApplicationReviews = applicationReviews
         };
     }
 }

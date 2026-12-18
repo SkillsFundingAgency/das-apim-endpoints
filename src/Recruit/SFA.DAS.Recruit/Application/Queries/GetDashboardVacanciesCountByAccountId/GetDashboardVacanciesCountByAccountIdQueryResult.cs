@@ -1,8 +1,9 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
-using SFA.DAS.Recruit.InnerApi.Recruit.Responses;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 
 namespace SFA.DAS.Recruit.Application.Queries.GetDashboardVacanciesCountByAccountId;
+
 public record GetDashboardVacanciesCountByAccountIdQueryResult
 {
     public int TotalCount { get; init; }
@@ -14,7 +15,7 @@ public record GetDashboardVacanciesCountByAccountIdQueryResult
 
     public List<VacancyCount> Items { get; init; } = [];
 
-    public static implicit operator GetDashboardVacanciesCountByAccountIdQueryResult(GetDashboardVacanciesCountApiResponse source)
+    public static GetDashboardVacanciesCountByAccountIdQueryResult From(VacancyDashboardResponse source)
     {
         if ( source?.Info == null || source.Items == null)
         {
@@ -29,6 +30,7 @@ public record GetDashboardVacanciesCountByAccountIdQueryResult
                 Items = []
             };
         }
+        
         return new GetDashboardVacanciesCountByAccountIdQueryResult
         {
             TotalCount = source.Info.TotalCount,
@@ -37,14 +39,17 @@ public record GetDashboardVacanciesCountByAccountIdQueryResult
             TotalPages = source.Info.TotalPages,
             HasPreviousPage = source.Info.HasPreviousPage,
             HasNextPage = source.Info.HasNextPage,
-            Items = source.Items.Select(i => new VacancyCount
-            {
-                VacancyReference = i.VacancyReference,
-                NewApplications = i.NewApplications,
-                Applications = i.Applications,
-                Shared = i.Shared,
-                AllSharedApplications = i.AllSharedApplications
-            }).ToList()
+            Items =
+            [
+                .. source.Items.Select(i => new VacancyCount
+                {
+                    VacancyReference = i.VacancyReference,
+                    NewApplications = i.NewApplications,
+                    Applications = i.Applications,
+                    Shared = i.Shared,
+                    AllSharedApplications = i.AllSharedApplications
+                })
+            ]
         };
     }
 

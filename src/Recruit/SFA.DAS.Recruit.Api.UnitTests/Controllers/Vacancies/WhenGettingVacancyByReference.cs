@@ -4,12 +4,13 @@ using AutoFixture;
 using Microsoft.AspNetCore.Http.HttpResults;
 using SFA.DAS.Recruit.Api.Controllers;
 using SFA.DAS.Recruit.Data.Models;
-using SFA.DAS.Recruit.Domain.Vacancy;
 using SFA.DAS.Recruit.GraphQL;
 using SFA.DAS.Recruit.GraphQL.RecruitInner.Mappers;
 using SFA.DAS.Apim.Shared.Models;
-using SFA.DAS.SharedOuterApi.Types.Models;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 using StrawberryShake;
+using Address = SFA.DAS.SharedOuterApi.Types.Models.Address;
+using Vacancy = SFA.DAS.Recruit.Domain.Vacancy.Vacancy;
 
 namespace SFA.DAS.Recruit.Api.UnitTests.Controllers.Vacancies;
 

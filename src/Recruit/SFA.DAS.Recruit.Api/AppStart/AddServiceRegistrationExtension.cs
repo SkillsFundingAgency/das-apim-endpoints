@@ -33,7 +33,7 @@ namespace SFA.DAS.Recruit.Api.AppStart
             services.AddTransient<IEmployerAccountsService, EmployerAccountsService>();
             services.AddTransient<IRoatpV2TrainingProviderService, RoatpV2TrainingProviderService>();
             services.AddTransient<ICandidateApiClient<CandidateApiConfiguration>, CandidateApiClient>();
-            services.AddTransient<IRecruitApiClient<RecruitApiConfiguration>, RecruitApiClient>();
+            services.AddTransient<Contracts.Client.IRecruitApiClient<Contracts.Client.RecruitApiConfiguration>, Contracts.Client.RecruitApiClient>();
             services.AddTransient<IBusinessMetricsApiClient<BusinessMetricsConfiguration>, BusinessMetricsApiClient>();
             services.AddTransient<INotificationService, NotificationService>();
             services.AddTransient<IAccountLegalEntityPermissionService, AccountLegalEntityPermissionService>();

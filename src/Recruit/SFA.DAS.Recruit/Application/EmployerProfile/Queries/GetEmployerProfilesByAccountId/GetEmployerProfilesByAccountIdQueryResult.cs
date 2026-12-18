@@ -4,5 +4,5 @@ namespace SFA.DAS.Recruit.Application.EmployerProfile.Queries.GetEmployerProfile
 
 public record GetEmployerProfilesByAccountIdQueryResult
 {
-    public List<InnerApi.Models.EmployerProfile> EmployerProfiles { get; set; } = [];
+    public List<Contracts.ApiResponses.EmployerProfile> EmployerProfiles { get; set; } = [];
 }

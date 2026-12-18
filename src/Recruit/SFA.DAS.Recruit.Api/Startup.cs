@@ -81,7 +81,7 @@ public static class Startup
             .AddRecruitGqlClient()
             .ConfigureHttpClient((sp, x) =>
             {
-                var clientConfig = sp.GetService<RecruitApiConfiguration>();
+                var clientConfig = sp.GetService<Contracts.Client.RecruitApiConfiguration>();
                 x.BaseAddress = new Uri($"{clientConfig.Url.TrimEnd('/')}/graphql");
                 
                 if (configuration.IsLocalOrDev())
