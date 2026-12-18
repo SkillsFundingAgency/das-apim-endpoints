@@ -15,24 +15,16 @@ using SFA.DAS.FindAnApprenticeship.Application.Queries.Apply.TrainingCourses;
 namespace SFA.DAS.FindAnApprenticeship.Api.Controllers;
 
 [ApiController]
-[Route("applications/{applicationId}/[controller]")]
-public class TrainingCoursesController : Controller
+[Route("applications/{applicationId:guid}/[controller]")]
+public class TrainingCoursesController(IMediator mediator, ILogger<TrainingCoursesController> logger)
+    : Controller
 {
-    private readonly IMediator _mediator;
-    private readonly ILogger<TrainingCoursesController> _logger;
-
-    public TrainingCoursesController(IMediator mediator, ILogger<TrainingCoursesController> logger)
-    {
-        _mediator = mediator;
-        _logger = logger;
-    }
-
     [HttpPost]
     public async Task<IActionResult> PostTrainingCourse([FromRoute] Guid applicationId, [FromBody] PostTrainingCourseApiRequest request)
     {
         try
         {
-            var result = await _mediator.Send(new CreateTrainingCourseCommand
+            var result = await mediator.Send(new CreateTrainingCourseCommand
             {
                 ApplicationId = applicationId,
                 CandidateId = request.CandidateId,
@@ -46,7 +38,7 @@ public class TrainingCoursesController : Controller
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, $"Error posting training course for application {applicationId}", applicationId);
+            logger.LogError(ex, "Error posting training course for application {applicationId}", applicationId);
             return new StatusCodeResult((int)HttpStatusCode.InternalServerError);
         }
     }
@@ -56,7 +48,7 @@ public class TrainingCoursesController : Controller
     {
         try
         {
-            var result = await _mediator.Send(new GetTrainingCoursesQuery
+            var result = await mediator.Send(new GetTrainingCoursesQuery
             {
                 CandidateId = candidateId,
                 ApplicationId = applicationId
@@ -67,17 +59,17 @@ public class TrainingCoursesController : Controller
         }
         catch (Exception e)
         {
-            _logger.LogError(e, "Get Training Courses : An error occurred");
+            logger.LogError(e, "Get Training Courses : An error occurred");
             return new StatusCodeResult((int)HttpStatusCode.InternalServerError);
         }
     }
 
-    [HttpGet("{trainingCourseId}")]
+    [HttpGet("{trainingCourseId:guid}")]
     public async Task<IActionResult> GetTrainingCourse([FromRoute] Guid applicationId, [FromRoute] Guid trainingCourseId, [FromQuery] Guid candidateId)
     {
         try
         {
-            var result = await _mediator.Send(new GetTrainingCourseQuery
+            var result = await mediator.Send(new GetTrainingCourseQuery
             {
                 CandidateId = candidateId,
                 ApplicationId = applicationId,
@@ -89,17 +81,17 @@ public class TrainingCoursesController : Controller
         }
         catch (Exception e)
         {
-            _logger.LogError(e, "Get Training Course : An error occurred");
+            logger.LogError(e, "Get Training Course : An error occurred");
             return new StatusCodeResult((int)HttpStatusCode.InternalServerError);
         }
     }
 
-    [HttpPost("{trainingCourseId}")]
+    [HttpPost("{trainingCourseId:guid}")]
     public async Task<IActionResult> PostUpdateTrainingCourse([FromRoute] Guid applicationId, [FromRoute] Guid trainingCourseId, [FromBody] PostUpdateTrainingCourseApiRequest request)
     {
         try
         {
-            var result = await _mediator.Send(new UpdateTrainingCourseCommand
+            var result = await mediator.Send(new UpdateTrainingCourseCommand
             {
                 ApplicationId = applicationId,
                 CandidateId = request.CandidateId,
@@ -114,17 +106,17 @@ public class TrainingCoursesController : Controller
         }
         catch (Exception e)
         {
-            _logger.LogError(e, "Update Training Course : An error occurred");
+            logger.LogError(e, "Update Training Course : An error occurred");
             return new StatusCodeResult((int)HttpStatusCode.InternalServerError);
         }
     }
 
-    [HttpGet("{trainingCourseId}/delete")]
+    [HttpGet("{trainingCourseId:guid}/delete")]
     public async Task<IActionResult> GetDeleteTrainingCourse([FromRoute] Guid applicationId, [FromRoute] Guid trainingCourseId, [FromQuery] Guid candidateId)
     {
         try
         {
-            var result = await _mediator.Send(new GetDeleteTrainingCourseQuery
+            var result = await mediator.Send(new GetDeleteTrainingCourseQuery
             {
                 CandidateId = candidateId,
                 ApplicationId = applicationId,
@@ -133,21 +125,21 @@ public class TrainingCoursesController : Controller
 
             if (result is null) return NotFound();
 
-            return Ok((Models.Applications.GetTrainingCourseApiResponse)result.Course);
+            return Ok((GetTrainingCourseApiResponse)result.Course);
         }
         catch (Exception e)
         {
-            _logger.LogError(e, "Get Training Course : An error occurred");
+            logger.LogError(e, "Get Training Course : An error occurred");
             return new StatusCodeResult((int)HttpStatusCode.InternalServerError);
         }
     }
 
-    [HttpPost("{trainingCourseId}/delete")]
+    [HttpPost("{trainingCourseId:guid}/delete")]
     public async Task<IActionResult> PostDeleteTrainingCourse([FromRoute] Guid applicationId, [FromRoute] Guid trainingCourseId, [FromBody] PostDeleteTrainingCourseRequest request)
     {
         try
         {
-            var result = await _mediator.Send(new PostDeleteTrainingCourseCommand
+            var result = await mediator.Send(new PostDeleteTrainingCourseCommand
             {
                 ApplicationId = applicationId,
                 TrainingCourseId = trainingCourseId,
@@ -158,7 +150,7 @@ public class TrainingCoursesController : Controller
         }
         catch (Exception e)
         {
-            _logger.LogError(e, "DeleteJob : An error occurred");
+            logger.LogError(e, "DeleteJob : An error occurred");
             return new StatusCodeResult((int)HttpStatusCode.InternalServerError);
         }
     }

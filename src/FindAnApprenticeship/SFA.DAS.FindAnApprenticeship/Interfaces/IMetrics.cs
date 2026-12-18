@@ -1,4 +1,4 @@
-﻿namespace SFA.DAS.FindAnApprenticeship.Services
+﻿namespace SFA.DAS.FindAnApprenticeship.Interfaces
 {
     public interface IMetrics
     {
