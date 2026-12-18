@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
-using SFA.DAS.Apprenticeships.Types;
 using SFA.DAS.Approvals.InnerApi;
 using SFA.DAS.Approvals.InnerApi.CommitmentsV2Api.Types;
 using SFA.DAS.SharedOuterApi.Types.Constants;
@@ -22,6 +21,7 @@ public class GetManageApprenticeshipDetailsResponse
     public bool HasMultipleDeliveryModelOptions { get; set; }
     public bool? CanActualStartDateBeChanged { get; set; }
     public PaymentsStatusDetails PaymentsStatus { get; set; }
+    public bool WithdrawnalFeatureIsLocked { get; set; }
 
     public class ApprenticeshipDetails
     {
