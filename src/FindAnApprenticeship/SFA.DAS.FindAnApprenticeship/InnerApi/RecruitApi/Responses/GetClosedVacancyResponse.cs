@@ -1,17 +1,13 @@
-﻿using SFA.DAS.FindAnApprenticeship.Services;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json.Serialization;
 using SFA.DAS.FindAnApprenticeship.Domain.Models;
-using SFA.DAS.FindAnApprenticeship.InnerApi.Responses;
-
-using SFA.DAS.Apim.Shared.Extensions;
-using SFA.DAS.Apim.Shared.Models;
-using SFA.DAS.SharedOuterApi.Types.Domain;
 using SFA.DAS.SharedOuterApi.Types.Models;
 using SFA.DAS.SharedOuterApi.Types.Extensions;
-using SFA.DAS.SharedOuterApi.Types.Models;
+using AvailableWhere = SFA.DAS.Recruit.Contracts.ApiResponses.AvailableWhere;
+using SFA.DAS.FindAnApprenticeship.Interfaces;
+using SFA.DAS.FindAnApprenticeship.InnerApi.FindApprenticeApi.Responses;
 
 namespace SFA.DAS.FindAnApprenticeship.InnerApi.RecruitApi.Responses;
 
@@ -25,7 +21,7 @@ public class GetClosedVacancyResponse: IVacancy
     public string Title { get; set; }
     public DateTime ClosingDate { get; set; }
     public string ProgrammeId { get; set; }
-    public int CourseId => Int32.TryParse(ProgrammeId, out var result) ? result : -1;
+    public int CourseId => int.TryParse(ProgrammeId, out var result) ? result : -1;
     public Address EmployerLocation { get; set; }
     public List<Address>? EmployerLocations { get; set; }
     public Address? Address {
@@ -90,29 +86,20 @@ public class GetClosedVacancyResponse: IVacancy
     public int NumberOfPositions { get; set; }
     public string OutcomeDescription { get; set; }
     public ContactDetail ProviderContact { get; set; }
-    public IEnumerable<Qualification> Qualifications { get; set; } = [];
+    public IEnumerable<SFA.DAS.Recruit.Contracts.ApiResponses.Qualification> Qualifications { get; set; } = [];
     public string ShortDescription { get; set; }
     public IEnumerable<string> Skills { get; init; } = [];
     public DateTime StartDate { get; set; }
     public string ThingsToConsider { get; set; }
     public string TrainingDescription { get; set; }
     public VacancyLocationType VacancyLocationType { get; set; }
-    public Wage Wage { get; set; }
-    public ApprenticeshipTypes ApprenticeshipType { get; init; }
+    public Recruit.Contracts.ApiResponses.Wage Wage { get; set; }
+    public Recruit.Contracts.ApiResponses.ApprenticeshipTypes ApprenticeshipType { get; init; }
 
     public class TrainingProviderDetails
     {
         public string Name { get; set; }
         public int Ukprn { get; set; }
-    }
-
-    public class Qualification
-    {
-        public string QualificationType { get; set; }
-        public string Subject { get; set; }
-        public string Grade { get; set; }
-        public QualificationWeighting? Weighting { get; set; }
-        public string OtherQualificationName { get; set; }
     }
         
     public class ContactDetail
@@ -121,16 +108,4 @@ public class GetClosedVacancyResponse: IVacancy
         public string Email { get; set; }
         public string Phone { get; set; }
     }
-}
-    
-public class Wage
-{
-    public decimal? FixedWageYearlyAmount { get; set; }
-    public int Duration { get; set; }
-    public DurationUnit? DurationUnit { get; set; }
-    public string WageAdditionalInformation { get; set; }
-    [JsonConverter(typeof(JsonStringEnumConverter))]
-    public WageType? WageType { get; set; }
-    public decimal? WeeklyHours { get; set; }
-    public string WorkingWeekDescription { get; set; }
 }

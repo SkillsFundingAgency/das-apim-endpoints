@@ -3,18 +3,12 @@ using System.Collections.Generic;
 using SFA.DAS.Apim.Shared.Interfaces;
 
 namespace SFA.DAS.FindAnApprenticeship.InnerApi.CandidateApi.Requests;
-public class PutCandidatePreferencesApiRequest : IPutApiRequest
+public class PutCandidatePreferencesApiRequest(Guid candidateId, PutCandidatePreferencesRequestData data)
+    : IPutApiRequest
 {
-    private readonly Guid _candidateId;
-    public object Data { get; set; }
+    public object Data { get; set; } = data;
 
-    public PutCandidatePreferencesApiRequest(Guid candidateId, PutCandidatePreferencesRequestData data)
-    {
-        _candidateId = candidateId;
-        Data = data;
-    }
-
-    public string PutUrl => $"api/candidates/{_candidateId}/NotificationPreferences/";
+    public string PutUrl => $"api/candidates/{candidateId}/NotificationPreferences/";
 }
 
 public class PutCandidatePreferencesRequestData

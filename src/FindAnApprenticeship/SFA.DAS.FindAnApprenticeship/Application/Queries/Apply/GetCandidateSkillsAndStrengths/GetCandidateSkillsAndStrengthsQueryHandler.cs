@@ -8,19 +8,14 @@ using SFA.DAS.SharedOuterApi.Types.Configuration;
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
 
 namespace SFA.DAS.FindAnApprenticeship.Application.Queries.Apply.GetCandidateSkillsAndStrengths;
-public class GetCandidateSkillsAndStrengthsQueryHandler : IRequestHandler<GetCandidateSkillsAndStrengthsQuery, GetCandidateSkillsAndStrengthsQueryResult>
+public class GetCandidateSkillsAndStrengthsQueryHandler(
+    ICandidateApiClient<CandidateApiConfiguration> candidateApiClient)
+    : IRequestHandler<GetCandidateSkillsAndStrengthsQuery, GetCandidateSkillsAndStrengthsQueryResult>
 {
-    private readonly ICandidateApiClient<CandidateApiConfiguration> _candidateApiClient;
-
-    public GetCandidateSkillsAndStrengthsQueryHandler(ICandidateApiClient<CandidateApiConfiguration> candidateApiClient)
-    {
-        _candidateApiClient = candidateApiClient;
-    }
-
     public async Task<GetCandidateSkillsAndStrengthsQueryResult> Handle(GetCandidateSkillsAndStrengthsQuery request, CancellationToken cancellationToken)
     {
         var response =
-            await _candidateApiClient.GetWithResponseCode<GetApplicationApiResponse>(
+            await candidateApiClient.GetWithResponseCode<GetApplicationApiResponse>(
                 new GetApplicationApiRequest(request.CandidateId, request.ApplicationId, false));
 
         if (response == null) return null;
