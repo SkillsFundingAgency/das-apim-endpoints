@@ -44,7 +44,7 @@ public class LearningDeliveryPeriodisedValues
         learningDelivery.LearningDeliveryPeriodisedValues.Should()
             .Contain(x => x.AttributeName == "LearnDelSEMContWaiver" && x.AllValuesAreSetToZero());
         learningDelivery.LearningDeliveryPeriodisedValues.Should()
-            .Contain(x => x.AttributeName == "LearnDelESFAContribPct" && x.AllValuesAreSetTo(0.95m));
+            .Contain(x => x.AttributeName == "LearnDelESFAContribPct" && x.AllValuesAreSetTo(scenario == TestScenario.ApprenticeshipWithEnglish ? 1.00m : 0.95m)); // english and maths is fully funded
         learningDelivery.LearningDeliveryPeriodisedValues.Should()
             .Contain(x => x.AttributeName == "ProgrammeAimBalPayment" && x.AllValuesAreSetToZero());
         learningDelivery.LearningDeliveryPeriodisedValues.Should()
