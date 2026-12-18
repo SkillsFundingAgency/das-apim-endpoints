@@ -175,4 +175,25 @@ public class WhenGettingAllChangeHistoryForProvider
         controllerResult.Should().BeOfType<BadRequestResult>();
         mockMediator.Verify(mediator => mediator.Send(It.IsAny<GetAllChangeHistoryForProviderQuery>(), It.IsAny<CancellationToken>()), Times.Never);
     }
+
+    [Test, MoqAutoData]
+    public async Task And_Filter_Values_Are_Supplied_Then_Filters_Are_Passed_To_Mediator(
+         long providerId,
+         GetAllChangeHistoryForProviderQueryResult mediatorResult,
+         [Frozen] Mock<IMediator> mockMediator,
+         [Greedy] ChangeHistoryController controller)
+    {
+        mockMediator
+            .Setup(mediator => mediator.Send(
+                It.Is<GetAllChangeHistoryForProviderQuery>(q => q.ProviderId == providerId && q.ByAccountId == 456 && q.ByChangeType == 2 && q.SearchTerm == "search term"),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(mediatorResult);
+
+        var controllerResult = await controller.GetChangeHistoryForAllLearnersOfProvider(providerId, 1, 50, 456, 2, "search term") as ObjectResult;
+
+        controllerResult.StatusCode.Should().Be((int)HttpStatusCode.OK);
+        mockMediator.Verify(mediator => mediator.Send(
+            It.Is<GetAllChangeHistoryForProviderQuery>(q => q.ByAccountId == 456 && q.ByChangeType == 2 && q.SearchTerm == "search term"),
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
 }
