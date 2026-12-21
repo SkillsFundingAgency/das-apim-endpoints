@@ -12,102 +12,90 @@ using SFA.DAS.RoatpCourseManagement.InnerApi.Models.DeleteProviderCourseLocation
 using SFA.DAS.SharedOuterApi.Types.Configuration;
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
 
-namespace SFA.DAS.Roatp.CourseManagement.Application.Standards.Commands.UpdateStandardSubRegions
+namespace SFA.DAS.Roatp.CourseManagement.Application.Standards.Commands.UpdateStandardSubRegions;
+
+public class UpdateStandardSubRegionsCommandHandler(IRoatpCourseManagementApiClient<RoatpV2ApiConfiguration> _innerApiClient, IRoatpCMApiRestClient _roatpCmApiRestClient) : IRequestHandler<UpdateStandardSubRegionsCommand, HttpStatusCode>
 {
-    public class UpdateStandardSubRegionsCommandHandler : IRequestHandler<UpdateStandardSubRegionsCommand, HttpStatusCode>
+    public async Task<HttpStatusCode> Handle(UpdateStandardSubRegionsCommand command, CancellationToken cancellationToken)
     {
-        private readonly IRoatpCourseManagementApiClient<RoatpV2ApiConfiguration> _innerApiClient;
-        private readonly IRoatpCMApiRestClient _roatpCmApiRestClient;
-
-        public UpdateStandardSubRegionsCommandHandler(IRoatpCourseManagementApiClient<RoatpV2ApiConfiguration> innerApiClient, IRoatpCMApiRestClient roatpCmApiRestClient)
+        var existingProviderLocation = await _innerApiClient.Get<List<ProviderLocationModel>>(new GetAllProviderLocationsQuery(command.Ukprn));
+        var existingSubregions = existingProviderLocation.FindAll(l => l.LocationType == LocationType.Regional);
+        List<int> newSubregionIdsToAdd = GetProviderLocationsToAdd(command, existingSubregions);
+        if (newSubregionIdsToAdd.Count > 0)
         {
-            _innerApiClient = innerApiClient;
-            _roatpCmApiRestClient = roatpCmApiRestClient;
+            await CreateProviderLocations(command, newSubregionIdsToAdd);
         }
-        public async Task<HttpStatusCode> Handle(UpdateStandardSubRegionsCommand command, CancellationToken cancellationToken)
+        await DeleteExistingProviderCourseLocationRegions(command, cancellationToken);
+        await CreateProviderCourseLocationRegions(command);
+        await CleanUpUnusedProviderLocations(command, cancellationToken);
+
+        return HttpStatusCode.NoContent;
+    }
+
+    private async Task CleanUpUnusedProviderLocations(UpdateStandardSubRegionsCommand command, CancellationToken cancellationToken)
+    {
+        using HttpResponseMessage response = await _roatpCmApiRestClient.CleanUpProviderLocations(
+            command.Ukprn,
+            command.UserId,
+            command.UserDisplayName,
+            cancellationToken);
+
+        response.EnsureSuccessStatusCode();
+    }
+
+    private async Task CreateProviderCourseLocationRegions(UpdateStandardSubRegionsCommand command)
+    {
+        var providerCourseLocationBulkInsertModel = new ProviderCourseLocationBulkInsertModel
         {
-            var existingProviderLocation = await _innerApiClient.Get<List<ProviderLocationModel>>(new GetAllProviderLocationsQuery(command.Ukprn));
-            var existingSubregions = existingProviderLocation.FindAll(l => l.LocationType == LocationType.Regional);
-            List<int> newSubregionIdsToAdd = GetProviderLocationsToAdd(command, existingSubregions);
-            if (newSubregionIdsToAdd.Count > 0)
+            Ukprn = command.Ukprn,
+            LarsCode = command.LarsCode,
+            UserId = command.UserId,
+            UserDisplayName = command.UserDisplayName,
+            SelectedSubregionIds = command.SelectedSubRegions,
+        };
+
+        var providerCourseLocationBulkInsertRequest = new ProviderCourseLocationBulkInsertRequest(providerCourseLocationBulkInsertModel);
+        await _innerApiClient.PostWithResponseCode<ProviderCourseLocationBulkInsertRequest>(providerCourseLocationBulkInsertRequest, false);
+    }
+
+    private async Task DeleteExistingProviderCourseLocationRegions(UpdateStandardSubRegionsCommand command, CancellationToken cancellationToken)
+    {
+        using HttpResponseMessage response = await _roatpCmApiRestClient.BulkDeleteProviderCourseLocations(
+            command.Ukprn,
+            command.LarsCode,
+            DeleteProviderCourseLocationOption.DeleteEmployerLocations,
+            command.UserId,
+            command.UserDisplayName,
+            cancellationToken);
+
+        response.EnsureSuccessStatusCode();
+    }
+
+    private async Task CreateProviderLocations(UpdateStandardSubRegionsCommand command, List<int> newSubregionIdsToAdd)
+    {
+        var providerLocationBulkInsertModel = new ProviderLocationBulkInsertModel
+        {
+            Ukprn = command.Ukprn,
+            LarsCode = command.LarsCode,
+            UserId = command.UserId,
+            UserDisplayName = command.UserDisplayName,
+            SelectedSubregionIds = newSubregionIdsToAdd,
+        };
+
+        var providerLocationsBulkInsertRequest = new ProviderLocationsBulkInsertRequest(providerLocationBulkInsertModel);
+        await _innerApiClient.PostWithResponseCode<ProviderLocationsBulkInsertRequest>(providerLocationsBulkInsertRequest, false);
+    }
+
+    private static List<int> GetProviderLocationsToAdd(UpdateStandardSubRegionsCommand command, List<ProviderLocationModel> existingSubregions)
+    {
+        var newSubregionIdsToAdd = new List<int>();
+        foreach (var regionId in command.SelectedSubRegions)
+        {
+            if (!existingSubregions.Exists(r => r.RegionId == regionId))
             {
-                await CreateProviderLocations(command, newSubregionIdsToAdd);
+                newSubregionIdsToAdd.Add(regionId);
             }
-            await DeleteExistingProviderCourseLocationRegions(command, cancellationToken);
-            await CreateProviderCourseLocationRegions(command);
-            await CleanUpUnusedProviderLocations(command);
-
-            return HttpStatusCode.NoContent;
         }
-
-        private async Task CleanUpUnusedProviderLocations(UpdateStandardSubRegionsCommand command)
-        {
-            var providerLocationBulkDeleteModel = new ProviderLocationBulkDeleteModel
-            {
-                Ukprn = command.Ukprn,
-                LarsCode = command.LarsCode,
-                UserId = command.UserId,
-                UserDisplayName = command.UserDisplayName,
-            };
-
-            var providerLocationBulkDeleteRequest = new ProviderLocationBulkDeleteRequest(providerLocationBulkDeleteModel);
-            await _innerApiClient.Delete(providerLocationBulkDeleteRequest);
-        }
-
-        private async Task CreateProviderCourseLocationRegions(UpdateStandardSubRegionsCommand command)
-        {
-            var providerCourseLocationBulkInsertModel = new ProviderCourseLocationBulkInsertModel
-            {
-                Ukprn = command.Ukprn,
-                LarsCode = command.LarsCode,
-                UserId = command.UserId,
-                UserDisplayName = command.UserDisplayName,
-                SelectedSubregionIds = command.SelectedSubRegions,
-            };
-
-            var providerCourseLocationBulkInsertRequest = new ProviderCourseLocationBulkInsertRequest(providerCourseLocationBulkInsertModel);
-            await _innerApiClient.PostWithResponseCode<ProviderCourseLocationBulkInsertRequest>(providerCourseLocationBulkInsertRequest, false);
-        }
-
-        private async Task DeleteExistingProviderCourseLocationRegions(UpdateStandardSubRegionsCommand command, CancellationToken cancellationToken)
-        {
-            using HttpResponseMessage response = await _roatpCmApiRestClient.BulkDeleteProviderCourseLocations(
-                command.Ukprn,
-                command.LarsCode,
-                DeleteProviderCourseLocationOption.DeleteEmployerLocations,
-                command.UserId,
-                command.UserDisplayName,
-                cancellationToken);
-
-            response.EnsureSuccessStatusCode();
-        }
-
-        private async Task CreateProviderLocations(UpdateStandardSubRegionsCommand command, List<int> newSubregionIdsToAdd)
-        {
-            var providerLocationBulkInsertModel = new ProviderLocationBulkInsertModel
-            {
-                Ukprn = command.Ukprn,
-                LarsCode = command.LarsCode,
-                UserId = command.UserId,
-                UserDisplayName = command.UserDisplayName,
-                SelectedSubregionIds = newSubregionIdsToAdd,
-            };
-
-            var providerLocationsBulkInsertRequest = new ProviderLocationsBulkInsertRequest(providerLocationBulkInsertModel);
-            await _innerApiClient.PostWithResponseCode<ProviderLocationsBulkInsertRequest>(providerLocationsBulkInsertRequest, false);
-        }
-
-        private static List<int> GetProviderLocationsToAdd(UpdateStandardSubRegionsCommand command, List<ProviderLocationModel> existingSubregions)
-        {
-            var newSubregionIdsToAdd = new List<int>();
-            foreach (var regionId in command.SelectedSubRegions)
-            {
-                if (!existingSubregions.Exists(r => r.RegionId == regionId))
-                {
-                    newSubregionIdsToAdd.Add(regionId);
-                }
-            }
-            return newSubregionIdsToAdd;
-        }
+        return newSubregionIdsToAdd;
     }
 }
