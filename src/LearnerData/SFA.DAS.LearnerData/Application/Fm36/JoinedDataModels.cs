@@ -45,6 +45,15 @@ public class JoinedLearnerData
     /// <summary> Derived from SLD cache, learner.LearnerRef </summary>
     public string LearnerRef { get; set; }
 
+    /// <summary>
+    /// True when the last day of learning is the same as the learning start date (i.e. the learner was withdrawn from the start).
+    /// No price episode is reported for these learners.
+    /// </summary>
+    public bool IsWithdrawnBackToStart =>
+        Episodes.Count > 0
+        && Episodes.All(x => x.ActualEndDate.HasValue)
+        && Episodes.Max(x => x.ActualEndDate!.Value).Date == StartDate.Date;
+
     internal JoinedLearnerData(Learning learning, EarningsApprenticeship earningsApprenticeship, UpdateLearnerRequest sldLearnerData)
     {
         Key = learning.Key;
