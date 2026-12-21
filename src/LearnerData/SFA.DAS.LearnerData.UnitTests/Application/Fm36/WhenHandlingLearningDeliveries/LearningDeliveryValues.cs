@@ -274,7 +274,9 @@ public class LearningDeliveryValues
         var earningApprenticeship = testFixture.EarningsResponse.Apprenticeships.First();
 
         // Assert
-        learningDelivery.LearningDeliveryValues.LearnDelInitialFundLineType.Should().Be(earningApprenticeship.FundingLineType);
+        // english and maths aims have no fund line type, only the apprenticeship (on programme) aim does
+        var expectedFundLineType = scenario == TestScenario.ApprenticeshipWithEnglish ? EarningsFM36Constants.NoValue : earningApprenticeship.FundingLineType;
+        learningDelivery.LearningDeliveryValues.LearnDelInitialFundLineType.Should().Be(expectedFundLineType);
     }
 
     [TestCase(TestScenario.SimpleApprenticeship)]

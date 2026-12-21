@@ -218,7 +218,7 @@ internal static class JoinedDataModelsExtensions
         ldv.LearnDelAppPrevAccDaysIL = null;
         ldv.LearnDelEmpIdFirstAdditionalPaymentThreshold = EarningsFM36Constants.LearnDelEmpIdFirstAdditionalPaymentThreshold;
         ldv.LearnDelEmpIdSecondAdditionalPaymentThreshold = EarningsFM36Constants.LearnDelEmpIdSecondAdditionalPaymentThreshold;
-        ldv.LearnDelInitialFundLineType = joinedLearnerData.FundingLineType;
+        ldv.LearnDelInitialFundLineType = joinedLearningDelivery is JoinedEnglishAndMathsLearningDelivery ? EarningsFM36Constants.NoValue : joinedLearnerData.FundingLineType;
         ldv.LearnDelProgEarliestACT2Date = EarningsFM36Constants.LearnDelProgEarliestACT2Date.ToDateOnly();
         ldv.LearnDelNonLevyProcured = EarningsFM36Constants.LearnDelNonLevyProcured;
         ldv.MathEngAimValue = EarningsFM36Constants.MathEngAimValue;
@@ -300,7 +300,7 @@ internal static class JoinedDataModelsExtensions
         periodisedValues.AddWithSamePeriodisedValues(EarningsFM36Constants.PeriodisedAttributes.LearnDelLevyNonPayInd, 0);
 
         periodisedValues.AddWithSamePeriodisedValues(EarningsFM36Constants.PeriodisedAttributes.LearnDelSEMContWaiver, 0);
-        periodisedValues.AddWithSamePeriodisedValues(EarningsFM36Constants.PeriodisedAttributes.LearnDelESFAContribPct, 0.95m);
+        periodisedValues.AddWithSamePeriodisedValues(EarningsFM36Constants.PeriodisedAttributes.LearnDelESFAContribPct, joinedLearningDelivery is JoinedEnglishAndMathsLearningDelivery ? EarningsFM36Constants.EnglishAndMathsESFAContribPct : EarningsFM36Constants.CoInvestSfaMultiplier);
         periodisedValues.AddAdditionalPaymentPerPeriodIndicators(EarningsFM36Constants.PeriodisedAttributes.LearnSuppFund, joinedLearningDelivery, shortAcademicYear, EarningsFM36Constants.AdditionalPaymentsTypes.LearningSupport);
         periodisedValues.AddAdditionalPaymentPerPeriodValues(EarningsFM36Constants.PeriodisedAttributes.LearnSuppFundCash, joinedLearningDelivery, shortAcademicYear, EarningsFM36Constants.AdditionalPaymentsTypes.LearningSupport);
 
@@ -326,6 +326,16 @@ internal static class JoinedDataModelsExtensions
 
     internal static List<LearningDeliveryPeriodisedTextValues> GetLearningDeliveryPeriodisedTextValues(this JoinedLearnerData joinedLearnerData, JoinedLearningDelivery learningDelivery, GetAcademicYearsResponse currentAcademicYear)
     {
+        if (learningDelivery is JoinedEnglishAndMathsLearningDelivery)
+        {
+            // Fund line type and contract type belong to the apprenticeship (on programme) aim only
+            return new List<LearningDeliveryPeriodisedTextValues>
+            {
+                LearningDeliveryPeriodisedTextValuesBuilder.BuildWithNoValue(EarningsFM36Constants.PeriodisedAttributes.FundLineType),
+                LearningDeliveryPeriodisedTextValuesBuilder.BuildWithNoValue(EarningsFM36Constants.PeriodisedAttributes.LearnDelContType)
+            };
+        }
+
         var currentAcademicYearShort = currentAcademicYear.GetShortAcademicYear();
         return new List<LearningDeliveryPeriodisedTextValues>
             {
