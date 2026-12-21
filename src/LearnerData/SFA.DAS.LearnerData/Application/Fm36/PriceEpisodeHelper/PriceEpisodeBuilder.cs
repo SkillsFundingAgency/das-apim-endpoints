@@ -11,6 +11,12 @@ internal static class PriceEpisodeBuilder
         GetAcademicYearsResponse currentAcademicYear,
         byte collectionPeriod)
     {
+        // A learner withdrawn back to their start date has no price episode (but their learning deliveries including english & maths are still reported)
+        if (joinedLearnerData.IsWithdrawnBackToStart)
+        {
+            return [];
+        }
+
         var priceEpisodesForAcademicYear = GetPriceEpisodesByFm36StartAndFinishPeriods(joinedLearnerData.Episodes, currentAcademicYear)
             .ToList();
 

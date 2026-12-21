@@ -28,6 +28,7 @@ public static class ApprenticeshipModelExtensions
                 {
                     Key = Guid.NewGuid(),
                     TrainingCode = "test",
+                    LastDayOfLearning = apprenticeshipModel.WithdrawnDate,
                     Prices = apprenticeshipModel.PriceEpisodes.Select(x => new EpisodePrice
                     {
                         Key = x.Key,
