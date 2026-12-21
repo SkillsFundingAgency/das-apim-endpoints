@@ -8,7 +8,7 @@ public static class AddConfigurationOptionsExtension
     public static IServiceCollection AddConfigurationOptions(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddOptions();
-        services.Configure<PasApiConfiguration>(configuration.GetSection(nameof(PasApiConfiguration)));
+        services.Configure<PasApiConfiguration>(configuration.GetSection("PASApiConfiguration"));
         services.AddSingleton(cfg => cfg.GetService<IOptions<PasApiConfiguration>>()!.Value);
         return services;
     }

@@ -22,7 +22,7 @@
 
 You can find the latest config file in [das-employer-config](https://github.com/SkillsFundingAgency/das-employer-config/blob/master/das-apim-endpoints/SFA.DAS.PAS.OuterApi.json) repository.
 
-In the SFA.DAS.PAS.API project, if not exist already, add appSettings.Development.json file with following content:
+In the SFA.DAS.PAS.Api project, if not exist already, add appSettings.Development.json file with following content:
 ```json
 {
   "Logging": {
