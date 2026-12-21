@@ -3,7 +3,7 @@ using System.Threading;
 using Microsoft.AspNetCore.Mvc;
 using SFA.DAS.Recruit.Api.Controllers;
 using SFA.DAS.Recruit.Application.User.Commands.UpdateUserNotificationPreferences;
-using SFA.DAS.Recruit.Domain;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 
 namespace SFA.DAS.Recruit.Api.UnitTests.Controllers.ManageNotifications;
 

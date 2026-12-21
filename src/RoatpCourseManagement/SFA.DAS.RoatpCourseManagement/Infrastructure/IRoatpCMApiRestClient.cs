@@ -21,6 +21,13 @@ public interface IRoatpCMApiRestClient
         [Header(Constants.UserDisplayNameHeader)] string userDisplayName,
         CancellationToken cancellationToken);
 
+    [Delete("/providers/{ukprn}/locations/cleanup")]
+    Task<HttpResponseMessage> CleanUpProviderLocations(
+        int ukprn,
+        [Header(Constants.UserIdHeader)] string userId,
+        [Header(Constants.UserDisplayNameHeader)] string userDisplayName,
+        CancellationToken cancellationToken);
+
     [Delete("/providers/{ukprn}/locations/{id}")]
     Task<HttpResponseMessage> DeleteProviderLocation(
         int ukprn,

@@ -1,6 +1,6 @@
-﻿using SFA.DAS.Recruit.Enums;
-using System;
+﻿using System;
 using MediatR;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 
 namespace SFA.DAS.Recruit.Application.Report.Command.PostCreateReport;
 

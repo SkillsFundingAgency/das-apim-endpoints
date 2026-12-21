@@ -4,16 +4,14 @@ using MediatR;
 using SFA.DAS.FindAnApprenticeship.Domain;
 using SFA.DAS.FindAnApprenticeship.InnerApi.CandidateApi.Requests;
 using SFA.DAS.FindAnApprenticeship.InnerApi.CandidateApi.Responses;
-using SFA.DAS.FindAnApprenticeship.InnerApi.Requests;
-using SFA.DAS.FindAnApprenticeship.InnerApi.Responses;
+using SFA.DAS.FindAnApprenticeship.InnerApi.FindApprenticeApi.Requests;
+using SFA.DAS.FindAnApprenticeship.InnerApi.FindApprenticeApi.Responses;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
-
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
 
 namespace SFA.DAS.FindAnApprenticeship.Application.Queries.Apply.WhatInterestsYou;
 
-public class GetWhatInterestsYouQueryHandler(
-    IFindApprenticeshipApiClient<FindApprenticeshipApiConfiguration> findApprenticeshipApiClient,
+public class GetWhatInterestsYouQueryHandler(IFindApprenticeshipApiClient<FindApprenticeshipApiConfiguration> findApprenticeshipApiClient,
     ICandidateApiClient<CandidateApiConfiguration> candidateApiClient)
     : IRequestHandler<GetWhatInterestsYouQuery, GetWhatInterestsYouQueryResult>
 {

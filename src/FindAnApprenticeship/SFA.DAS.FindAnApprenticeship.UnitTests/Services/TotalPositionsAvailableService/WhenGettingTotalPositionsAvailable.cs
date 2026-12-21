@@ -1,12 +1,12 @@
-﻿using SFA.DAS.FindAnApprenticeship.Domain.Models;
-using SFA.DAS.FindAnApprenticeship.InnerApi.RecruitApi.Requests;
-using SFA.DAS.FindAnApprenticeship.InnerApi.RecruitApi.Responses;
-using SFA.DAS.FindAnApprenticeship.InnerApi.Requests;
-using SFA.DAS.FindAnApprenticeship.InnerApi.Responses;
+﻿using SFA.DAS.Apim.Shared.Interfaces;
+using SFA.DAS.FindAnApprenticeship.Domain.Models;
+using SFA.DAS.FindAnApprenticeship.InnerApi.FindApprenticeApi.Requests;
+using SFA.DAS.FindAnApprenticeship.InnerApi.FindApprenticeApi.Responses;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
-
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using SFA.DAS.Apim.Shared.Interfaces;
+using IRecruitApiClient = SFA.DAS.Recruit.Contracts.Client.IRecruitApiClient<SFA.DAS.Recruit.Contracts.Client.RecruitApiConfiguration>;
 
 namespace SFA.DAS.FindAnApprenticeship.UnitTests.Services.TotalPositionsAvailableService;
 
@@ -15,17 +15,17 @@ public class WhenGettingTotalPositionsAvailable
 {
     [Test, MoqAutoData]
     public async Task Then_The_Count_Is_Retrieved_From_The_Recruit_Api(
-        GetTotalPositionsAvailableResponse response,
+        TotalPositionsAvailableResponse response,
         GetApprenticeshipCountResponse apprenticeshipCountResponse,
         [Frozen] Mock<ICacheStorageService> cacheStorageService,
         [Frozen] Mock<IFindApprenticeshipApiClient<FindApprenticeshipApiConfiguration>> findApprenticeshipApiClient,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiV2Configuration>> recruitApiClient,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         FindAnApprenticeship.Services.TotalPositionsAvailableService service)
     {
         cacheStorageService.Setup(x => x.RetrieveFromCache<long?>(It.IsAny<string>()))
             .ReturnsAsync(() =>null);
 
-        recruitApiClient.Setup(x => x.Get<GetTotalPositionsAvailableResponse>(It.IsAny<GetTotalPositionsAvailableRequest>()))
+        recruitApiClient.Setup(x => x.Get<TotalPositionsAvailableResponse>(It.IsAny<GetVacanciesTotalPositionsAvailableApiRequest>()))
             .ReturnsAsync(response);
 
         var apprenticeCountRequest = new GetApprenticeshipCountRequest(
@@ -59,22 +59,22 @@ public class WhenGettingTotalPositionsAvailable
 
     [Test, MoqAutoData]
     public async Task Then_The_Count_Is_Cached(
-        GetTotalPositionsAvailableResponse response,
+        TotalPositionsAvailableResponse response,
         [Frozen] Mock<ICacheStorageService> cacheStorageService,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiV2Configuration>> recruitApiClient,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         FindAnApprenticeship.Services.TotalPositionsAvailableService service
     )
     {
         cacheStorageService.Setup(x => x.RetrieveFromCache<long?>(It.IsAny<string>()))
             .ReturnsAsync(() => null);
 
-        recruitApiClient.Setup(x => x.Get<GetTotalPositionsAvailableResponse>(It.IsAny<GetTotalPositionsAvailableRequest>()))
+        recruitApiClient.Setup(x => x.Get<TotalPositionsAvailableResponse>(It.IsAny<GetVacanciesTotalPositionsAvailableApiRequest>()))
             .ReturnsAsync(response);
 
         var result = await service.GetTotalPositionsAvailable();
 
         cacheStorageService.Verify(x =>
-            x.SaveToCache(It.Is<string>(key => key == nameof(GetTotalPositionsAvailableRequest)),
+            x.SaveToCache(It.Is<string>(key => key == nameof(GetVacanciesTotalPositionsAvailableApiRequest)),
                 It.Is<long>(item => item == response.TotalPositionsAvailable),
                 It.Is<TimeSpan>(expiry => expiry == TimeSpan.FromHours(1)), null));
     }
@@ -83,7 +83,7 @@ public class WhenGettingTotalPositionsAvailable
     public async Task Then_The_Count_Is_Retrieved_From_The_Cache(
         long cachedTotalPositionsAvailable,
         [Frozen] Mock<ICacheStorageService> cacheStorageService,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         FindAnApprenticeship.Services.TotalPositionsAvailableService service
     )
     {

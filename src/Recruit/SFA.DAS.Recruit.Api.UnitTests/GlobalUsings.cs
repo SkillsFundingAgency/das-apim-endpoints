@@ -5,3 +5,4 @@ global using FluentAssertions;
 global using Moq;
 global using MediatR;
 global using System.Threading.Tasks;
+global using IRecruitApiClient = SFA.DAS.Recruit.Contracts.Client.IRecruitApiClient<SFA.DAS.Recruit.Contracts.Client.RecruitApiConfiguration>;

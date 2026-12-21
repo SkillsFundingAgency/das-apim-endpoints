@@ -1,15 +1,14 @@
-﻿using SFA.DAS.Recruit.Api.Models.Vacancies.Requests;
-using SFA.DAS.Recruit.Api.Models.Vacancies.Responses;
-using SFA.DAS.Recruit.InnerApi.Recruit.Requests;
-using SFA.DAS.Recruit.InnerApi.Recruit.Responses;
+﻿using SFA.DAS.Recruit.Api.Models.Vacancies.Responses;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
+using PostVacancyRequest = SFA.DAS.Recruit.Api.Models.Vacancies.Requests.PostVacancyRequest;
 
 namespace SFA.DAS.Recruit.Api.Models.Vacancies;
 
 public class VacancyMapper()
 {
-    public PutVacancyRequestData ToInnerDto(PostVacancyRequest vacancy)
+    public PutVacancyRequest ToContract(PostVacancyRequest vacancy)
     {
-        return new PutVacancyRequestData
+        return new PutVacancyRequest
         {
             AccountId = vacancy.AccountId,
             AccountLegalEntityId = vacancy.AccountLegalEntityId,
@@ -51,7 +50,7 @@ public class VacancyMapper()
             LiveDate = vacancy.LiveDate,
             NumberOfPositions = vacancy.NumberOfPositions,
             OutcomeDescription = vacancy.OutcomeDescription,
-            OwnerType = vacancy.OwnerType,
+            OwnerType = vacancy.OwnerType.Value!,
             ProgrammeId = vacancy.ProgrammeId,
             ProviderReviewFieldIndicators = vacancy.ProviderReviewFieldIndicators,
             Qualifications = vacancy.Qualifications,
@@ -77,7 +76,7 @@ public class VacancyMapper()
         };
     }
 
-    public PostVacancyResponse ToOuterDto(PutVacancyResponse result)
+    public PostVacancyResponse ToOuterDto(Vacancy result)
     {
         return new PostVacancyResponse
         {
@@ -92,7 +91,7 @@ public class VacancyMapper()
             ApplicationUrl = result.ApplicationUrl,
             ApprenticeshipType = result.ApprenticeshipType,
             ApprovedDate = result.ApprovedDate,
-            ArchivedByUserId = result.ArchivedByUserId,
+            ArchivedByUserId = result.ArchivedByUserId?.ToString(),
             ArchivedDate = result.ArchivedDate,
             ArchiveType = result.ArchiveType,
             ClosedDate = result.ClosedDate,
@@ -122,12 +121,12 @@ public class VacancyMapper()
             LiveDate = result.LiveDate,
             NumberOfPositions = result.NumberOfPositions,
             OutcomeDescription = result.OutcomeDescription,
-            OwnerType = result.OwnerType!.Value,
+            OwnerType = result.OwnerType,
             ProgrammeId = result.ProgrammeId,
             ProviderReviewFieldIndicators = result.ProviderReviewFieldIndicators,
             Qualifications = result.Qualifications,
             ReviewCount = result.ReviewCount,
-            ReviewDate = result.ReviewDate,
+            ReviewRequestedDate = result.ReviewRequestedDate,
             ShortDescription = result.ShortDescription,
             Skills = result.Skills,
             SourceOrigin = result.SourceOrigin,
@@ -143,7 +142,7 @@ public class VacancyMapper()
             TransferInfo = result.TransferInfo,
             VacancyReference = result.VacancyReference,
             Wage = result.Wage,
-            SubmittedByUserId = result.SubmittedByUserId
+            SubmittedByUserId = result.SubmittedByUserId?.ToString()
         };
     }
 }

@@ -4,18 +4,13 @@ using SFA.DAS.FindAnApprenticeship.Domain.Models;
 using SFA.DAS.Apim.Shared.Interfaces;
 
 namespace SFA.DAS.FindAnApprenticeship.InnerApi.CandidateApi.Requests;
-public class PutUpsertAboutYouItemApiRequest : IPutApiRequest
+public class PutUpsertAboutYouItemApiRequest(
+    Guid candidateId,
+    PutUpsertAboutYouItemApiRequest.PutUpdateAboutYouItemApiRequestData data)
+    : IPutApiRequest
 {
-    private readonly Guid _candidateId;
-
-    public PutUpsertAboutYouItemApiRequest(Guid candidateId, PutUpdateAboutYouItemApiRequestData data)
-    {
-        _candidateId = candidateId;
-        Data = data;
-    }
-
-    public string PutUrl => $"api/candidates/{_candidateId}/about-you";
-    public object Data { get; set; }
+    public string PutUrl => $"api/candidates/{candidateId}/about-you";
+    public object Data { get; set; } = data;
 
     public class PutUpdateAboutYouItemApiRequestData
     {
