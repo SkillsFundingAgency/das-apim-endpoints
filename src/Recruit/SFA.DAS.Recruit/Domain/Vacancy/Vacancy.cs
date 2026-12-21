@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
-using SFA.DAS.SharedOuterApi.Types.Domain;
-using DomainAddress = SFA.DAS.SharedOuterApi.Types.Models.Address;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 
 namespace SFA.DAS.Recruit.Domain.Vacancy;
 
@@ -37,7 +36,7 @@ public class Vacancy
     public bool? DisabilityConfident { get; init; }
     public ContactDetail? Contact { get; set; }
     public string? EmployerDescription { get; init; }
-    public List<DomainAddress>? EmployerLocations { get; set; }
+    public List<Address>? EmployerLocations { get; set; }
     public AvailableWhere? EmployerLocationOption { get; set; }
     public string? EmployerLocationInformation { get; init; }
     public string? EmployerName { get; init; }
@@ -51,7 +50,7 @@ public class Vacancy
     public string? OutcomeDescription { get; init; }
     public string? ProgrammeId { get; set; }
     public List<string>? Skills { get; init; }
-    public List<Qualification>? Qualifications { get; set; }
+    public List<Contracts.ApiResponses.Qualification>? Qualifications { get; set; }
     public string? ThingsToConsider { get; init; }
     public string? TrainingDescription { get; init; }
     public string? AdditionalTrainingDescription { get; init; }

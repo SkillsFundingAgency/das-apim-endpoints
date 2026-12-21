@@ -1,6 +1,7 @@
 ﻿using MediatR;
 using Microsoft.Extensions.Logging;
 using NServiceBus;
+using SFA.DAS.LearnerData.Requests;
 using SFA.DAS.LearnerData.Requests.EarningsInner;
 using SFA.DAS.LearnerData.Requests.LearningInner;
 using SFA.DAS.LearnerData.Responses.LearningInner;
@@ -38,7 +39,11 @@ public class CreateLearnerCommandHandler(
 
         await learnerDataCacheService.StoreLearner(command.Request, command.Ukprn, cancellationToken);
 
+        command.Request.Delivery.EnglishAndMaths.ApplyApprenticeshipWithdrawal(command.Request.Delivery.OnProgramme.Cast<OnProgrammeRequestDetails>().ToList());
+
         var learningType = await GetLearningType(command.Request.Delivery.OnProgramme.MinBy(x => x.StartDate)!.StandardCode);
+
+        CreateDraftLearnerApiPutResponse? learningResult = null;
 
         logger.LogInformation("Feature toggle ApprenticeshipCreateDraftLearner is {ApprenticeshipCreateDraftLearner}", featureFlags.ApprenticeshipCreateDraftLearner);
         if (featureFlags.ApprenticeshipCreateDraftLearner)
@@ -52,6 +57,8 @@ public class CreateLearnerCommandHandler(
                 logger.LogError("Failed to create draft learner. Status code: {StatusCode}", learningResponse.StatusCode);
                 throw new InvalidOperationException($"Failed to create draft learner. Status code: {learningResponse.StatusCode}.");
             }
+
+            learningResult = learningResponse.Body;
 
             if (featureFlags.ApprenticeshipEarningsGeneration)
             {
@@ -104,14 +111,20 @@ public class CreateLearnerCommandHandler(
 
         logger.LogTrace("Publishing LearnerDataEvent");
         var onProgramme = command.Request.Delivery.OnProgramme.MinBy(x => x.StartDate)!;
+        // the same apprenticeship the Learning POST was made for, so the latest item carries any withdrawal or completion
+        var latestOnProgramme = command.Request.Delivery.OnProgramme.Cast<OnProgrammeRequestDetails>().ToList()
+            .GetFirstApprenticeshipOnProgrammes().Last();
         var evt = learnerDataEventMapper.Build(
             command.Ukprn,
             command.Request.Learner,
             onProgramme,
+            latestOnProgramme,
             learningType,
             command.CorrelationId,
             command.ReceivedOn,
-            command.Request.ConsumerReference);
+            command.Request.ConsumerReference,
+            learningResult?.LearningKey,
+            learningResult?.IsPaidByDas ?? false);
         await messageSession.Publish(evt);
     }
 

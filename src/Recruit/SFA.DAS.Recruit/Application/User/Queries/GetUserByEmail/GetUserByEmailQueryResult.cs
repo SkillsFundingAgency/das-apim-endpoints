@@ -1,5 +1,5 @@
-﻿using SFA.DAS.Recruit.InnerApi.Responses;
+﻿using SFA.DAS.Recruit.Contracts.ApiResponses;
 
 namespace SFA.DAS.Recruit.Application.User.Queries.GetUserByEmail;
 
-public sealed record GetUserByEmailQueryResult(GetUserResponse User);
+public sealed record GetUserByEmailQueryResult(RecruitUser User);

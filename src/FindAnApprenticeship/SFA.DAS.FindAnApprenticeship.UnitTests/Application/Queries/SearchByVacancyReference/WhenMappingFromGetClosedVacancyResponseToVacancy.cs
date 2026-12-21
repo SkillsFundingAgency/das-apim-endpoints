@@ -1,10 +1,11 @@
 using Humanizer;
 using Microsoft.OpenApi.Extensions;
+using SFA.DAS.Apim.Shared.Extensions;
 using SFA.DAS.FindAnApprenticeship.Application.Queries.SearchByVacancyReference;
 using SFA.DAS.FindAnApprenticeship.Domain;
-using SFA.DAS.FindAnApprenticeship.Domain.Models;
 using SFA.DAS.FindAnApprenticeship.InnerApi.RecruitApi.Responses;
-using SFA.DAS.Apim.Shared.Extensions;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
+using DurationUnit = SFA.DAS.Recruit.Contracts.ApiResponses.DurationUnit;
 
 namespace SFA.DAS.FindAnApprenticeship.UnitTests.Application.Queries.SearchByVacancyReference;
 
@@ -44,8 +45,8 @@ public class WhenMappingFromGetClosedVacancyResponseToVacancy
         actual.EmployerDescription.Should().Be(source.EmployerDescription);
         actual.EmployerName.Should().Be(source.EmployerName);
         actual.EmployerWebsiteUrl.Should().Be(source.EmployerWebsiteUrl);
-        actual.ExpectedDuration.Should().Be(((DurationUnit)source.Wage.DurationUnit).GetDisplayName().ToLower().ToQuantity(source.Wage.Duration));
-        actual.HoursPerWeek.Should().Be(source.Wage.WeeklyHours);
+        actual.ExpectedDuration.Should().Be(((DurationUnit)source.Wage.DurationUnit).GetDisplayName().ToLower().ToQuantity((int)source.Wage.Duration));
+        actual.HoursPerWeek.Should().Be((decimal?) source.Wage.WeeklyHours);
         actual.Id.Should().Be(source.VacancyReference.TrimVacancyReference());
         actual.IsClosed.Should().Be(source.ClosedDate.HasValue);
         actual.IsDisabilityConfident.Should().Be(source.IsDisabilityConfident);
@@ -62,7 +63,11 @@ public class WhenMappingFromGetClosedVacancyResponseToVacancy
         actual.ProviderContactName.Should().Be(source.ProviderContact?.Name);
         actual.ProviderContactPhone.Should().Be(source.ProviderContact?.Phone);
         actual.ProviderName.Should().Be(source.TrainingProvider.Name);
-        actual.Qualifications.Should().BeEquivalentTo(source.Qualifications, options => options.Excluding(x => x.Weighting).Excluding(c=>c.OtherQualificationName));
+        actual.Qualifications.Should().BeEquivalentTo(source.Qualifications, options => options
+            .Excluding(x => x.Weighting)
+            .Excluding(c => c.OtherQualificationName)
+            .Excluding(c => c.Level)
+        );
         actual.Skills.Should().BeEquivalentTo(source.Skills);
         actual.StartDate.Should().Be(source.StartDate);
         actual.ThingsToConsider.Should().Be(source.ThingsToConsider);
@@ -81,7 +86,7 @@ public class WhenMappingFromGetClosedVacancyResponseToVacancy
     [Test, AutoData]
     public void Then_Other_Qualification_Types_Are_Mapped_To_Other_QualificationTypeName(GetClosedVacancyResponse source)
     {
-        source.Qualifications = new List<GetClosedVacancyResponse.Qualification>
+        source.Qualifications = new List<Qualification>
         {
             new()
             {

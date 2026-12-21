@@ -12,23 +12,15 @@ namespace SFA.DAS.FindAnApprenticeship.Api.Controllers;
 
 [ApiController]
 [Route("applications/{applicationId}/[controller]")]
-public class AdditionalQuestionsController : Controller
+public class AdditionalQuestionsController(IMediator mediator, ILogger<AdditionalQuestionsController> logger)
+    : Controller
 {
-    private readonly IMediator _mediator;
-    private readonly ILogger<AdditionalQuestionsController> _logger;
-
-    public AdditionalQuestionsController(IMediator mediator, ILogger<AdditionalQuestionsController> logger)
-    {
-        _mediator = mediator;
-        _logger = logger;
-    }
-
     [HttpGet]
     public async Task<IActionResult> Get([FromRoute] Guid applicationId, [FromQuery] Guid candidateId, [FromQuery] Guid id, [FromQuery] int additionalQuestion)
     {
         try
         {
-            var result = await _mediator.Send(new GetAdditionalQuestionQuery
+            var result = await mediator.Send(new GetAdditionalQuestionQuery
             {
                 ApplicationId = applicationId,
                 CandidateId = candidateId,
@@ -42,7 +34,7 @@ public class AdditionalQuestionsController : Controller
         }
         catch (Exception e)
         {
-            _logger.LogError(e, "Get Additional Question : An error occurred");
+            logger.LogError(e, "Get Additional Question : An error occurred");
             return new StatusCodeResult((int)HttpStatusCode.InternalServerError);
         }
     }
@@ -52,7 +44,7 @@ public class AdditionalQuestionsController : Controller
     {
         try
         {
-            var result = await _mediator.Send(new UpdateAdditionalQuestionCommand
+            var result = await mediator.Send(new UpdateAdditionalQuestionCommand
             {
                 ApplicationId = applicationId,
                 CandidateId = request.CandidateId,
@@ -68,7 +60,7 @@ public class AdditionalQuestionsController : Controller
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error posting additional question for application:{applicationId}", applicationId);
+            logger.LogError(ex, "Error posting additional question for application:{applicationId}", applicationId);
             return new StatusCodeResult((int)HttpStatusCode.InternalServerError);
         }
     }

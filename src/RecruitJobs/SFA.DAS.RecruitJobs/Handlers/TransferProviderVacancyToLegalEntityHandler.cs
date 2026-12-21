@@ -1,14 +1,15 @@
 using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
 using Microsoft.Extensions.Logging;
 using SFA.DAS.Apim.Shared.Extensions;
 using SFA.DAS.Recruit.Contracts.ApiRequests;
 using SFA.DAS.Recruit.Contracts.ApiResponses;
-using StrawberryShake;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
+using SFA.DAS.Recruit.Contracts.Client;
 using SFA.DAS.SharedOuterApi.Recruit.GraphQL;
+using StrawberryShake;
 using ClosureReason = SFA.DAS.Recruit.Contracts.ApiResponses.ClosureReason;
 using OwnerType = SFA.DAS.Recruit.Contracts.ApiResponses.OwnerType;
 using TransferInfo = SFA.DAS.Recruit.Contracts.ApiResponses.TransferInfo;
@@ -26,7 +27,7 @@ public interface ITransferProviderVacancyToLegalEntityHandler
 public class TransferProviderVacancyToLegalEntityHandler(
     ILogger<TransferProviderVacancyToLegalEntityHandler> logger,
     IRecruitGqlClient recruitGqlClient,
-    Recruit.Contracts.Client.IRecruitApiClient<Recruit.Contracts.Client.RecruitApiConfiguration> recruitApiClient) : ITransferProviderVacancyToLegalEntityHandler
+    IRecruitApiClient<RecruitApiConfiguration> recruitApiClient) : ITransferProviderVacancyToLegalEntityHandler
 {
     public async Task HandleAsync(Guid vacancyId, TransferReason transferReason, CancellationToken cancellationToken)
     {
@@ -108,10 +109,10 @@ public class TransferProviderVacancyToLegalEntityHandler(
                 case { Status: ReviewStatus.New or ReviewStatus.PendingReview }:
                     {
                         var vacancyReviewPatch = new JsonPatchDocument<VacancyReview>();
-                        vacancyReviewPatch.Replace(x => x.ManualOutcome,
+                        vacancyReviewPatch.Replace(x => x.ManualOutcome, 
                             transferReason == TransferReason.BlockedByQa
-                                ? nameof(Domain.ManualQaOutcome.Blocked)
-                                : nameof(Domain.ManualQaOutcome.Transferred));
+                                ? ManualQaOutcome.Blocked
+                                : ManualQaOutcome.Transferred);
                         vacancyReviewPatch.Replace(x => x.Status, ReviewStatus.Closed);
                         vacancyReviewPatch.Replace(x => x.ClosedDate, now);
                         var vacancyReviewPatchResponse = await recruitApiClient.PatchWithResponseCode(new PatchVacancyreviewsByIdApiRequest

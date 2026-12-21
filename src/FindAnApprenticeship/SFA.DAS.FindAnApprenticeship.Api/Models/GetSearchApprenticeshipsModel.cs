@@ -5,7 +5,7 @@ using System.Linq;
 using SFA.DAS.FindAnApprenticeship.Application.Queries.SearchApprenticeships;
 using SFA.DAS.FindAnApprenticeship.Domain;
 using SFA.DAS.FindAnApprenticeship.Domain.Models;
-using SFA.DAS.SharedOuterApi.Types.Domain;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 
 
 namespace SFA.DAS.FindAnApprenticeship.Api.Models;
@@ -20,7 +20,7 @@ public class GetSearchApprenticeshipsModel
     [FromQuery] public int? PageSize { get; set; }
     [FromQuery] public string? SearchTerm { get; set; }
     [FromQuery] public VacancySort? Sort { get; set; }
-    [FromQuery] public WageType? SkipWageType { get; set; } = null;
+    [FromQuery] public Recruit.Contracts.ApiResponses.WageType? SkipWageType { get; set; } = null;
     [FromQuery] public bool DisabilityConfident { get; set; }
     [FromQuery] public string? CandidateId { get; set; }
     [FromQuery] public bool? ExcludeNational { get; set; }

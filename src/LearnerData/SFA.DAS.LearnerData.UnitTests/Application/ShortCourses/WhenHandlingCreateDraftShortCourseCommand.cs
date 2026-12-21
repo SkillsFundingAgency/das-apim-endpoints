@@ -199,7 +199,9 @@ public class WhenHandlingCreateDraftShortCourseCommand
                     e.StandardCode == 0 &&
                     e.LarsCode == _resolvedOnProg.CourseCode &&
                     e.CorrelationId != Guid.Empty &&
-                    e.LearningType == (LearningType)_resolvedOnProg.LearningType
+                    e.LearningType == (LearningType)_resolvedOnProg.LearningType &&
+                    e.LearningKey == _learningKey &&
+                    e.OnServicePayments
                 ),
                 It.IsAny<PublishOptions>()),
             Times.Once);
