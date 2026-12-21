@@ -48,6 +48,33 @@ public class IRoatpCMApiRestClientTests
     }
 
     [Test, MoqAutoData]
+    public async Task WhenCleaningUpProviderLocations_ThenInvokesApiClient(int ukprn, string userId, string userDisplayName)
+    {
+        string url = $"/providers/{ukprn}/locations/cleanup";
+        StubHttpMessageHandler handler = new();
+        using HttpClient httpClient = new(handler)
+        {
+            BaseAddress = new System.Uri("https://localhost/")
+        };
+        IRoatpCMApiRestClient client = RestService.For<IRoatpCMApiRestClient>(httpClient);
+
+        await client.CleanUpProviderLocations(
+            ukprn,
+            userId,
+            userDisplayName,
+            CancellationToken.None);
+
+        using (new AssertionScope())
+        {
+            handler.Request.Method.Should().Be(HttpMethod.Delete);
+            handler.Request.RequestUri.AbsolutePath.Should().Be(url);
+            handler.Request.RequestUri.Query.Should().BeEmpty();
+            handler.Request.Headers.GetValues(Constants.UserIdHeader).Should().ContainSingle().Which.Should().Be(userId);
+            handler.Request.Headers.GetValues(Constants.UserDisplayNameHeader).Should().ContainSingle().Which.Should().Be(userDisplayName);
+        }
+    }
+
+    [Test, MoqAutoData]
     public async Task WhenPatchingProviderCourse_ThenInvokesApiClient(int ukprn, string larsCode, string userId, string userDisplayName)
     {
         string url = $"/providers/{ukprn}/courses/{larsCode}";

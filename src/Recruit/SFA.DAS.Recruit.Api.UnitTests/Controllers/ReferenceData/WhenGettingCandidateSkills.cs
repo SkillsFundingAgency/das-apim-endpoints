@@ -1,10 +1,7 @@
 ﻿using System.Collections.Generic;
 using Microsoft.AspNetCore.Http.HttpResults;
 using SFA.DAS.Recruit.Api.Controllers;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-
-using SFA.DAS.SharedOuterApi.Types.InnerApi.Requests.Recruit;
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
 
 namespace SFA.DAS.Recruit.Api.UnitTests.Controllers.ReferenceData;
 
@@ -13,12 +10,12 @@ public class WhenGettingCandidateSkills
     [Test, MoqAutoData]
     public async Task Then_The_Skills_Are_Returned(
         List<string> expectedSkills,
-        Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+        Mock<IRecruitApiClient> recruitApiClient,
         [Greedy] ReferenceDataController sut)
     {
         // arrange
         recruitApiClient
-            .Setup(x => x.Get<List<string>>(It.IsAny<GetCandidateSkillsRequest>()))
+            .Setup(x => x.Get<List<string>>(It.IsAny<GetReferencedataCandidateSkillsApiRequest>()))
             .ReturnsAsync(expectedSkills);
 
         // act

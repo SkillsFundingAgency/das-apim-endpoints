@@ -8,19 +8,12 @@ using SFA.DAS.SharedOuterApi.Types.Configuration;
 
 using SFA.DAS.Apim.Shared.Extensions;
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using SFA.DAS.Apim.Shared.Interfaces;
 
 namespace SFA.DAS.FindAnApprenticeship.Application.Commands.Apply.UpdateJob;
 
-public class UpdateJobCommandHandler : IRequestHandler<UpdateJobCommand, UpdateJobCommandResult>
+public class UpdateJobCommandHandler(ICandidateApiClient<CandidateApiConfiguration> candidateApiClient)
+    : IRequestHandler<UpdateJobCommand, UpdateJobCommandResult>
 {
-    private readonly ICandidateApiClient<CandidateApiConfiguration> _apiClient;
-
-    public UpdateJobCommandHandler(ICandidateApiClient<CandidateApiConfiguration> candidateApiClient)
-    {
-        _apiClient = candidateApiClient;
-    }
-
     public async Task<UpdateJobCommandResult?> Handle(UpdateJobCommand command, CancellationToken cancellationToken)
     {
         var requestBody = new PutUpsertWorkHistoryApiRequest.PutUpsertWorkHistoryApiRequestData
@@ -34,7 +27,7 @@ public class UpdateJobCommandHandler : IRequestHandler<UpdateJobCommand, UpdateJ
         };
         var request = new PutUpsertWorkHistoryApiRequest(command.ApplicationId, command.CandidateId, command.JobId, requestBody);
 
-        var result = await _apiClient.PutWithResponseCode<PutUpsertWorkHistoryApiResponse>(request);
+        var result = await candidateApiClient.PutWithResponseCode<PutUpsertWorkHistoryApiResponse>(request);
         result.EnsureSuccessStatusCode();
 
         if (result is null) return null;

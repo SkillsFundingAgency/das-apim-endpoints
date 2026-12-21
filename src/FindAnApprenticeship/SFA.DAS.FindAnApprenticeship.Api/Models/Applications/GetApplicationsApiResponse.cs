@@ -3,8 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using SFA.DAS.FindAnApprenticeship.Application.Queries.Applications.GetApplications;
 using SFA.DAS.FindAnApprenticeship.Domain.Models;
-using SFA.DAS.SharedOuterApi.Types.Domain;
 using SFA.DAS.SharedOuterApi.Types.Models;
+using AvailableWhere = SFA.DAS.Recruit.Contracts.ApiResponses.AvailableWhere;
+using ApprenticeshipTypes = SFA.DAS.Recruit.Contracts.ApiResponses.ApprenticeshipTypes;
 
 namespace SFA.DAS.FindAnApprenticeship.Api.Models.Applications;
 
@@ -16,7 +17,7 @@ public class GetApplicationsApiResponse
     {
         var result = new GetApplicationsApiResponse
         {
-            Applications = source.Applications.Select(Application.From).ToList()
+            Applications = [.. source.Applications.Select(Application.From)]
         };
 
         return result;

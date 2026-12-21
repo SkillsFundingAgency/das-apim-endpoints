@@ -1,6 +1,5 @@
 ﻿using System.Collections.Generic;
-using SFA.DAS.SharedOuterApi.Types.Domain;
-
+using ApprenticeshipTypes = SFA.DAS.Recruit.Contracts.ApiResponses.ApprenticeshipTypes;
 
 namespace SFA.DAS.FindAnApprenticeship.Api.Models.SavedSearches;
 
@@ -13,5 +12,4 @@ public record PostSaveSearchApiRequest(
     List<int>? SelectedLevelIds,
     List<int>? SelectedRouteIds,
     string UnSubscribeToken,
-    List<ApprenticeshipTypes>? ApprenticeshipTypes
-);
+    List<ApprenticeshipTypes>? ApprenticeshipTypes);

@@ -1,10 +1,10 @@
-﻿using SFA.DAS.Recruit.InnerApi.Responses;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 
 namespace SFA.DAS.Recruit.Application.Queries.GetApplicationReviewsCountByUkprn
 {
     public record GetApplicationReviewsCountByUkprnResult
     {
-        public List<ApplicationReviewStats> ApplicationReviewStatsList { get; init; } = [];
+        public List<ApplicationReviewsStats> ApplicationReviewStatsList { get; init; } = [];
     }
 }

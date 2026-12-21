@@ -9,16 +9,13 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using SFA.DAS.Recruit.Api.Models;
 using SFA.DAS.Recruit.Api.Models.Vacancies.Responses;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 using SFA.DAS.Recruit.Data.Models;
-using SFA.DAS.Recruit.Domain.Vacancy;
 using SFA.DAS.Recruit.GraphQL;
 using SFA.DAS.Recruit.GraphQL.RecruitInner.Mappers;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using SFA.DAS.Apim.Shared.Interfaces;
 using StrawberryShake;
-using VacancyStatus = SFA.DAS.Recruit.Domain.Vacancy.VacancyStatus;
+using Vacancy = SFA.DAS.Recruit.Domain.Vacancy.Vacancy;
 
 namespace SFA.DAS.Recruit.Api.Controllers;
 
@@ -45,7 +42,7 @@ public class DeprecatedMethodsController(ILogger<DeprecatedMethodsController> lo
             return TypedResults.Problem(response.ToProblemDetails());
         }
 
-        var data = response.Data!.Vacancies.Select(x => new VacancyIdentifier(x.Id, x.VacancyReference, VacancyStatus.Live, x.ClosingDate!.Value.UtcDateTime)); 
+        var data = response.Data!.Vacancies.Select(x => new VacancyIdentifier(x.Id, x.VacancyReference, Contracts.ApiResponses.VacancyStatus.Live, x.ClosingDate!.Value.UtcDateTime)); 
         return TypedResults.Ok(new DataResponse<IEnumerable<VacancyIdentifier>>(data));
     }
     
@@ -199,10 +196,10 @@ public class DeprecatedMethodsController(ILogger<DeprecatedMethodsController> lo
     [ProducesResponseType(typeof(DataResponse<int>), StatusCodes.Status200OK)]
     public async Task<IResult> GetVacancyCountForUser(
         [FromQuery, Required] Guid userId,
-        [FromServices] IRecruitApiClient<RecruitApiConfiguration> recruitApiClient,
+        [FromServices] IRecruitApiClient recruitApiClient,
         CancellationToken cancellationToken)
     {
-        var response = await recruitApiClient.Get<DataResponse<int>>(new GetRequest($"/api/vacancies/count/user/{userId}"));
+        var response = await recruitApiClient.Get<DataResponseOfint>(new GetVacanciesCountUserByUserIdApiRequest(userId));
         return TypedResults.Ok(response);
     }
 }

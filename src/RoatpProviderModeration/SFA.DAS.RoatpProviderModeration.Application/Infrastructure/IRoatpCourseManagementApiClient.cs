@@ -10,6 +10,12 @@ public interface IRoatpV2ApiClient : IHealthChecker
     [AllowAnyStatusCode]
     Task<Response<GetProviderResponse>> GetProvider([Path] int ukprn, CancellationToken cancellationToken);
 
-    [Patch("Providers/{ukprn}?userId={userId}&userDisplayName={userDisplayName}")]
-    Task UpdateProviderDescription([Path] int ukprn, [Path] string userId, [Path] string userDisplayName, [Body] List<PatchOperation> patchOperations, CancellationToken cancellationToken);
+    [Patch("Providers/{ukprn}")]
+    [Header("Content-Type", "application/json-patch+json")]
+    Task UpdateProviderDescription(
+        [Path] int ukprn,
+        [Body] List<PatchOperation> patchOperations,
+        [Header(Constants.UserIdHeader)] string userId,
+        [Header(Constants.UserDisplayNameHeader)] string userDisplayName,
+        CancellationToken cancellationToken);
 }

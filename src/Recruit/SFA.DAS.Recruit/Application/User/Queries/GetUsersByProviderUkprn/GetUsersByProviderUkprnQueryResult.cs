@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
-using SFA.DAS.Recruit.InnerApi.Responses;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 
 namespace SFA.DAS.Recruit.Application.User.Queries.GetUsersByProviderUkprn;
 
-public sealed record GetUsersByProviderUkprnQueryResult(List<GetUserResponse> Users);
+public sealed record GetUsersByProviderUkprnQueryResult(List<RecruitUser> Users);

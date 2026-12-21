@@ -1,6 +1,6 @@
 using SFA.DAS.FindAnApprenticeship.InnerApi.RecruitApi.Responses;
-using SFA.DAS.SharedOuterApi.Types.Domain;
 using SFA.DAS.SharedOuterApi.Types.Models;
+using AvailableWhere = SFA.DAS.Recruit.Contracts.ApiResponses.AvailableWhere;
 
 namespace SFA.DAS.FindAnApprenticeship.UnitTests.InnerApi.RecruitApi.Responses;
 

@@ -10,18 +10,12 @@ using SFA.DAS.SharedOuterApi.Types.Configuration;
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
 
 namespace SFA.DAS.FindAnApprenticeship.Application.Queries.GetCandidatePreferences;
-public class GetCandidatePreferencesQueryHandler : IRequestHandler<GetCandidatePreferencesQuery, GetCandidatePreferencesQueryResult>
+public class GetCandidatePreferencesQueryHandler(ICandidateApiClient<CandidateApiConfiguration> candidateApiClient)
+    : IRequestHandler<GetCandidatePreferencesQuery, GetCandidatePreferencesQueryResult>
 {
-    private readonly ICandidateApiClient<CandidateApiConfiguration> _candidateApiClient;
-
-    public GetCandidatePreferencesQueryHandler(ICandidateApiClient<CandidateApiConfiguration> candidateApiClient)
-    {
-        _candidateApiClient = candidateApiClient;
-    }
-
     public async Task<GetCandidatePreferencesQueryResult> Handle(GetCandidatePreferencesQuery request, CancellationToken cancellationToken)
     {
-        var result = await _candidateApiClient.Get<GetCandidatePreferencesApiResponse>(new GetCandidatePreferencesApiRequest(request.CandidateId));
+        var result = await candidateApiClient.Get<GetCandidatePreferencesApiResponse>(new GetCandidatePreferencesApiRequest(request.CandidateId));
 
         if (result is null)
         {
