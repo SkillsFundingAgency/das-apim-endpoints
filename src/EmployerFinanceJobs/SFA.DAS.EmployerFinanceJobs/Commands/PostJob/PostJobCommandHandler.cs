@@ -17,8 +17,8 @@ public sealed class PostJobCommandHandler(
             new PutJobRequest(request.Id, new PutJobRequestData
             {
                 AccountId = request.Data.AccountId,
-                JobName = request.Data.JobName,
-                JobState = request.Data.JobState,
+                JobName = "ImportLearnersCost",
+                JobState = request.Data.LastAttemptSuccessful ? "Completed" : "Failed",
                 LastSuccessfulImportDate = request.Data.LastSuccessfulImportDate,
                 LastAttemptedDate = request.Data.LastAttemptedDate,
                 LastAttemptSuccessful = request.Data.LastAttemptSuccessful,

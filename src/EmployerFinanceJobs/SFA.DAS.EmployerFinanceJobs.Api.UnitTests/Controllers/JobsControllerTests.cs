@@ -24,7 +24,6 @@ internal class JobsControllerTests
                 It.Is<PostJobCommand>(command =>
                     command.Id == id &&
                     command.Data.AccountId == request.AccountId &&
-                    command.Data.JobName == request.JobName &&
                     command.Data.LastSuccessfulImportDate == request.LastSuccessfulImportDate &&
                     command.Data.LastAttemptedDate == request.LastAttemptedDate &&
                     command.Data.LastAttemptSuccessful == request.LastAttemptSuccessful &&

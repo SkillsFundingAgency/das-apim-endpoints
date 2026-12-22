@@ -4,7 +4,7 @@ using SFA.DAS.Api.Common.AppStart;
 using SFA.DAS.Api.Common.Configuration;
 using SFA.DAS.Apim.Shared.AppStart;
 using SFA.DAS.EmployerFinanceJobs.Api.AppStart;
-using SFA.DAS.EmployerFinanceJobs.Commands.ImportLearnersByAccountId;
+using SFA.DAS.EmployerFinanceJobs.Commands.ProcessApprenticeships;
 using SFA.DAS.EmployerFinanceJobs.Domain.Configurations;
 using System.Configuration;
 using System.Diagnostics.CodeAnalysis;
@@ -57,7 +57,7 @@ public static class Startup
             DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
             PropertyNameCaseInsensitive = true,
         });
-        services.AddMediatR(c => c.RegisterServicesFromAssembly(typeof(ImportLearnersByAccountIdCommand).Assembly));
+        services.AddMediatR(c => c.RegisterServicesFromAssembly(typeof(ProcessApprenticeshipsCommand).Assembly));
         services.AddServiceRegistration();
 
         services.Configure<RouteOptions>(options =>
@@ -101,6 +101,7 @@ public static class Startup
         }
 
         app.UseRouting();
+        app.UseMiddleware<SecurityHeadersMiddleware>();
         
         app.UseEndpoints(endpoints =>
         {

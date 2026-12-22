@@ -6,8 +6,6 @@ public sealed record PostJobCommand(Guid Id, PostJobCommandData Data) : IRequest
 
 public sealed record PostJobCommandData(
     long AccountId,
-    string JobName,
-    string JobState,
     DateTime LastSuccessfulImportDate,
     DateTime LastAttemptedDate,
     bool LastAttemptSuccessful,
