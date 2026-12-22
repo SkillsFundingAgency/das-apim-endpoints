@@ -1,5 +1,5 @@
-﻿using System.Net;
-using AutoFixture.NUnit3;
+using System.Net;
+using AutoFixture.NUnit4;
 using FluentAssertions;
 using Moq;
 using SFA.DAS.AdminRoatp.Application.Queries.GetAllRestrictedCourses;

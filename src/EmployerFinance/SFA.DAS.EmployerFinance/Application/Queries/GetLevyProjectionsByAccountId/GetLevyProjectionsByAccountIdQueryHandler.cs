@@ -101,6 +101,7 @@ public class GetLevyProjectionsByAccountIdQueryHandler(
             Projections = projection.Projections,
             LatestLevyDeclarationInDate = GetLatestSubmissionDate(declarations) ?? DateTime.MinValue,
             LastSuccessfulImportDate = projection.LastSuccessfulImportDate,
+            UpdatedDate = projection.UpdatedDate,
             DateEstimateEntersCoinvestment = projection.DateEstimateEntersCoinvestment
         };
     }
