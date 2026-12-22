@@ -5,7 +5,7 @@ trigger:
       - "master"
   paths:
     include:
-    - src/ProviderApprenticeshipService
+    - src/PAS
     exclude:
     - azure
     - pipeline-templates
@@ -18,7 +18,7 @@ pr:
       - "master"
   paths:
     include:
-    - src/ProviderApprenticeshipService
+    - src/PAS
     - Directory.Packages.props
     exclude:
     - azure
