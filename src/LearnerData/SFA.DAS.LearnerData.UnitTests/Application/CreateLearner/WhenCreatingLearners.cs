@@ -361,11 +361,30 @@ public class WhenCreatingLearners
         _mockEarningsApiClient.Verify(x => x.Put(It.IsAny<UpdateOnProgrammeApiPutRequest>()), Times.Never);
     }
 
+    [Test]
+    public async Task Then_a_reinstated_draft_is_sent_to_earnings_as_a_draft()
+    {
+        // Arrange
+        var command = GetProcessLearnersCommand();
+        var responseBody = ArrangeReinstatement();
+        responseBody.IsApproved = false;
+
+        // Act
+        await _sut.Handle(command, CancellationToken.None);
+
+        // Assert
+        _mockCreateUnapprovedApprenticeshipLearningRequestBuilder.Verify(x => x.Build(command.Ukprn, command.Request, responseBody, It.IsAny<UpdateLearningRequestBody>()), Times.Once);
+        _mockEarningsApiClient.Verify(x => x.PostWithResponseCode<object>(It.IsAny<PostCreateUnapprovedApprenticeshipLearningRequest>(), true), Times.Once);
+        _mockEarningsApiClient.Verify(x => x.Put(It.IsAny<UpdateOnProgrammeApiPutRequest>()), Times.Never);
+        _mockFurtherApprovalService.VerifyNoOtherCalls();
+    }
+
     private CreateDraftLearnerApiPutResponse ArrangeReinstatement()
     {
         var responseBody = new CreateDraftLearnerApiPutResponse
         {
             LearningKey = Guid.NewGuid(),
+            IsApproved = true,
             Changes = new List<BaseLearnerApiPutResponse.LearningUpdateChanges> { BaseLearnerApiPutResponse.LearningUpdateChanges.Reinstated }
         };
 
@@ -808,6 +827,7 @@ public class WhenCreatingLearners
         {
             LearnerKey = Guid.NewGuid(),
             LearningKey = Guid.NewGuid(),
+            IsApproved = changes.Contains(BaseLearnerApiPutResponse.LearningUpdateChanges.Reinstated),
             Changes = changes.ToList()
         };
 
