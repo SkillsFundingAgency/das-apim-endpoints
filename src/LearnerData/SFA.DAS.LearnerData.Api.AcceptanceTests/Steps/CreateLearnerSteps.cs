@@ -21,6 +21,7 @@ internal class CreateLearnerSteps(TestContext testContext, ScenarioContext scena
     private const string ChangesKey = "CreateLearnerChangesKey";
     private const string UkprnKey = "CreateLearnerUkprnKey";
     private const string EnglishAndMathsKey = "CreateLearnerEnglishAndMathsKey";
+    private const string IsApprovedKey = "CreateLearnerIsApprovedKey";
     private const string OuterApiResponseKey = "CreateLearnerOuterApiResponse";
 
     private const int StandardCode = 91;
@@ -31,6 +32,18 @@ internal class CreateLearnerSteps(TestContext testContext, ScenarioContext scena
     [Given(@"there is an approved apprenticeship that was removed")]
     public void GivenThereIsAnApprovedApprenticeshipThatWasRemoved()
     {
+        SetRemovedApprenticeship(isApproved: true);
+    }
+
+    [Given(@"there is a draft apprenticeship that was removed")]
+    public void GivenThereIsADraftApprenticeshipThatWasRemoved()
+    {
+        SetRemovedApprenticeship(isApproved: false);
+    }
+
+    private void SetRemovedApprenticeship(bool isApproved)
+    {
+        scenarioContext.Set(isApproved, IsApprovedKey);
         scenarioContext.Set(_fixture.Create<long>(), UkprnKey);
         scenarioContext.Set(new List<BaseLearnerApiPutResponse.LearningUpdateChanges> { BaseLearnerApiPutResponse.LearningUpdateChanges.Reinstated }, ChangesKey);
     }
@@ -121,6 +134,13 @@ internal class CreateLearnerSteps(TestContext testContext, ScenarioContext scena
             .ToList();
 
         actual.Should().BeEquivalentTo(expected, options => options.WithStrictOrdering());
+    }
+
+    [Then(@"the draft apprenticeship is sent to the earnings domain")]
+    public void ThenTheDraftApprenticeshipIsSentToTheEarningsDomain()
+    {
+        testContext.EarningsApi.MockServer.LogEntries
+            .Should().ContainSingle(x => x.RequestMessage.Method == "POST" && x.RequestMessage.Path == "/learning");
     }
 
     private void ConfigureCoursesApi()
@@ -238,7 +258,7 @@ internal class CreateLearnerSteps(TestContext testContext, ScenarioContext scena
         {
             LearningKey = Guid.NewGuid(),
             LearningEpisodeKey = Guid.NewGuid(),
-            IsApproved = true
+            IsApproved = scenarioContext.Get<bool>(IsApprovedKey)
         };
         response.Changes.AddRange(scenarioContext.Get<List<BaseLearnerApiPutResponse.LearningUpdateChanges>>(ChangesKey));
 

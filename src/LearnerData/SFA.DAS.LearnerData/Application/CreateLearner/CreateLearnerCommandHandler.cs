@@ -1,4 +1,5 @@
-﻿using MediatR;
+﻿using System.Diagnostics.CodeAnalysis;
+using MediatR;
 using Microsoft.Extensions.Logging;
 using NServiceBus;
 using SFA.DAS.LearnerData.Requests;
@@ -62,7 +63,7 @@ public class CreateLearnerCommandHandler(
 
             if (featureFlags.ApprenticeshipEarningsGeneration)
             {
-                if (learningResponse.Body?.Changes != null && learningResponse.Body.Changes.Contains(BaseLearnerApiPutResponse.LearningUpdateChanges.Reinstated))
+                if (IsReinstatedApprovedLearner(learningResponse.Body))
                 {
                     logger.LogInformation("Reinstating learner with learning key {LearningKey}", learningResponse.Body.LearningKey);
                     // a reinstated episode is still approved, so a change made by the reinstating POST (e.g. to the start date) can need further approval
@@ -126,6 +127,12 @@ public class CreateLearnerCommandHandler(
             learningResult?.LearningKey,
             learningResult?.IsPaidByDas ?? false);
         await messageSession.Publish(evt);
+    }
+
+    private static bool IsReinstatedApprovedLearner([NotNullWhen(true)] CreateDraftLearnerApiPutResponse? learningResponse)
+    {
+        return learningResponse is { IsApproved: true, Changes: not null }
+            && learningResponse.Changes.Contains(BaseLearnerApiPutResponse.LearningUpdateChanges.Reinstated);
     }
 
     private async Task ReleaseAllEarnings(CreateLearnerCommand command, CreateDraftLearnerApiPutResponse learningResponse)
