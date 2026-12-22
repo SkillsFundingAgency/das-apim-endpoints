@@ -6,20 +6,21 @@ using NServiceBus;
 using SFA.DAS.Apim.Shared.Exceptions;
 using SFA.DAS.Apim.Shared.Extensions;
 using SFA.DAS.Apim.Shared.Infrastructure;
+using SFA.DAS.Apim.Shared.Models;
 using SFA.DAS.Recruit.Contracts.ApiRequests;
 using SFA.DAS.Recruit.Contracts.ApiResponses;
+using SFA.DAS.RecruitJobs.Api.Core;
 using SFA.DAS.RecruitJobs.Api.Models;
+using SFA.DAS.RecruitJobs.Api.Models.Mappers;
 using SFA.DAS.RecruitJobs.Api.Models.Requests;
 using SFA.DAS.RecruitJobs.Api.Models.Vacancies.Responses;
+using SFA.DAS.SharedOuterApi.Recruit.GraphQL;
+using SFA.DAS.SharedOuterApi.Recruit.GraphQL.RecruitInner.Mappers;
 using StrawberryShake;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Net;
-using SFA.DAS.RecruitJobs.Api.Core;
-using SFA.DAS.RecruitJobs.Api.Models.Mappers;
-using SFA.DAS.SharedOuterApi.Recruit.GraphQL;
-using SFA.DAS.SharedOuterApi.Recruit.GraphQL.RecruitInner.Mappers;
 using VacancyStatus = SFA.DAS.Recruit.Contracts.ApiResponses.VacancyStatus;
 using ValidationProblemDetails = Microsoft.AspNetCore.Mvc.ValidationProblemDetails;
 
@@ -83,6 +84,27 @@ public class VacanciesController(ILogger<VacanciesController> logger) : Controll
         var domainVacancy = GqlVacancyMapper.From(vacancy);
 
         return TypedResults.Ok(new DataResponse<Vacancy>(domainVacancy));
+    }
+
+    [HttpGet]
+    [Route("")]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(DataResponse<PagedResponse<VacancySearchIndexResponse>>), StatusCodes.Status200OK)]
+    public async Task<IResult> GetMany(
+        [FromServices] Recruit.Contracts.Client.IRecruitApiClient<Recruit.Contracts.Client.RecruitApiConfiguration> recruitApiClient,
+        [FromQuery] short page,
+        [FromQuery] short pageSize,
+        CancellationToken cancellationToken)
+    {
+        var response = await recruitApiClient.Get<PagedResponseOfVacancySearchIndexResponse>(new GetVacanciesApiRequest(page, pageSize));
+        
+        if (response is not { Items.Count: > 0 })
+        {
+            return TypedResults.NotFound();
+        }
+
+        return TypedResults.Ok(new DataResponse<PagedResponseOfVacancySearchIndexResponse>(response));
     }
 
     [HttpGet]
