@@ -6,7 +6,7 @@ using SFA.DAS.Recruit.Api.Models.ManageUserNotificationPreferences;
 using SFA.DAS.Recruit.Application.User.Commands.UpdateUserNotificationPreferences;
 using SFA.DAS.Recruit.Application.User.Queries.GetUserByDfeUserId;
 using SFA.DAS.Recruit.Application.User.Queries.GetUserByIdamsId;
-using SFA.DAS.Recruit.Domain;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 
 namespace SFA.DAS.Recruit.Api.Controllers;
 

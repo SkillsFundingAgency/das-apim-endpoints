@@ -1,15 +1,11 @@
-﻿using SFA.DAS.Notifications.Messages.Commands;
-using SFA.DAS.Recruit.Application.ApplicationReview.Events.ApplicationReviewShared;
-using SFA.DAS.Recruit.Domain;
-using SFA.DAS.Recruit.Enums;
-using SFA.DAS.Recruit.InnerApi.Recruit.Requests;
-using SFA.DAS.Recruit.InnerApi.Recruit.Responses;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
+﻿using System.Collections.Generic;
 using SFA.DAS.Apim.Shared.Interfaces;
-using System.Threading;
+using SFA.DAS.Notifications.Messages.Commands;
+using SFA.DAS.Recruit.Application.ApplicationReview.Events.ApplicationReviewShared;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 using SFA.DAS.Recruit.Domain.Constants;
+using EmailEnvironmentHelper = SFA.DAS.Recruit.Domain.EmailEnvironmentHelper;
 
 namespace SFA.DAS.Recruit.UnitTests.Application.ApplicationReviews.Command;
 
@@ -19,18 +15,18 @@ internal class WhenHandlingApplicationReviewSharedCommand
     [Test, MoqAutoData]
     public async Task Then_If_The_Command_Is_Handled_Then_Notifications_Sent_For_Employers_With_Immediate_Notification(
         ApplicationReviewSharedEvent command,
-        RecruitUserApiResponse userApiResponse1,
-        RecruitUserApiResponse userApiResponse2,
-        RecruitUserApiResponse userApiResponse3,
+        RecruitUser userApiResponse1,
+        RecruitUser userApiResponse2,
+        RecruitUser userApiResponse3,
         [Frozen] EmailEnvironmentHelper emailEnvironmentHelper,
-        [Frozen] Mock<IRecruitApiClient<RecruitApiConfiguration>> recruitApiClient,
+        [Frozen] Mock<IRecruitApiClient> recruitApiClient,
         [Frozen] Mock<INotificationService> notificationService,
         ApplicationReviewSharedEventHandler handler)
     {
         userApiResponse1.Name = "firstName lastName";
         userApiResponse1.NotificationPreferences.EventPreferences =
         [
-            new EventPreference
+            new NotificationPreference
             {
                 Event = NotificationTypes.VacancyApprovedOrRejected,
                 Frequency = NotificationFrequency.Immediately,
@@ -40,7 +36,7 @@ internal class WhenHandlingApplicationReviewSharedCommand
         ];
         userApiResponse3.NotificationPreferences.EventPreferences =
         [
-            new EventPreference
+            new NotificationPreference
             {
                 Event = NotificationTypes.VacancyApprovedOrRejected,
                 Frequency = NotificationFrequency.Daily,
@@ -50,9 +46,8 @@ internal class WhenHandlingApplicationReviewSharedCommand
         ];
         
         recruitApiClient
-            .Setup(x => x.GetAll<RecruitUserApiResponse>(
-                It.Is<GetEmployerRecruitUserNotificationPreferencesApiRequest>(c =>
-                    c.GetAllUrl.Contains(command.AccountId.ToString())))).ReturnsAsync([userApiResponse1, userApiResponse2, userApiResponse3]);
+            .Setup(x => x.Get<List<RecruitUser>>(It.Is<GetUserByEmployeraccountidByEmployerAccountIdApiRequest>(c => c.GetUrl.Contains(command.AccountId.ToString()))))
+            .ReturnsAsync([userApiResponse1, userApiResponse2, userApiResponse3]);
 
         await handler.Handle(command, CancellationToken.None);
 
@@ -62,7 +57,7 @@ internal class WhenHandlingApplicationReviewSharedCommand
             It.Is<SendEmailCommand>(c =>
                 c.TemplateId == EmailTemplate.ApplicationReviewSharedEmailTemplatedId.ToString()
                 && c.RecipientsAddress == userApiResponse1.Email
-                && c.Tokens["firstName"] == userApiResponse1.FirstName
+                && c.Tokens["firstName"] == "firstName"
                 && c.Tokens["trainingProvider"] == command.TrainingProvider
                 && c.Tokens["advertTitle"] == command.AdvertTitle
                 && c.Tokens["vacancyReference"] == command.VacancyReference.ToString()

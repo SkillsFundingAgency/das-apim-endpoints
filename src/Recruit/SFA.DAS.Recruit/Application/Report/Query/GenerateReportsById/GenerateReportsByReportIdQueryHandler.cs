@@ -1,26 +1,25 @@
-﻿using MediatR;
-using SFA.DAS.Recruit.Domain.Reports;
-using SFA.DAS.Recruit.InnerApi.Recruit.Requests.Reports;
-using SFA.DAS.Recruit.InnerApi.Recruit.Responses;
-using SFA.DAS.Recruit.InnerApi.Recruit.Responses.Reports;
-using SFA.DAS.Recruit.InnerApi.Requests;
-using SFA.DAS.Recruit.InnerApi.Responses;
-using SFA.DAS.SharedOuterApi.Types.Configuration;
-using SFA.DAS.SharedOuterApi.Types.InnerApi.Requests.Courses;
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using SFA.DAS.SharedOuterApi.Types.Domain;
+using MediatR;
+using SFA.DAS.Recruit.Contracts.ApiRequests;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
+using SFA.DAS.Recruit.Domain.Reports;
+using SFA.DAS.Recruit.InnerApi.Requests;
+using SFA.DAS.Recruit.InnerApi.Responses;
+using SFA.DAS.SharedOuterApi.Types.Configuration;
 using SFA.DAS.SharedOuterApi.Types.Extensions;
-using static SFA.DAS.Recruit.InnerApi.Recruit.Responses.Reports.GetGenerateReportResponse;
+using SFA.DAS.SharedOuterApi.Types.InnerApi.Requests.Courses;
+using SFA.DAS.SharedOuterApi.Types.Interfaces;
+using ApplicationSummaryReport = SFA.DAS.Recruit.Domain.Reports.ApplicationSummaryReport;
 
 namespace SFA.DAS.Recruit.Application.Report.Query.GenerateReportsById;
+
 public class GenerateReportsByReportIdQueryHandler(
-    IRecruitApiClient<RecruitApiConfiguration> recruitApiClient,
+    IRecruitApiClient recruitApiClient,
     ICandidateApiClient<CandidateApiConfiguration> candidateApiClient,
     ICoursesApiClient<CoursesApiConfiguration> coursesApiClient)
     : IRequestHandler<GenerateReportsByReportIdQuery, GenerateReportsByReportIdQueryResult>
@@ -30,8 +29,7 @@ public class GenerateReportsByReportIdQueryHandler(
         var applicationSummaryReports = new List<ApplicationSummaryReport>();
 
         // Get report info from Recruit API
-        var recruitResponse = await recruitApiClient
-            .Get<GetGenerateReportResponse>(new GetGenerateReportRequest(request.ReportId));
+        var recruitResponse = await recruitApiClient.Get<GetApplicationReviewReportResponse>(new GetReportsApplicationReviewByReportIdDataApiRequest(request.ReportId));
 
         if (recruitResponse?.ApplicationReviewReports == null || recruitResponse.ApplicationReviewReports.Count == 0)
         {

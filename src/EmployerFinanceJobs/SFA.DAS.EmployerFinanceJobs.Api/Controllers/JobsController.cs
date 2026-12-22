@@ -21,8 +21,6 @@ public class JobsController(IMediator mediator) : ControllerBase
             id,
             new PostJobCommandData(
                 request.AccountId,
-                request.JobName,
-                request.JobState,
                 request.LastSuccessfulImportDate,
                 request.LastAttemptedDate,
                 request.LastAttemptSuccessful,

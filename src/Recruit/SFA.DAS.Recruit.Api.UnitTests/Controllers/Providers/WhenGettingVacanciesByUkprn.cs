@@ -1,10 +1,10 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using SFA.DAS.Recruit.Api.Controllers;
 using SFA.DAS.Recruit.Application.Queries.GetVacanciesByUkprn;
-using SFA.DAS.Recruit.Enums;
 using System;
 using System.Net;
 using System.Threading;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 
 namespace SFA.DAS.Recruit.Api.UnitTests.Controllers.Providers
 {
@@ -16,8 +16,8 @@ namespace SFA.DAS.Recruit.Api.UnitTests.Controllers.Providers
             int ukprn,
             int page,
             int pageSize,
-            string sortColumn,
-            string sortOrder,
+            VacancySortColumn sortColumn,
+            SortOrder sortOrder,
             FilteringOptions filterBy,
             string searchTerm,
             GetVacanciesByUkprnQueryResult mediatorResult,
@@ -49,9 +49,9 @@ namespace SFA.DAS.Recruit.Api.UnitTests.Controllers.Providers
         public async Task And_Exception_Then_Returns_Bad_Request(
             int ukprn,
             int page,
-            int pageSize,
-            string sortColumn,
-            string sortOrder,
+            int pageSize, 
+            VacancySortColumn sortColumn,
+            SortOrder sortOrder,
             FilteringOptions filterBy,
             string searchTerm,
             GetVacanciesByUkprnQueryResult mediatorResult,

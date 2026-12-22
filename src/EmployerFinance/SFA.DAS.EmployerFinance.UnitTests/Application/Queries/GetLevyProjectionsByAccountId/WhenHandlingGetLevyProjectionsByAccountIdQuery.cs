@@ -107,6 +107,7 @@ internal class WhenHandlingGetLevyProjectionsByAccountIdQuery
         result.Projections.Should().BeEquivalentTo(_estimatesTimeline.Projections);
         result.LatestLevyDeclarationInDate.Should().Be(lastSubmissionDate);
         result.LastSuccessfulImportDate.Should().Be(_estimatesTimeline.LastSuccessfulImportDate);
+        result.UpdatedDate.Should().Be(_estimatesTimeline.UpdatedDate);
         result.DateEstimateEntersCoinvestment.Should().Be(_estimatesTimeline.DateEstimateEntersCoinvestment);
     }
 

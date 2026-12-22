@@ -11,4 +11,5 @@ public class EstimatesTimeline
     public List<MonthlyFundingBreakdown> Projections { get; set; } = [];
     public DateTime LastSuccessfulImportDate { get; set; }
     public DateTime? DateEstimateEntersCoinvestment { get; set; }
+    public DateTime UpdatedDate { get; set; }
 }

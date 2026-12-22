@@ -1,44 +1,38 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using System;
-using System.Collections.Generic;
 using Microsoft.AspNetCore.Mvc.Authorization;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Microsoft.OpenApi.Models;
+using NServiceBus.ObjectBuilder.MSDependencyInjection;
 using SFA.DAS.Api.Common.AppStart;
 using SFA.DAS.Api.Common.Configuration;
-using SFA.DAS.SharedOuterApi.Types.Infrastructure.HealthCheck;
-using Microsoft.Extensions.Logging;
-using NServiceBus.ObjectBuilder.MSDependencyInjection;
 using SFA.DAS.Apim.Shared.AppStart;
 using SFA.DAS.FindAnApprenticeship.Api.AppStart;
+using SFA.DAS.FindAnApprenticeship.Api.ModelBinders;
 using SFA.DAS.FindAnApprenticeship.Api.Telemetry;
 using SFA.DAS.FindAnApprenticeship.Application.Queries.GetAddresses;
 using SFA.DAS.FindAnApprenticeship.Domain;
 using SFA.DAS.FindAnApprenticeship.Domain.Configuration;
-using SFA.DAS.FindAnApprenticeship.Services;
+using SFA.DAS.FindAnApprenticeship.Interfaces;
 using SFA.DAS.FindAnApprenticeship.Telemetry;
+using SFA.DAS.SharedOuterApi.Types.Infrastructure.HealthCheck;
+using System;
+using System.Collections.Generic;
 
 namespace SFA.DAS.FindAnApprenticeship.Api
 {
-    public class Startup
+    public class Startup(IConfiguration configuration, IWebHostEnvironment env)
     {
         private const string EndpointName = "SFA.DAS.FindAnApprenticeship";
-        private readonly IWebHostEnvironment _env;
-        private readonly IConfiguration _configuration;
-
-        public Startup(IConfiguration configuration, IWebHostEnvironment env)
-        {
-            _env = env;
-            _configuration = configuration.BuildSharedConfiguration();
-        }
+        private readonly IConfiguration _configuration = configuration.BuildSharedConfiguration();
 
         public void ConfigureServices(IServiceCollection services)
         {
-            services.AddSingleton(_env);
+            services.AddSingleton(env);
 
             services.AddConfigurationOptions(_configuration);
 
@@ -111,6 +105,11 @@ namespace SFA.DAS.FindAnApprenticeship.Api
             services.AddSwaggerGen(c =>
             {
                 c.SwaggerDoc("v1", new OpenApiInfo { Title = "FindAnApprenticeshipOuterApi", Version = "v1" });
+            });
+
+            services.AddControllers(options =>
+            {
+                options.ModelBinderProviders.Insert(0, new EnumListModelBinderProvider());
             });
 
             services.AddLogging();
