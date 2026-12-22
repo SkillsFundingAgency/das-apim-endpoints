@@ -10,7 +10,7 @@ namespace SFA.DAS.AdminRoatp.UnitTests.Infrastructure;
 public class IRoatpCMApiRestClientTests
 {
     [Test, MoqAutoData]
-    public async Task WhenDeletingProviderAllowedCourse_ThenSendsUserDetailsAsHeaders(int ukprn, string larsCode, string userId, string userDisplayName)
+    public async Task WhenDeletingProviderAllowedCourse_ThenInvokesApiClient(int ukprn, string larsCode, string userId, string userDisplayName)
     {
         string url = $"/providers/{ukprn}/allowed-courses/{larsCode}";
         StubHttpMessageHandler handler = new();

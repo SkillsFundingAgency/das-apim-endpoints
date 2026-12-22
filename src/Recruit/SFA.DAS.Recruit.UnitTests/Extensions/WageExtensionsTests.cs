@@ -1,7 +1,8 @@
-﻿using SFA.DAS.Recruit.Domain.Vacancy;
+﻿using SFA.DAS.Recruit.Contracts.ApiResponses;
 using SFA.DAS.Recruit.Extensions;
 
 namespace SFA.DAS.Recruit.UnitTests.Extensions;
+
 [TestFixture]
 internal class WageExtensionsTests
 {

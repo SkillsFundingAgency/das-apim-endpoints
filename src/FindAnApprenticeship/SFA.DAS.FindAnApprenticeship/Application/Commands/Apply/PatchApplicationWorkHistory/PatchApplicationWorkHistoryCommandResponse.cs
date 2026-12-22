@@ -1,4 +1,4 @@
-﻿namespace SFA.DAS.FindAnApprenticeship.Application.Commands.Apply.PatchApplication
+﻿namespace SFA.DAS.FindAnApprenticeship.Application.Commands.Apply.PatchApplicationWorkHistory
 {
     public class PatchApplicationWorkHistoryCommandResponse
     {

@@ -1,14 +1,14 @@
-﻿using MediatR;
+﻿using System;
+using System.Threading.Tasks;
+using MediatR;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using SFA.DAS.Recruit.Api.Models.EmployerProfiles;
+using SFA.DAS.Recruit.Application.EmployerProfile.Commands.PatchEmployerProfile;
 using SFA.DAS.Recruit.Application.EmployerProfile.Queries.GetEmployerProfileByLegalEntityId;
 using SFA.DAS.Recruit.Application.EmployerProfile.Queries.GetEmployerProfilesByAccountId;
-using System;
-using System.Threading.Tasks;
-using SFA.DAS.Recruit.Application.EmployerProfile.Commands.PatchEmployerProfile;
-using SFA.DAS.Recruit.InnerApi.Models;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 
 namespace SFA.DAS.Recruit.Api.Controllers;
 

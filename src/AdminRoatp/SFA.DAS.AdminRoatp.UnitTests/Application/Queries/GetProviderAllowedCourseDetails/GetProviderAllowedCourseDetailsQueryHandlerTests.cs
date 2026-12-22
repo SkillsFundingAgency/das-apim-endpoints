@@ -1,5 +1,5 @@
-﻿using System.Net;
-using AutoFixture.NUnit3;
+using System.Net;
+using AutoFixture.NUnit4;
 using Moq;
 using SFA.DAS.AdminRoatp.Application.Queries.GetProviderAllowedCourseDetails;
 using SFA.DAS.AdminRoatp.InnerApi.Requests;

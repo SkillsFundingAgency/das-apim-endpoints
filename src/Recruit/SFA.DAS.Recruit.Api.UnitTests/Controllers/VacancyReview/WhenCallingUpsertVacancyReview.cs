@@ -19,6 +19,7 @@ public class WhenCallingUpsertVacancyReview
     {
         // arrange
         sut.AddControllerContext();
+        vacancyReview.ManualOutcome = null;
         
         // act
         var actual = await sut.UpsertVacancyReview(id, vacancyReview) as CreatedResult;
@@ -26,9 +27,7 @@ public class WhenCallingUpsertVacancyReview
         // assert
         actual.Should().NotBeNull();
         mediator.Verify(x => x.Send(
-                It.Is<UpsertVacancyReviewCommand>(c => 
-                    c.Id == id &&
-                    c.VacancyReview.VacancyTitle == ((InnerApi.Recruit.Requests.VacancyReviewDto)vacancyReview).VacancyTitle), 
+                It.Is<UpsertVacancyReviewCommand>(c => c.Id == id && c.VacancyReview.VacancyTitle == VacancyReviewDto.ToContract(vacancyReview).VacancyTitle), 
                 It.IsAny<CancellationToken>()),
             Times.Once);
     }
@@ -40,14 +39,18 @@ public class WhenCallingUpsertVacancyReview
         [Frozen] Mock<IMediator> mediator,
         [Greedy] VacancyReviewController controller)
     {
-        mediator.Setup(x => x.Send(
-                It.Is<UpsertVacancyReviewCommand>(c => 
-                    c.Id == id &&
-                    c.VacancyReview.VacancyTitle == ((InnerApi.Recruit.Requests.VacancyReviewDto)vacancyReview).VacancyTitle), 
-                It.IsAny<CancellationToken>())).ThrowsAsync(new Exception());
+        // arrange
+        mediator
+            .Setup(x => x.Send(
+                It.Is<UpsertVacancyReviewCommand>(c => c.Id == id && c.VacancyReview.VacancyTitle == VacancyReviewDto.ToContract(vacancyReview).VacancyTitle),
+                It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new Exception());
         
+        // act
         var actual = await controller.UpsertVacancyReview(id, vacancyReview) as StatusCodeResult;
 
+        // assert
+        actual.Should().NotBeNull();
         actual.StatusCode.Should().Be((int)HttpStatusCode.InternalServerError);
         
     }

@@ -6,9 +6,9 @@ namespace SFA.DAS.RoatpOversight.Infrastructure;
 
 public interface IRoatpV2ApiClient : IHealthChecker
 {
-    [Post("Providers?userId={userId}&userDisplayName={userDisplayName}")]
+    [Post("Providers")]
     [AllowAnyStatusCode]
-    Task<HttpResponseMessage> CreateProvider([Path] string userId, [Path] string userDisplayName, [Body] CreateProviderCommand command, CancellationToken cancellationToken);
+    Task<HttpResponseMessage> CreateProvider([Body] CreateProviderCommand command, CancellationToken cancellationToken);
 
     [Get("providers/{ukprn}")]
     [AllowAnyStatusCode]
