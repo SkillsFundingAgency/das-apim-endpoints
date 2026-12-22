@@ -50,6 +50,13 @@ Scenario: Reinstatement without English and maths courses does not update the En
 	Then a on-programme update request is sent to the earnings domain
 	And no english-and-maths update request is sent to the earnings domain
 
+Scenario: Reinstatement of a draft is sent to Earnings as a draft
+	Given there is a draft apprenticeship that was removed
+	When the learner is reinstated
+	Then the draft apprenticeship is sent to the earnings domain
+	And no on-programme update request is sent to the earnings domain
+	And Approvals is not asked about the change
+
 Scenario: English and maths period in learning after a break starts on the learner's return date
 	Given a provider is creating an apprenticeship learner
 	And the learner has the following English and maths items for the same course:
