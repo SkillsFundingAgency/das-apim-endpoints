@@ -42,7 +42,7 @@ public class SearchApprenticeshipsController(ILogger<SearchApprenticeshipsContro
     }
 
     [HttpGet]
-    [Route("browsebyinterests")]
+    [Route("browseByInterests")]
     public async Task<IActionResult> BrowseByInterests()
     {
         try
@@ -59,7 +59,7 @@ public class SearchApprenticeshipsController(ILogger<SearchApprenticeshipsContro
     }
 
     [HttpGet]
-    [Route("browsebyinterestslocation")]
+    [Route("browseByInterestsLocation")]
     public async Task<IActionResult> BrowseByInterestsLocation([FromQuery] string locationSearchTerm)
     {
         try

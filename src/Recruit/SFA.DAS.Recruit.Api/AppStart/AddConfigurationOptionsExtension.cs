@@ -5,7 +5,6 @@ using SFA.DAS.Api.Common.Configuration;
 using SFA.DAS.Recruit.Configuration;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
 
-
 namespace SFA.DAS.Recruit.Api.AppStart
 {
     public static class AddConfigurationOptionsExtension
@@ -29,8 +28,8 @@ namespace SFA.DAS.Recruit.Api.AppStart
             services.AddSingleton(cfg => cfg.GetService<IOptions<EmployerProfilesApiConfiguration>>().Value);
             services.Configure<CandidateApiConfiguration>(configuration.GetSection(nameof(CandidateApiConfiguration)));
             services.AddSingleton(cfg => cfg.GetService<IOptions<CandidateApiConfiguration>>().Value);
-            services.Configure<RecruitApiConfiguration>(configuration.GetSection("RecruitAltApiConfiguration"));
-            services.AddSingleton(cfg => cfg.GetService<IOptions<RecruitApiConfiguration>>().Value);
+            services.Configure<Contracts.Client.RecruitApiConfiguration>(configuration.GetSection("RecruitAltApiConfiguration"));
+            services.AddSingleton(cfg => cfg.GetService<IOptions<Contracts.Client.RecruitApiConfiguration>>().Value);
             services.Configure<BusinessMetricsConfiguration>(configuration.GetSection(nameof(BusinessMetricsConfiguration)));
             services.AddSingleton(cfg => cfg.GetService<IOptions<BusinessMetricsConfiguration>>().Value);
             services.Configure<ProviderRelationshipsApiConfiguration>(configuration.GetSection("ProviderRelationshipsApi"));

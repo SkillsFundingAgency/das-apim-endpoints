@@ -1,11 +1,11 @@
 using Microsoft.AspNetCore.Mvc;
 using SFA.DAS.Recruit.Api.Controllers;
-using SFA.DAS.Recruit.Api.Models.Users;
 using SFA.DAS.Recruit.Application.User.Queries.GetUserByEmail;
-using SFA.DAS.Recruit.Enums;
 using System;
 using System.Net;
 using System.Threading;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
+using GetUserRequest = SFA.DAS.Recruit.Api.Models.Users.GetUserRequest;
 
 namespace SFA.DAS.Recruit.Api.UnitTests.Controllers.Users
 {

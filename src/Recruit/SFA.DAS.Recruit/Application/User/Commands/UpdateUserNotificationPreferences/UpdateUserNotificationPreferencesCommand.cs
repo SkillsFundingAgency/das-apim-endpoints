@@ -1,6 +1,6 @@
 ﻿using System;
 using MediatR;
-using SFA.DAS.Recruit.Domain;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 
 namespace SFA.DAS.Recruit.Application.User.Commands.UpdateUserNotificationPreferences;
 

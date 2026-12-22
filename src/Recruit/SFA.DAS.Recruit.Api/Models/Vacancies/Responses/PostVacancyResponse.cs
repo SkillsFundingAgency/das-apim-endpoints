@@ -1,22 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using SFA.DAS.SharedOuterApi.Types.Domain;
-using SFA.DAS.SharedOuterApi.Types.Domain.Recruit;
-using SFA.DAS.SharedOuterApi.Types.Models;
-using ApplicationMethod = SFA.DAS.Recruit.Domain.Vacancy.ApplicationMethod;
-using ClosureReason = SFA.DAS.Recruit.Domain.Vacancy.ClosureReason;
-using ContactDetail = SFA.DAS.Recruit.Domain.Vacancy.ContactDetail;
-using EmployerNameOption = SFA.DAS.Recruit.Domain.Vacancy.EmployerNameOption;
-using GeoCodeMethod = SFA.DAS.Recruit.Domain.Vacancy.GeoCodeMethod;
-using OwnerType = SFA.DAS.Recruit.Domain.Vacancy.OwnerType;
-using Qualification = SFA.DAS.Recruit.Domain.Vacancy.Qualification;
-using ReviewFieldIndicator = SFA.DAS.Recruit.Domain.Vacancy.ReviewFieldIndicator;
-using SourceOrigin = SFA.DAS.Recruit.Domain.Vacancy.SourceOrigin;
-using SourceType = SFA.DAS.Recruit.Domain.Vacancy.SourceType;
-using TrainingProvider = SFA.DAS.Recruit.Domain.Vacancy.TrainingProvider;
-using TransferInfo = SFA.DAS.Recruit.Domain.Vacancy.TransferInfo;
-using VacancyStatus = SFA.DAS.Recruit.Domain.Vacancy.VacancyStatus;
-using Wage = SFA.DAS.Recruit.Domain.Vacancy.Wage;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 
 namespace SFA.DAS.Recruit.Api.Models.Vacancies.Responses;
 
@@ -37,7 +21,7 @@ public class PostVacancyResponse
     public DateTime? CreatedDate { get; init; }
     public DateTime? LastUpdatedDate { get; init; }
     public DateTime? SubmittedDate { get; init; }
-    public DateTime? ReviewDate { get; init; }
+    public DateTime? ReviewRequestedDate { get; init; }
     public DateTime? ClosedDate { get; init; }
     public DateTime? DeletedDate { get; init; }
     public DateTime? LiveDate { get; init; }
@@ -54,7 +38,7 @@ public class PostVacancyResponse
     public bool? DisabilityConfident { get; init; }
     public ContactDetail? Contact { get; set; }
     public string? EmployerDescription { get; init; }
-    public List<Address>? EmployerLocations { get; set; }
+    public ICollection<Address>? EmployerLocations { get; set; }
     public AvailableWhere? EmployerLocationOption { get; init; }
     public string? EmployerLocationInformation { get; init; }
     public string? EmployerName { get; init; }
@@ -67,8 +51,8 @@ public class PostVacancyResponse
     public int? NumberOfPositions { get; init; }
     public string? OutcomeDescription { get; init; }
     public string? ProgrammeId { get; init; }
-    public List<string>? Skills { get; init; }
-    public List<Qualification>? Qualifications { get; set; }
+    public ICollection<string>? Skills { get; init; }
+    public ICollection<Qualification>? Qualifications { get; set; }
     public string? ThingsToConsider { get; init; }
     public string? TrainingDescription { get; init; }
     public string? AdditionalTrainingDescription { get; init; }
@@ -81,8 +65,8 @@ public class PostVacancyResponse
     public bool? HasSubmittedAdditionalQuestions { get; init; }
     public bool? HasChosenProviderContactDetails { get; init; }
     public bool? HasOptedToAddQualifications { get; init; }
-    public List<ReviewFieldIndicator>? EmployerReviewFieldIndicators { get; init; }
-    public List<ReviewFieldIndicator>? ProviderReviewFieldIndicators { get; init; }
+    public ICollection<ReviewFieldIndicator>? EmployerReviewFieldIndicators { get; init; }
+    public ICollection<ReviewFieldIndicator>? ProviderReviewFieldIndicators { get; init; }
     public string? SubmittedByUserId { get; init; }
     public string? ArchivedByUserId { get; init; }
 }

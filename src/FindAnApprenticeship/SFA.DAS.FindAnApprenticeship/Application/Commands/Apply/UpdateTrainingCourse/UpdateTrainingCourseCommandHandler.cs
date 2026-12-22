@@ -7,18 +7,11 @@ using SFA.DAS.SharedOuterApi.Types.Configuration;
 
 using SFA.DAS.Apim.Shared.Extensions;
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using SFA.DAS.Apim.Shared.Interfaces;
 
 namespace SFA.DAS.FindAnApprenticeship.Application.Commands.Apply.UpdateTrainingCourse;
-public class UpdateTrainingCourseCommandHandler : IRequestHandler<UpdateTrainingCourseCommand, UpdateTrainingCourseCommandResult>
+public class UpdateTrainingCourseCommandHandler(ICandidateApiClient<CandidateApiConfiguration> apiClient)
+    : IRequestHandler<UpdateTrainingCourseCommand, UpdateTrainingCourseCommandResult>
 {
-    private readonly ICandidateApiClient<CandidateApiConfiguration> _apiClient;
-
-    public UpdateTrainingCourseCommandHandler(ICandidateApiClient<CandidateApiConfiguration> apiClient)
-    {
-        _apiClient = apiClient;
-    }
-
     public async Task<UpdateTrainingCourseCommandResult?> Handle(UpdateTrainingCourseCommand command, CancellationToken cancellationToken)
     {
         var requestBody = new PutUpsertTrainingCourseApiRequest.PutUpdateTrainingCourseApiRequestData
@@ -28,7 +21,7 @@ public class UpdateTrainingCourseCommandHandler : IRequestHandler<UpdateTraining
         };
         var request = new PutUpsertTrainingCourseApiRequest(command.ApplicationId, command.CandidateId, command.TrainingCourseId, requestBody);
 
-        var result = await _apiClient.PutWithResponseCode<PutUpsertTrainingCourseApiResponse>(request);
+        var result = await apiClient.PutWithResponseCode<PutUpsertTrainingCourseApiResponse>(request);
         result.EnsureSuccessStatusCode();
 
         if (result is null) return null;

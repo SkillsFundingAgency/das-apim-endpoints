@@ -1,5 +1,4 @@
 ﻿using System.Net;
-using System.Web;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using SFA.DAS.RoatpOversight.Infrastructure;
@@ -8,17 +7,8 @@ using SFA.DAS.SharedOuterApi.Types.InnerApi;
 
 namespace SFA.DAS.RoatpOversight.Application.Commands.CreateProvider;
 
-public class CreateProviderCommandHandler : IRequestHandler<CreateProviderCommand, Unit>
+public class CreateProviderCommandHandler(IRoatpV2ApiClient _apiClient, ILogger<CreateProviderCommandHandler> _logger) : IRequestHandler<CreateProviderCommand, Unit>
 {
-    private readonly IRoatpV2ApiClient _apiClient;
-    private readonly ILogger<CreateProviderCommandHandler> _logger;
-
-    public CreateProviderCommandHandler(IRoatpV2ApiClient apiClient, ILogger<CreateProviderCommandHandler> logger)
-    {
-        _apiClient = apiClient;
-        _logger = logger;
-    }
-
     public async Task<Unit> Handle(CreateProviderCommand command, CancellationToken cancellationToken)
     {
         var providerGetResponse = await _apiClient.GetProvider(command.Ukprn);
@@ -26,9 +16,7 @@ public class CreateProviderCommandHandler : IRequestHandler<CreateProviderComman
         if (providerGetResponse.StatusCode == HttpStatusCode.BadRequest)
         {
             _logger.LogInformation("Creating provider for ukprn: {Ukprn}", command.Ukprn);
-            var response =
-                await _apiClient.CreateProvider(HttpUtility.UrlEncode(command.UserId),
-                    HttpUtility.UrlEncode(command.UserDisplayName), command, cancellationToken);
+            var response = await _apiClient.CreateProvider(command, cancellationToken);
 
             if (response.StatusCode != HttpStatusCode.Created)
             {

@@ -7,25 +7,16 @@ using SFA.DAS.FindAnApprenticeship.InnerApi.CandidateApi.Responses;
 using SFA.DAS.SharedOuterApi.Types.Configuration;
 
 using SFA.DAS.SharedOuterApi.Types.Interfaces;
-using SFA.DAS.Apim.Shared.Interfaces;
 
 namespace SFA.DAS.FindAnApprenticeship.Application.Commands.Users.ManuallyEnteredAddress;
-public class CreateManuallyEnteredAddressCommandHandler : IRequestHandler<CreateManuallyEnteredAddressCommand, Unit>
+public class CreateManuallyEnteredAddressCommandHandler(
+    ICandidateApiClient<CandidateApiConfiguration> candidateApiClient,
+    ILocationLookupService locationLookupService)
+    : IRequestHandler<CreateManuallyEnteredAddressCommand, Unit>
 {
-    private readonly ICandidateApiClient<CandidateApiConfiguration> _candidateApiClient;
-    private readonly ILocationLookupService _locationLookupService;
-
-    public CreateManuallyEnteredAddressCommandHandler(
-        ICandidateApiClient<CandidateApiConfiguration> candidateApiClient, 
-        ILocationLookupService locationLookupService)
-    {
-        _candidateApiClient = candidateApiClient;
-        _locationLookupService = locationLookupService;
-    }
-
     public async Task<Unit> Handle(CreateManuallyEnteredAddressCommand request, CancellationToken cancellationToken)
     {
-        var geoPoint = await _locationLookupService.GetLocationInformation(request.Postcode, default, default);
+        var geoPoint = await locationLookupService.GetLocationInformation(request.Postcode, default, default);
 
         var postData = new PutCandidateAddressApiRequestData
         {
@@ -41,7 +32,7 @@ public class CreateManuallyEnteredAddressCommandHandler : IRequestHandler<Create
 
         var postRequest = new PutCandidateAddressApiRequest(request.CandidateId, postData);
 
-        var response = await _candidateApiClient.PutWithResponseCode<PostCandidateAddressApiResponse>(postRequest);
+        var response = await candidateApiClient.PutWithResponseCode<PostCandidateAddressApiResponse>(postRequest);
 
         if ((int)response.StatusCode > 300)
         {

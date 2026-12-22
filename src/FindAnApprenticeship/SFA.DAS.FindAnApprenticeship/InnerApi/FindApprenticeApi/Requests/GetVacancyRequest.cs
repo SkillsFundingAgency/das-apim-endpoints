@@ -1,0 +1,9 @@
+using SFA.DAS.Apim.Shared.Interfaces;
+
+namespace SFA.DAS.FindAnApprenticeship.InnerApi.FindApprenticeApi.Requests;
+
+public class GetVacancyRequest(string vacancyReference) : IGetApiRequest
+{
+    public string GetUrl => $"/api/vacancies/{vacancyReference}";
+    public string Version => "2.0";
+}

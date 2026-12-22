@@ -39,13 +39,40 @@ internal class WhenHandlingPostJobCommand
                 request.Id == command.Id &&
                 request.PutUrl == $"api/jobs/{command.Id}" &&
                 ((PutJobRequestData)request.Data).AccountId == command.Data.AccountId &&
-                ((PutJobRequestData)request.Data).JobName == command.Data.JobName &&
-                ((PutJobRequestData)request.Data).JobState == command.Data.JobState &&
+                ((PutJobRequestData)request.Data).JobName == "ImportLearnersCost" &&
                 ((PutJobRequestData)request.Data).LastSuccessfulImportDate == command.Data.LastSuccessfulImportDate &&
                 ((PutJobRequestData)request.Data).LastAttemptedDate == command.Data.LastAttemptedDate &&
                 ((PutJobRequestData)request.Data).LastAttemptSuccessful == command.Data.LastAttemptSuccessful &&
                 ((PutJobRequestData)request.Data).TotalRecordsLastRun == command.Data.TotalRecordsLastRun &&
                 ((PutJobRequestData)request.Data).FailedRecordsLastRun == command.Data.FailedRecordsLastRun)),
+            Times.Once);
+    }
+
+    [Test]
+    [MoqInlineAutoData(true, "Completed")]
+    [MoqInlineAutoData(false, "Failed")]
+    public async Task Then_The_Job_State_Is_Set_From_Whether_The_Last_Attempt_Was_Successful(
+        bool lastAttemptSuccessful,
+        string expectedJobState,
+        Guid id,
+        PostJobCommandData data,
+        [Frozen] Mock<IFundingProjectionApiClient<FundingProjectionApiConfiguration>> fundingProjectionClient,
+        [Greedy] PostJobCommandHandler handler)
+    {
+        // Arrange
+        var command = new PostJobCommand(id, data with { LastAttemptSuccessful = lastAttemptSuccessful });
+        fundingProjectionClient
+            .Setup(client => client.PutWithResponseCode<NullResponse>(
+                It.IsAny<PutJobRequest>()))
+            .ReturnsAsync(new ApiResponse<NullResponse>(null!, HttpStatusCode.OK, string.Empty));
+
+        // Act
+        await handler.Handle(command, CancellationToken.None);
+
+        // Assert
+        fundingProjectionClient.Verify(client => client.PutWithResponseCode<NullResponse>(
+            It.Is<PutJobRequest>(request =>
+                ((PutJobRequestData)request.Data).JobState == expectedJobState)),
             Times.Once);
     }
 }

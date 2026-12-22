@@ -1,6 +1,7 @@
-﻿using SFA.DAS.Recruit.InnerApi.Responses;
+﻿using SFA.DAS.Recruit.Contracts.ApiResponses;
 
 namespace SFA.DAS.Recruit.Application.ApplicationReview.Queries.GetApplicationReviewStatsByVacancyReference;
+
 public record GetApplicationReviewStatsByVacancyReferenceQueryResult
 {
     public long VacancyReference { get; init; } = 0;
@@ -16,22 +17,22 @@ public record GetApplicationReviewStatsByVacancyReferenceQueryResult
     public int EmployerInterviewingApplications { get; init; } = 0;
     public bool HasNoApplications { get; init; } = false;
 
-    public static GetApplicationReviewStatsByVacancyReferenceQueryResult FromApplicationReviewsCountResponse(GetApplicationReviewsCountApiResponse response)
+    public static GetApplicationReviewStatsByVacancyReferenceQueryResult FromApplicationReviewsCountResponse(ApplicationReviewsStats source)
     {
         return new GetApplicationReviewStatsByVacancyReferenceQueryResult
         {
-            AllSharedApplications = response.AllSharedApplications,
-            Applications = response.Applications,
-            EmployerInterviewingApplications = response.EmployerInterviewingApplications,
-            EmployerReviewedApplications = response.EmployerReviewedApplications,
-            HasNoApplications = response.HasNoApplications,
-            InReviewApplications = response.InReviewApplications,
-            InterviewingApplications = response.InterviewingApplications,
-            NewApplications = response.NewApplications,
-            SharedApplications = response.SharedApplications,
-            SuccessfulApplications = response.SuccessfulApplications,
-            UnsuccessfulApplications = response.UnsuccessfulApplications,
-            VacancyReference = response.VacancyReference,
+            AllSharedApplications = source.AllSharedApplications,
+            Applications = source.Applications,
+            EmployerInterviewingApplications = source.EmployerInterviewingApplications,
+            EmployerReviewedApplications = source.EmployerReviewedApplications,
+            HasNoApplications = source.HasNoApplications,
+            InReviewApplications = source.InReviewApplications,
+            InterviewingApplications = source.InterviewingApplications,
+            NewApplications = source.NewApplications,
+            SharedApplications = source.SharedApplications,
+            SuccessfulApplications = source.SuccessfulApplications,
+            UnsuccessfulApplications = source.UnsuccessfulApplications,
+            VacancyReference = source.VacancyReference,
         };
     }
 }
