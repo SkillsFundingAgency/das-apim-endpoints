@@ -20,6 +20,7 @@ namespace SFA.DAS.DigitalCertificates.InnerApi.Requests.Assessor
     public class PutCertificatePrintRequestData
     {
         public PrintAddress Address { get; set; }
+        public string SendTo { get; set; }
         public DateTime PrintRequestedAt { get; set; }
         public string PrintRequestedBy { get; set; }
 
@@ -39,6 +40,7 @@ namespace SFA.DAS.DigitalCertificates.InnerApi.Requests.Assessor
             return new PutCertificatePrintRequestData
             {
                 Address = addr,
+                SendTo = "Apprentice",
                 PrintRequestedAt = DateTime.UtcNow,
                 PrintRequestedBy = command?.Address?.ContactName
             };

@@ -42,18 +42,21 @@ namespace SFA.DAS.DigitalCertificates.Application.Commands.CreateCertificatePrin
 
             var certificate = certificateResponse.Body;
 
-            if (!string.Equals(certificate.LatestEPAOutcome, "Pass", StringComparison.OrdinalIgnoreCase)
-                || !string.Equals(certificate.Status, "Submitted", StringComparison.OrdinalIgnoreCase)
-                || certificate.PrintRequestedAt != null)
-            {
-                throw new ArgumentException("Certificate is not eligible for print request");
-            }
-
             var requestData = (PutCertificatePrintRequestData)command;
 
             var request = new PutCertificatePrintRequest(requestData, command.CertificateId.ToString());
 
             var response = await _assessorsApiClient.PutWithResponseCode<PutCertificatePrintRequestData, NullResponse>(request);
+
+            if (response.StatusCode == HttpStatusCode.Conflict)
+            {
+                throw new ConflictException();
+            }
+
+            if (response.StatusCode == HttpStatusCode.BadRequest)
+            {
+                throw new ArgumentException("Invalid print request");
+            }
 
             response.EnsureSuccessStatusCode();
 

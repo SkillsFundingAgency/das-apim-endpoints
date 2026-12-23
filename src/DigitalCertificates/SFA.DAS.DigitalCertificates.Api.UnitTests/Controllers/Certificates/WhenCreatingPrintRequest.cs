@@ -40,6 +40,22 @@ namespace SFA.DAS.DigitalCertificates.Api.UnitTests.Controllers.Certificates
         }
 
         [Test, MoqAutoData]
+        public async Task Then_Conflict_Returned_If_Print_Request_Conflicts(
+            Guid id,
+            CreatePrintRequest request,
+            [Frozen] Mock<IMediator> mediator,
+            [Greedy] CertificatesController controller)
+        {
+            mediator.Setup(x => x.Send(It.IsAny<CreateCertificatePrintRequestCommand>(), CancellationToken.None))
+                .ThrowsAsync(new ConflictException());
+
+            var actual = await controller.CreatePrintRequest(id, request) as StatusCodeResult;
+
+            actual.Should().NotBeNull();
+            actual.StatusCode.Should().Be((int)HttpStatusCode.Conflict);
+        }
+
+        [Test, MoqAutoData]
         public async Task Then_InternalServerError_Returned_If_An_Exception_Is_Thrown(
             Guid id,
             CreatePrintRequest request,

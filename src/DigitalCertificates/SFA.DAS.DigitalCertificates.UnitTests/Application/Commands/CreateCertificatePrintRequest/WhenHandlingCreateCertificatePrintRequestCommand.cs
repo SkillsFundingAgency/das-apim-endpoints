@@ -81,90 +81,80 @@ namespace SFA.DAS.DigitalCertificates.UnitTests.Application.Commands.CreateCerti
         }
 
         [Test, MoqAutoData]
-        public async Task Then_ArgumentException_Thrown_When_EPA_Outcome_Is_Not_Pass(
+        public async Task Then_ConflictException_Thrown_And_Email_Not_Sent_When_Print_Request_Conflicts(
             CreateCertificatePrintRequestCommand command,
             [Frozen] Mock<IAssessorsApiClient<AssessorsApiConfiguration>> mockAssessorsApiClient,
-            CreateCertificatePrintRequestCommandHandler handler)
-        {
-            // Arrange
-            var certificate = new GetStandardCertificateResponse
-            {
-                LatestEPAOutcome = "Fail",
-                Status = "Submitted",
-                PrintRequestedAt = null
-            };
-
-            var getResponse = new ApiResponse<GetStandardCertificateResponse>(certificate, HttpStatusCode.OK, string.Empty);
-
-            mockAssessorsApiClient
-                .Setup(c => c.GetWithResponseCode<GetStandardCertificateResponse>(
-                    It.IsAny<GetStandardCertificateRequest>()))
-                .ReturnsAsync(getResponse);
-
-            // Act
-            Func<Task> act = async () => await handler.Handle(command, CancellationToken.None);
-
-            // Assert
-            await act.Should().ThrowAsync<ArgumentException>()
-                .WithMessage("Certificate is not eligible for print request");
-        }
-
-        [Test, MoqAutoData]
-        public async Task Then_ArgumentException_Thrown_When_Status_Is_Not_Submitted(
-            CreateCertificatePrintRequestCommand command,
-            [Frozen] Mock<IAssessorsApiClient<AssessorsApiConfiguration>> mockAssessorsApiClient,
+            [Frozen] Mock<INotificationService> mockNotificationService,
             CreateCertificatePrintRequestCommandHandler handler)
         {
             // Arrange
             var certificate = new GetStandardCertificateResponse
             {
                 LatestEPAOutcome = "Pass",
-                Status = "Draft",
-                PrintRequestedAt = null
-            };
-
-            var getResponse = new ApiResponse<GetStandardCertificateResponse>(certificate, HttpStatusCode.OK, string.Empty);
-
-            mockAssessorsApiClient
-                .Setup(c => c.GetWithResponseCode<GetStandardCertificateResponse>(
-                    It.IsAny<GetStandardCertificateRequest>()))
-                .ReturnsAsync(getResponse);
-
-            // Act
-            Func<Task> act = async () => await handler.Handle(command, CancellationToken.None);
-
-            // Assert
-            await act.Should().ThrowAsync<ArgumentException>()
-                .WithMessage("Certificate is not eligible for print request");
-        }
-
-        [Test, MoqAutoData]
-        public async Task Then_ArgumentException_Thrown_When_Print_Already_Requested(
-            CreateCertificatePrintRequestCommand command,
-            [Frozen] Mock<IAssessorsApiClient<AssessorsApiConfiguration>> mockAssessorsApiClient,
-            CreateCertificatePrintRequestCommandHandler handler)
-        {
-            // Arrange
-            var certificate = new GetStandardCertificateResponse
-            {
-                LatestEPAOutcome = "Pass",
-                Status = "Submitted",
+                Status = "PrintRequested",
                 PrintRequestedAt = DateTime.UtcNow
             };
 
             var getResponse = new ApiResponse<GetStandardCertificateResponse>(certificate, HttpStatusCode.OK, string.Empty);
+            var putResponse = new ApiResponse<NullResponse>(null, HttpStatusCode.Conflict, string.Empty);
 
             mockAssessorsApiClient
                 .Setup(c => c.GetWithResponseCode<GetStandardCertificateResponse>(
                     It.IsAny<GetStandardCertificateRequest>()))
                 .ReturnsAsync(getResponse);
 
+            mockAssessorsApiClient
+                .Setup(c => c.PutWithResponseCode<PutCertificatePrintRequestData, NullResponse>(
+                    It.IsAny<PutCertificatePrintRequest>()))
+                .ReturnsAsync(putResponse);
+
+            // Act
+            Func<Task> act = async () => await handler.Handle(command, CancellationToken.None);
+
+            // Assert
+            await act.Should().ThrowAsync<ConflictException>();
+            mockAssessorsApiClient.Verify(c =>
+                c.PutWithResponseCode<PutCertificatePrintRequestData, NullResponse>(
+                    It.IsAny<PutCertificatePrintRequest>()),
+                Times.Once);
+            mockNotificationService.Verify(n => n.Send(It.IsAny<SendEmailCommand>()), Times.Never);
+        }
+
+        [Test, MoqAutoData]
+        public async Task Then_ArgumentException_Thrown_And_Email_Not_Sent_When_Print_Request_Is_Invalid(
+            CreateCertificatePrintRequestCommand command,
+            [Frozen] Mock<IAssessorsApiClient<AssessorsApiConfiguration>> mockAssessorsApiClient,
+            [Frozen] Mock<INotificationService> mockNotificationService,
+            CreateCertificatePrintRequestCommandHandler handler)
+        {
+            // Arrange
+            var certificate = new GetStandardCertificateResponse
+            {
+                LatestEPAOutcome = "Pass",
+                Status = "Submitted",
+                PrintRequestedAt = null
+            };
+
+            var getResponse = new ApiResponse<GetStandardCertificateResponse>(certificate, HttpStatusCode.OK, string.Empty);
+            var putResponse = new ApiResponse<NullResponse>(null, HttpStatusCode.BadRequest, string.Empty);
+
+            mockAssessorsApiClient
+                .Setup(c => c.GetWithResponseCode<GetStandardCertificateResponse>(
+                    It.IsAny<GetStandardCertificateRequest>()))
+                .ReturnsAsync(getResponse);
+
+            mockAssessorsApiClient
+                .Setup(c => c.PutWithResponseCode<PutCertificatePrintRequestData, NullResponse>(
+                    It.IsAny<PutCertificatePrintRequest>()))
+                .ReturnsAsync(putResponse);
+
             // Act
             Func<Task> act = async () => await handler.Handle(command, CancellationToken.None);
 
             // Assert
             await act.Should().ThrowAsync<ArgumentException>()
-                .WithMessage("Certificate is not eligible for print request");
+                .WithMessage("Invalid print request");
+            mockNotificationService.Verify(n => n.Send(It.IsAny<SendEmailCommand>()), Times.Never);
         }
 
         [Test, MoqAutoData]
@@ -200,40 +190,6 @@ namespace SFA.DAS.DigitalCertificates.UnitTests.Application.Commands.CreateCerti
 
             // Assert
             mockNotificationService.Verify(n => n.Send(It.IsAny<SendEmailCommand>()), Times.Once);
-        }
-
-        [Test, MoqAutoData]
-        public async Task Then_Put_And_Email_Are_Not_Called_When_Certificate_Is_Invalid(
-            CreateCertificatePrintRequestCommand command,
-            [Frozen] Mock<IAssessorsApiClient<AssessorsApiConfiguration>> mockAssessorsApiClient,
-            [Frozen] Mock<INotificationService> mockNotificationService,
-            CreateCertificatePrintRequestCommandHandler handler)
-        {
-            // Arrange
-            var certificate = new GetStandardCertificateResponse
-            {
-                LatestEPAOutcome = "Fail",
-                Status = "Submitted",
-                PrintRequestedAt = DateTime.UtcNow
-            };
-
-            var getResponse = new ApiResponse<GetStandardCertificateResponse>(certificate, HttpStatusCode.OK, string.Empty);
-
-            mockAssessorsApiClient
-                .Setup(c => c.GetWithResponseCode<GetStandardCertificateResponse>(
-                    It.IsAny<GetStandardCertificateRequest>()))
-                .ReturnsAsync(getResponse);
-
-            // Act
-            Func<Task> act = async () => await handler.Handle(command, CancellationToken.None);
-            await act.Should().ThrowAsync<ArgumentException>();
-
-            // Assert
-            mockAssessorsApiClient.Verify(c =>
-                c.PutWithResponseCode<PutCertificatePrintRequestData, NullResponse>(
-                    It.IsAny<PutCertificatePrintRequest>()),
-                Times.Never);
-            mockNotificationService.Verify(n => n.Send(It.IsAny<SendEmailCommand>()), Times.Never);
         }
     }
 }
