@@ -35,7 +35,10 @@ public class ChangeHistoryController(IMediator mediator, ILogger<ChangeHistoryCo
     public async Task<IActionResult> GetChangeHistoryForAllLearnersOfProvider(
         long providerId,
         [FromQuery] int pageNumber = 1,
-        [FromQuery] int pageSize = 50)
+        [FromQuery] int pageSize = 50,
+        [FromQuery] long? byAccountId = null,
+        [FromQuery] byte? byChangeType = null,
+        [FromQuery] string searchTerm = null)
     {
         if (pageNumber < 1 || pageSize < 1 || pageSize > 100)
         {
@@ -47,7 +50,10 @@ public class ChangeHistoryController(IMediator mediator, ILogger<ChangeHistoryCo
             var queryResult = await mediator.Send(new GetAllChangeHistoryForProviderQuery(providerId)
             {
                 PageNumber = pageNumber,
-                PageSize = pageSize
+                PageSize = pageSize,
+                ByAccountId = byAccountId,
+                ByChangeType = byChangeType,
+                SearchTerm = searchTerm
             });
 
             var model = queryResult;
