@@ -72,6 +72,11 @@ namespace SFA.DAS.DigitalCertificates.Api.Controllers
                 await _mediator.Send(command);
                 return NoContent();
             }
+            catch (ConflictException ex)
+            {
+                _logger.LogInformation(ex, "Certificate print request conflicts for certificate {CertificateId}", id);
+                return StatusCode((int)HttpStatusCode.Conflict);
+            }
             catch (ArgumentException ex)
             {
                 _logger.LogWarning(ex, "Bad request when attempting to create print request for certificate {CertificateId}", id);
