@@ -1,0 +1,13 @@
+using MediatR;
+
+namespace SFA.DAS.EmployerFinanceJobs.Commands.PostJob;
+
+public sealed record PostJobCommand(Guid Id, PostJobCommandData Data) : IRequest<Unit>;
+
+public sealed record PostJobCommandData(
+    long AccountId,
+    DateTime LastSuccessfulImportDate,
+    DateTime LastAttemptedDate,
+    bool LastAttemptSuccessful,
+    int TotalRecordsLastRun,
+    int FailedRecordsLastRun);

@@ -20,7 +20,7 @@ namespace SFA.DAS.FindAnApprenticeship.Api.Controllers
 {
 
     [ApiController]
-    [Route("applications/{applicationId}/qualifications")]
+    [Route("applications/{applicationId:guid}/qualifications")]
     public class QualificationsController(IMediator mediator, ILogger<QualificationsController> logger) : Controller
     {
         [HttpGet("")]
@@ -86,8 +86,8 @@ namespace SFA.DAS.FindAnApprenticeship.Api.Controllers
             }
         }
 
-        [HttpGet("{qualificationReferenceId}/modify")]
-        public async Task<IActionResult> GetModifyQualification([FromRoute] Guid applicationId, [FromRoute]Guid qualificationReferenceId, [FromQuery]Guid candidateId, [FromQuery]Guid? id = null)
+        [HttpGet("{qualificationReferenceId:guid}/modify")]
+        public async Task<IActionResult> GetModifyQualification([FromRoute] Guid applicationId, [FromRoute] Guid qualificationReferenceId, [FromQuery] Guid candidateId, [FromQuery] Guid? id = null)
         {
             try
             {
@@ -140,7 +140,7 @@ namespace SFA.DAS.FindAnApprenticeship.Api.Controllers
             }
         }
 
-        [HttpGet("delete/{qualificationReferenceId}")]
+        [HttpGet("delete/{qualificationReferenceId:guid}")]
         public async Task<IActionResult> GetDeleteQualifications([FromRoute] Guid applicationId, [FromRoute] Guid qualificationReferenceId, [FromQuery] Guid candidateId, [FromQuery] Guid? id)
         {
             try
@@ -178,7 +178,7 @@ namespace SFA.DAS.FindAnApprenticeship.Api.Controllers
             }
         }
         
-        [HttpPost("delete/{qualificationReferenceId}")]
+        [HttpPost("delete/{qualificationReferenceId:guid}")]
         public async Task<IActionResult> PostDeleteQualifications([FromRoute] Guid applicationId, [FromRoute] Guid qualificationReferenceId, PostDeleteQualificationsApiRequest request)
         {
             await mediator.Send(new DeleteQualificationsCommand

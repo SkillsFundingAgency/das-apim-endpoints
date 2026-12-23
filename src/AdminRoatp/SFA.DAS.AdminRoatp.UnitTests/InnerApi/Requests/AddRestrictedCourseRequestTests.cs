@@ -1,4 +1,4 @@
-﻿using AutoFixture.NUnit3;
+using AutoFixture.NUnit4;
 using SFA.DAS.AdminRoatp.Application.Commands.AddRestrictedCourse;
 using SFA.DAS.AdminRoatp.InnerApi.Requests;
 

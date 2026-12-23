@@ -1,7 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Net;
-using System.Net.Http;
+﻿using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using AutoFixture.NUnit4;
@@ -18,16 +16,32 @@ namespace SFA.DAS.RoatpProviderModeration.Application.UnitTests.Providers.Comman
 public class UpdateProviderDescriptionCommandHandlerTests
 {
     [Test, MoqAutoData]
-    public async Task Handle_CallsApiClient(
+    public async Task WhenUpdatingProviderDescription_ThenInvokesApiClient(
         [Frozen] Mock<IRoatpV2ApiClient> apiClientMock,
         UpdateProviderDescriptionCommandHandler sut,
         UpdateProviderDescriptionCommand command,
         CancellationToken cancellationToken)
     {
-        apiClientMock.Setup(c => c.UpdateProviderDescription(command.Ukprn, It.IsAny<string>(), It.IsAny<string>(), It.IsAny<List<PatchOperation>>(), cancellationToken))
-           .ReturnsAsync(new HttpResponseMessage { StatusCode = HttpStatusCode.Accepted, Version = new Version() });
+        apiClientMock.Setup(c => c.UpdateProviderDescription(
+                command.Ukprn,
+                It.IsAny<List<PatchOperation>>(),
+                command.UserId,
+                command.UserDisplayName,
+                cancellationToken))
+            .Returns(Task.CompletedTask);
 
         await sut.Handle(command, cancellationToken);
-        apiClientMock.Verify(a => a.UpdateProviderDescription(command.Ukprn, It.IsAny<string>(), It.IsAny<string>(), It.IsAny<List<PatchOperation>>(), cancellationToken), Times.Once);
+
+        apiClientMock.Verify(c => c.UpdateProviderDescription(
+                command.Ukprn,
+                It.Is<List<PatchOperation>>(operations =>
+                    operations.Count == 1
+                    && operations.Single().Path == "MarketingInfo"
+                    && operations.Single().Op == "replace"
+                    && operations.Single().Value.Equals(command.ProviderDescription)),
+                command.UserId,
+                command.UserDisplayName,
+                cancellationToken),
+            Times.Once);
     }
 }

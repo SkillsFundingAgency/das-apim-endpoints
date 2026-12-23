@@ -1,7 +1,5 @@
-﻿using SFA.DAS.Recruit.Enums;
-using System;
-using SFA.DAS.SharedOuterApi.Types.Domain;
-
+﻿using System;
+using SFA.DAS.Recruit.Contracts.ApiResponses;
 
 namespace SFA.DAS.Recruit.Domain.Reports;
 

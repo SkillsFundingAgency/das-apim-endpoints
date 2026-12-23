@@ -1,5 +1,4 @@
 ﻿using SFA.DAS.FindAnApprenticeship.InnerApi.CandidateApi.Shared;
-using SFA.DAS.SharedOuterApi.Types.Interfaces;
 using SFA.DAS.Apim.Shared.Interfaces;
 using System;
 using System.Collections.Generic;

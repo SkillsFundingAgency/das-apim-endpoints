@@ -1,7 +1,7 @@
-﻿using SFA.DAS.Recruit.Domain;
-using SFA.DAS.Recruit.InnerApi.Responses;
+﻿using SFA.DAS.Recruit.Contracts.ApiResponses;
 
 namespace SFA.DAS.Recruit.Application.Queries.GetAlertsByAccountId;
+
 public record GetAlertsByAccountIdQueryResult
 {
     public EmployerTransferredVacanciesAlertModel EmployerRevokedTransferredVacanciesAlert { get; set; } = new();
@@ -9,20 +9,16 @@ public record GetAlertsByAccountIdQueryResult
     public BlockedProviderAlertModel BlockedProviderAlert { get; set; } = new();
     public WithdrawnVacanciesAlertModel WithDrawnByQaVacanciesAlert { get; set; } = new();
 
-    public static GetAlertsByAccountIdQueryResult FromResponses(GetEmployerAlertsApiResponse alertsSource)
+    public static GetAlertsByAccountIdQueryResult FromResponses(EmployerAlertsModel alertsSource)
     {
         if (alertsSource is null) return new GetAlertsByAccountIdQueryResult();
 
         return new GetAlertsByAccountIdQueryResult
         {
-            EmployerRevokedTransferredVacanciesAlert = alertsSource.EmployerRevokedTransferredVacanciesAlert
-                                                       ?? new EmployerTransferredVacanciesAlertModel(),
-            BlockedProviderTransferredVacanciesAlert = alertsSource.BlockedProviderTransferredVacanciesAlert
-                                                       ?? new EmployerTransferredVacanciesAlertModel(),
-            BlockedProviderAlert = alertsSource.BlockedProviderAlert
-                                   ?? new BlockedProviderAlertModel(),
-            WithDrawnByQaVacanciesAlert = alertsSource.WithDrawnByQaVacanciesAlert
-                                          ?? new WithdrawnVacanciesAlertModel()
+            EmployerRevokedTransferredVacanciesAlert = alertsSource.EmployerRevokedTransferredVacanciesAlert ?? new EmployerTransferredVacanciesAlertModel(),
+            BlockedProviderTransferredVacanciesAlert = alertsSource.BlockedProviderTransferredVacanciesAlert ?? new EmployerTransferredVacanciesAlertModel(),
+            BlockedProviderAlert = alertsSource.BlockedProviderAlert ?? new BlockedProviderAlertModel(),
+            WithDrawnByQaVacanciesAlert = alertsSource.WithDrawnByQaVacanciesAlert ?? new WithdrawnVacanciesAlertModel()
         };
     }
 }

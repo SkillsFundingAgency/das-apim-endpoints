@@ -91,14 +91,14 @@ public class CreateVacancyCommandHandler(
                 createdVacancy,
                 accountLegalEntity.AccountHashedId,
                 accountLegalEntity.AccountLegalEntityPublicHashedId,
-                createdVacancy.VacancyReference.ToString(),
+                createdVacancy.VacancyReference,
                 dateTimeNow);
         }
         
         return new CreateVacancyCommandResponse(createdVacancy.VacancyReference.ToString());
     }
 
-    private async Task CreateVacancyReview(Vacancy vacancy, string employerAccountId, string accountLegalEntityPublicHashedId, string vacancyReference, DateTime createdDate)
+    private async Task CreateVacancyReview(Vacancy vacancy, string employerAccountId, string accountLegalEntityPublicHashedId, long? vacancyReference, DateTime createdDate)
     {
         var snapshotOptions = new JsonSerializerOptions { PropertyNameCaseInsensitive = true, Converters = { new JsonStringEnumConverter() } };
         var vacancyUser = new VacancyUser

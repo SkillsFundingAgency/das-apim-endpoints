@@ -19,19 +19,22 @@ public class WhenCallingGetVacancyReviewById
         [Frozen] Mock<IMediator> mediator,
         [Greedy] VacancyReviewController controller)
     {
+        // arrange
         var fixture = new Fixture();
         var vacancyReference = fixture.Create<long>();
-        queryResult.VacancyReview!.VacancyReference = $"VAC{vacancyReference}";
-        mediator.Setup(x => x.Send(
-                It.Is<GetVacancyReviewQuery>(c => c.Id == id), It.IsAny<CancellationToken>()))
+        queryResult.VacancyReview!.VacancyReference = vacancyReference;
+        mediator
+            .Setup(x => x.Send(It.Is<GetVacancyReviewQuery>(c => c.Id == id), It.IsAny<CancellationToken>()))
             .ReturnsAsync(queryResult);
 
+        // act
         var actual = await controller.GetById(id) as OkObjectResult;
         
+        // assert
         actual.Should().NotBeNull();
         var actualModel = actual!.Value as GetVacancyReviewApiResponse;
         actualModel.Should().NotBeNull();
-        actualModel!.VacancyReview.Should().BeEquivalentTo((VacancyReviewDto)queryResult.VacancyReview);
+        actualModel!.VacancyReview.Should().BeEquivalentTo(VacancyReviewDto.From(queryResult.VacancyReview));
     }
     
     [Test, MoqAutoData]
@@ -40,12 +43,15 @@ public class WhenCallingGetVacancyReviewById
         [Frozen] Mock<IMediator> mediator,
         [Greedy] VacancyReviewController controller)
     {
-        mediator.Setup(x => x.Send(
-                It.Is<GetVacancyReviewQuery>(c => c.Id == id), It.IsAny<CancellationToken>()))
+        // arrange
+        mediator
+            .Setup(x => x.Send(It.Is<GetVacancyReviewQuery>(c => c.Id == id), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new GetVacancyReviewQueryResult{VacancyReview = null});
 
+        // act
         var actual = await controller.GetById(id) as NotFoundResult;
 
+        // assert
         actual.Should().NotBeNull();
     }
     
@@ -55,12 +61,15 @@ public class WhenCallingGetVacancyReviewById
         [Frozen] Mock<IMediator> mediator,
         [Greedy] VacancyReviewController controller)
     {
-        mediator.Setup(x => x.Send(
-                It.Is<GetVacancyReviewQuery>(c => c.Id == id), It.IsAny<CancellationToken>()))
+        // arrange
+        mediator
+            .Setup(x => x.Send(It.Is<GetVacancyReviewQuery>(c => c.Id == id), It.IsAny<CancellationToken>()))
             .ThrowsAsync(new Exception());
         
+        // act
         var actual = await controller.GetById(id) as StatusCodeResult;
 
+        // assert
         actual.Should().NotBeNull();
         actual!.StatusCode.Should().Be((int)HttpStatusCode.InternalServerError);
     }
